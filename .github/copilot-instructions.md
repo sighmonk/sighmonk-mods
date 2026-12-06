@@ -5,6 +5,9 @@ rules for this NeoForge repo.
 
 Non-negotiables:
 
+- Every change starts from a GitHub issue, on its own `<issue>-<slug>` branch, and
+  lands via a pull request into `main`; never commit to `main` directly
+  (see AGENTS.md → Workflow).
 - One module per mod. Register new modules in `settings.gradle` and give each its
   own `gradle.properties` and unique `mod_id`.
 - Keep `mod_id` in sync between `<module>/gradle.properties`, the `@Mod` annotation

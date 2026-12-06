@@ -24,6 +24,15 @@ sighmonk-core/
   src/main/templates/     neoforge.mods.toml template
 ```
 
+## Workflow
+
+- Every change starts as a GitHub issue. Work on a branch named
+  `<issue-number>-<short-slug>` and land it through a pull request into `main`;
+  never commit to `main` directly.
+- Commits are authored by the repo owner (`git config user.name` / `user.email`).
+  No co-author trailers, no "generated with" footers, no AI attribution.
+- Reference the issue in the PR body (`Closes #<n>`) so it closes on merge.
+
 ## Commands
 
 ```powershell
