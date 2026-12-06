@@ -223,6 +223,94 @@ public final class SummonGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void followFocusTakesOwnerTarget(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 1, 4));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.follow().write(summon);
+        SummonThreatMemory.clear(owner.getUUID());
+        SummonThreatMemory.recordAttack(owner, cow);
+
+        FollowTargetGoal goal = new FollowTargetGoal(summon);
+        helper.assertTrue(goal.canUse(), "follow goal ignored the owner's target");
+        goal.start();
+        helper.assertTrue(summon.getTarget() == cow, "follow goal did not focus the owner's target");
+
+        SummonOrderData.order(SummonOrder.STAY, summon.blockPosition(), 0.0D).write(summon);
+        helper.assertFalse(goal.canContinueToUse(), "follow focus survived an order change");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void guardIgnoresPassiveMobWhenRetaliating(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(5, 1, 5));
+        helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(6, 1, 6));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
+        SummonThreatMemory.clear(owner.getUUID());
+        SummonThreatMemory.clear(summon.getUUID());
+
+        boolean previous = SummonConfig.GUARD_ONLY_RETALIATE.get();
+        SummonConfig.GUARD_ONLY_RETALIATE.set(true);
+        try {
+            SummonGuardTargetGoal goal = new SummonGuardTargetGoal(summon);
+            helper.assertFalse(goal.canUse(), "defender attacked a passive mob");
+        } finally {
+            SummonConfig.GUARD_ONLY_RETALIATE.set(previous);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void guardRetaliatesAgainstOwnerAttacker(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(5, 1, 5));
+        Mob attacker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(7, 1, 7));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
+        SummonThreatMemory.clear(owner.getUUID());
+        SummonThreatMemory.clear(summon.getUUID());
+        SummonThreatMemory.recordHurt(owner, attacker);
+
+        boolean previous = SummonConfig.GUARD_ONLY_RETALIATE.get();
+        SummonConfig.GUARD_ONLY_RETALIATE.set(true);
+        try {
+            SummonGuardTargetGoal goal = new SummonGuardTargetGoal(summon);
+            helper.assertTrue(goal.canUse(), "defender ignored the mob that hit its owner");
+            goal.start();
+            helper.assertTrue(summon.getTarget() == attacker, "defender did not target the attacker");
+        } finally {
+            SummonConfig.GUARD_ONLY_RETALIATE.set(previous);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void guardProactiveWhenRetaliationDisabled(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(5, 1, 5));
+        Mob nearby = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 6));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
+        SummonThreatMemory.clear(owner.getUUID());
+        SummonThreatMemory.clear(summon.getUUID());
+
+        boolean previous = SummonConfig.GUARD_ONLY_RETALIATE.get();
+        SummonConfig.GUARD_ONLY_RETALIATE.set(false);
+        try {
+            SummonGuardTargetGoal goal = new SummonGuardTargetGoal(summon);
+            helper.assertTrue(goal.canUse(), "proactive guard ignored a nearby mob");
+            goal.start();
+            helper.assertTrue(summon.getTarget() == nearby, "proactive guard did not target the mob");
+        } finally {
+            SummonConfig.GUARD_ONLY_RETALIATE.set(previous);
+        }
+        helper.succeed();
+    }
+
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {
         SummonedZombie summon = EntityRegistry.SUMMONED_ZOMBIE.get().create(helper.getLevel());
         if (summon == null) {

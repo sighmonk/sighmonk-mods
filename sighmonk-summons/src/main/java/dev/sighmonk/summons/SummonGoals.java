@@ -30,6 +30,11 @@ public final class SummonGoals {
             mob.targetSelector.addGoal(0, new SummonAggressiveTargetGoal(mob));
             mob.targetSelector.addGoal(1, new SummonGuardTargetGoal(mob));
         }
+        boolean followInstalled = mob.targetSelector.getAvailableGoals().stream()
+                .anyMatch(wrapped -> wrapped.getGoal() instanceof FollowTargetGoal);
+        if (!followInstalled) {
+            mob.targetSelector.addGoal(2, new FollowTargetGoal(mob));
+        }
     }
 
     private SummonGoals() {
