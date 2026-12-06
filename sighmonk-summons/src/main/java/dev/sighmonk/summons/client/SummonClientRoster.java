@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 public final class SummonClientRoster {
     public static void open() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.player.connection == null) {
+        if (minecraft.player == null || minecraft.player.connection == null || minecraft.screen != null) {
             return;
         }
         if (!SummonClientState.hasControlItem()) {
