@@ -50,9 +50,20 @@ public final class SummonOrderService {
 
     private static List<Mob> collectSummons(LivingEntity player, ServerLevel level) {
         List<Mob> summons = new ArrayList<>();
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
         for (UUID id : SummonManager.getSummons(player)) {
             Entity entity = level.getEntity(id);
-            if (entity instanceof Mob mob && SummonGoals.isControllable(mob)) {
+            if (entity instanceof Mob mob && SummonGoals.isControllable(mob) && seen.add(mob.getUUID())) {
+                summons.add(mob);
+            }
+        }
+        double radius = SummonConfig.PET_SCAN_RADIUS.get();
+        List<Mob> nearby = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius),
+                mob -> mob != player
+                        && SummonSources.ownerOf(mob) == player
+                        && SummonGoals.isControllable(mob));
+        for (Mob mob : nearby) {
+            if (seen.add(mob.getUUID())) {
                 summons.add(mob);
             }
         }

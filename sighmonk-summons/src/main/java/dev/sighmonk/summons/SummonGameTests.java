@@ -158,6 +158,28 @@ public final class SummonGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void petAllowlistMatchesExactAndWildcard(GameTestHelper helper) {
+        net.minecraft.world.entity.animal.Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF,
+                new BlockPos(2, 1, 2));
+        Mob zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 1, 3));
+        helper.assertTrue(SummonSources.matchesAllowlist(wolf), "wolf is missing from the pet allowlist");
+        helper.assertFalse(SummonSources.matchesAllowlist(zombie), "zombie matched the pet allowlist");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void sourceLabelsDistinguishSummons(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        net.minecraft.world.entity.animal.Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF,
+                new BlockPos(2, 1, 2));
+        helper.assertTrue(SummonSources.IRONS.equals(SummonSources.sourceLabel(summon)),
+                "Iron's summon has the wrong source label");
+        helper.assertTrue(SummonSources.PET.equals(SummonSources.sourceLabel(wolf)),
+                "vanilla wolf has the wrong source label");
+        helper.succeed();
+    }
+
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {
         SummonedZombie summon = EntityRegistry.SUMMONED_ZOMBIE.get().create(helper.getLevel());
         if (summon == null) {

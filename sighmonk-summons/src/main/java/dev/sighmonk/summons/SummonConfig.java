@@ -21,6 +21,10 @@ public final class SummonConfig {
     public static final ModConfigSpec.DoubleValue AGGRESSIVE_RADIUS;
     public static final ModConfigSpec.BooleanValue AGGRESSIVE_TARGETS_PLAYERS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> AGGRESSIVE_EXCLUDED_ENTITIES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CONTROLLABLE_PETS;
+    public static final ModConfigSpec.BooleanValue CONTROL_ALL_OWNED_PETS;
+    public static final ModConfigSpec.DoubleValue PET_SCAN_RADIUS;
+    public static final ModConfigSpec.BooleanValue SUNSTRIKE_FRIENDLY_FIRE;
     public static final ModConfigSpec.IntValue RECALL_COOLDOWN_SECONDS;
 
     public static final ModConfigSpec.BooleanValue SHOW_HUD_INDICATOR;
@@ -57,6 +61,28 @@ public final class SummonConfig {
                 .defineListAllowEmpty("aggressive_excluded_entities", List.of(),
                         () -> "minecraft:villager", value -> value instanceof String);
         RECALL_COOLDOWN_SECONDS = builder.defineInRange("recall_cooldown_seconds", 30, 0, 3600);
+        builder.pop();
+
+        builder.comment("Owned mobs other than Iron's summons that accept orders.").push("compat");
+        CONTROLLABLE_PETS = builder.comment(
+                "Entity ids that may be controlled when an OwnableEntity is owned by the player.",
+                "A trailing :* matches a whole namespace.")
+                .defineListAllowEmpty("controllable_pets",
+                        List.of(
+                                "minecraft:wolf",
+                                "minecraft:cat",
+                                "minecraft:parrot",
+                                "born_in_chaos_v1:controlled_baby_skeleton",
+                                "born_in_chaos_v1:controlled_spiritual_assistant",
+                                "alshanex_familiars:*"),
+                        () -> "minecraft:wolf", value -> value instanceof String);
+        CONTROL_ALL_OWNED_PETS = builder.comment(
+                "Also control every owned OwnableEntity, including horses and modded pets not listed above.")
+                .define("control_all_owned_pets", false);
+        PET_SCAN_RADIUS = builder.defineInRange("pet_scan_radius", 48.0D, 8.0D, 128.0D);
+        SUNSTRIKE_FRIENDLY_FIRE = builder.comment(
+                "Allow Mowzie's Sol Visage Sunstrike to damage the caster's own summons.")
+                .define("sunstrike_friendly_fire", false);
         builder.pop();
 
         builder.comment("Client-side HUD options.").push("client");

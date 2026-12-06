@@ -1,11 +1,9 @@
 package dev.sighmonk.summons;
 
-import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.OwnableEntity;
 import org.jetbrains.annotations.Nullable;
 
 public final class SummonGoals {
@@ -14,20 +12,11 @@ public final class SummonGoals {
     }
 
     public static boolean isControllable(Mob mob) {
-        return isSummon(mob);
+        return SummonSources.isControllable(mob);
     }
 
     public static @Nullable LivingEntity owner(Mob mob) {
-        if (mob.level().isClientSide) {
-            return null;
-        }
-        if (SummonManager.getOwner(mob) instanceof LivingEntity living) {
-            return living;
-        }
-        if (mob instanceof OwnableEntity ownable && ownable.getOwner() instanceof LivingEntity living) {
-            return living;
-        }
-        return null;
+        return SummonSources.ownerOf(mob);
     }
 
     public static void ensure(Mob mob) {
