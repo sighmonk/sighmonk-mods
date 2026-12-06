@@ -41,6 +41,13 @@ public final class SummonConfig {
     public static final ModConfigSpec.IntValue HUD_OFFSET_X;
     public static final ModConfigSpec.IntValue HUD_OFFSET_Y;
 
+    public static final ModConfigSpec.BooleanValue GLOW_ENABLED;
+    public static final ModConfigSpec.BooleanValue GLOW_PETS;
+    public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_FOLLOW;
+    public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_STAY;
+    public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_GUARD;
+    public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_AGGRESSIVE;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -127,6 +134,18 @@ public final class SummonConfig {
         SHOW_RECALL_COOLDOWN = builder.define("show_recall_cooldown", true);
         HUD_OFFSET_X = builder.defineInRange("hud_offset_x", 0, -200, 200);
         HUD_OFFSET_Y = builder.defineInRange("hud_offset_y", 0, -100, 100);
+        builder.pop();
+
+        builder.comment(
+                "Outline owned summons with their order colour. Colours are vanilla chat colour names.",
+                "The follow order never glows; it is the default state.").push("glow");
+        GLOW_ENABLED = builder.define("glow_enabled", true);
+        GLOW_PETS = builder.comment("Also outline tamed pets and compat summons, not only Iron's summons.")
+                .define("glow_pets", true);
+        GLOW_COLOR_FOLLOW = builder.define("glow_color_follow", "green");
+        GLOW_COLOR_STAY = builder.define("glow_color_stay", "yellow");
+        GLOW_COLOR_GUARD = builder.define("glow_color_guard", "blue");
+        GLOW_COLOR_AGGRESSIVE = builder.define("glow_color_aggressive", "red");
         builder.pop();
 
         SPEC = builder.build();

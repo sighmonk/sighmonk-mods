@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,10 +30,11 @@ public final class SummonOrderEvents {
         }
         if (event.getEntity() instanceof Mob mob) {
             SummonGoals.ensure(mob);
-            if (SummonGoals.isControllable(mob)
-                    && SummonSources.ownerOf(mob) instanceof ServerPlayer owner
-                    && SummonSmartMode.isActive(owner)) {
-                SummonSmartMode.applyRole(owner, mob);
+            if (SummonGoals.isControllable(mob)) {
+                SummonGlowService.refresh(mob);
+                if (SummonSources.ownerOf(mob) instanceof ServerPlayer owner && SummonSmartMode.isActive(owner)) {
+                    SummonSmartMode.applyRole(owner, mob);
+                }
             }
         }
     }
@@ -43,6 +45,7 @@ public final class SummonOrderEvents {
             return;
         }
         SummonGoals.ensure(mob);
+        SummonGlowService.refresh(mob);
         SummonOrderService.invalidate(player);
         SummonStateService.send(player);
     }
@@ -139,6 +142,13 @@ public final class SummonOrderEvents {
         if (attacker instanceof LivingEntity living && living != event.getEntity()) {
             SummonThreatMemory.recordAttack(living, event.getEntity());
             SummonThreatMemory.recordHurt(event.getEntity(), living);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Mob mob) {
+            SummonGlowService.clear(mob);
         }
     }
 
