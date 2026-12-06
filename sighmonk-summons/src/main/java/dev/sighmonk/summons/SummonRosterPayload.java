@@ -45,6 +45,6 @@ public record SummonRosterPayload(List<Entry> entries) implements CustomPacketPa
     }
 
     public static void handle(SummonRosterPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> dev.sighmonk.summons.client.SummonClientRoster.handle(payload));
+        context.enqueueWork(() -> SummonClientHooks.handleRoster(payload));
     }
 }

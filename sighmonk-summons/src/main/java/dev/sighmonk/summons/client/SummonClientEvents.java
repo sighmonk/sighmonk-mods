@@ -16,6 +16,11 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = SighmonkSummons.MOD_ID, value = Dist.CLIENT)
 public final class SummonClientEvents {
+    static {
+        dev.sighmonk.summons.SummonClientHooks.setStateHandler(SummonClientState::update);
+        dev.sighmonk.summons.SummonClientHooks.setRosterHandler(SummonClientRoster::handle);
+    }
+
     public static final KeyMapping ORDERS_KEY = new KeyMapping(
             "key.sighmonk_summons.orders",
             KeyConflictContext.IN_GAME,
