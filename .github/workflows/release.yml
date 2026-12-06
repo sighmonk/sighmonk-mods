@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: sighmonk-summons/libs
+          key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle') }}
+
+      - name: Read release version
+        id: version
+        run: |
+          version=$(sed -n 's/^release_version=//p' gradle.properties | tr -d '\r')
+          if [ -z "$version" ]; then
+            echo "release_version is missing from gradle.properties" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check for an existing release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build mods
+        if: steps.check.outputs.exists == 'false'
+        run: ./gradlew build --console=plain
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" \
+            --target "$GITHUB_SHA" \
+            --title "v${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            sighmonk-core/build/libs/*.jar \
+            sighmonk-summons/build/libs/*.jar
+
+      - name: Already released
+        if: steps.check.outputs.exists == 'true'
+        run: echo "v${{ steps.version.outputs.version }} already exists, nothing to do."
