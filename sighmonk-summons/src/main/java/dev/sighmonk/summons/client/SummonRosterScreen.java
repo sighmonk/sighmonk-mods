@@ -11,14 +11,19 @@ import net.minecraft.util.Mth;
 
 public final class SummonRosterScreen extends Screen {
     private static final int ROW_HEIGHT = 22;
-    private static final int MAX_ROWS = 10;
     private static final int LIST_WIDTH = 300;
     private static final int ROLE_WIDTH = 76;
+    private static final int LIST_TOP = 40;
+    private static final int LIST_BOTTOM_PADDING = 34;
+    private static final int SCROLLBAR_WIDTH = 4;
+    private static final int SCROLLBAR_GAP = 6;
+    private static final int CLOSE_SIZE = 14;
     private static final int DEFEND_COLOR = 0xFF2E7D32;
     private static final int ATTACK_COLOR = 0xFF8E2A2A;
 
     private List<SummonRosterPayload.Entry> entries = List.of();
     private int scroll;
+    private boolean draggingScrollbar;
 
     public SummonRosterScreen() {
         super(Component.translatable("screen.sighmonk_summons.roster.title"));
@@ -31,7 +36,7 @@ public final class SummonRosterScreen extends Screen {
 
     public void setEntries(List<SummonRosterPayload.Entry> entries) {
         this.entries = entries;
-        this.scroll = Mth.clamp(scroll, 0, Math.max(0, entries.size() - MAX_ROWS));
+        this.scroll = Mth.clamp(scroll, 0, maxScroll());
     }
 
     @Override
@@ -41,6 +46,7 @@ public final class SummonRosterScreen extends Screen {
         graphics.drawCenteredString(font,
                 Component.translatable("screen.sighmonk_summons.roster.hint"),
                 width / 2, height - 24, 0xAAAAAA);
+        drawCloseButton(graphics, mouseX, mouseY);
 
         if (entries.isEmpty()) {
             graphics.drawCenteredString(font,
@@ -49,9 +55,9 @@ public final class SummonRosterScreen extends Screen {
             return;
         }
 
-        int left = width / 2 - LIST_WIDTH / 2;
-        int top = 40;
-        for (int row = 0; row < MAX_ROWS; row++) {
+        int left = listLeft();
+        int top = LIST_TOP;
+        for (int row = 0; row < visibleRows(); row++) {
             int index = scroll + row;
             if (index >= entries.size()) {
                 break;
@@ -72,13 +78,26 @@ public final class SummonRosterScreen extends Screen {
                     Component.translatable("screen.sighmonk_summons.roster." + (defend ? "defend" : "attack")),
                     roleLeft + ROLE_WIDTH / 2, y + 7, 0xFFFFFF);
         }
+
+        drawScrollbar(graphics);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int left = width / 2 - LIST_WIDTH / 2;
-        int top = 40;
-        for (int row = 0; row < MAX_ROWS; row++) {
+        if (button == 0 && isOverClose(mouseX, mouseY)) {
+            onClose();
+            return true;
+        }
+        if (button == 0 && maxScroll() > 0
+                && mouseX >= scrollbarX() - 2 && mouseX <= scrollbarX() + SCROLLBAR_WIDTH + 2
+                && mouseY >= LIST_TOP && mouseY <= LIST_TOP + scrollbarHeight()) {
+            draggingScrollbar = true;
+            scrollTo(mouseY);
+            return true;
+        }
+        int left = listLeft();
+        int top = LIST_TOP;
+        for (int row = 0; row < visibleRows(); row++) {
             int index = scroll + row;
             if (index >= entries.size()) {
                 break;
@@ -97,15 +116,104 @@ public final class SummonRosterScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingScrollbar) {
+            scrollTo(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingScrollbar = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int max = Math.max(0, entries.size() - MAX_ROWS);
-        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, max);
+        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll());
         return true;
     }
 
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private void scrollTo(double mouseY) {
+        int travel = scrollbarHeight() - thumbHeight();
+        if (travel <= 0) {
+            return;
+        }
+        double offset = Mth.clamp(mouseY - LIST_TOP - thumbHeight() / 2.0D, 0.0D, travel);
+        scroll = (int) Math.round(offset / travel * maxScroll());
+    }
+
+    private void drawScrollbar(GuiGraphics graphics) {
+        if (maxScroll() <= 0) {
+            return;
+        }
+        int x = scrollbarX();
+        graphics.fill(x, LIST_TOP, x + SCROLLBAR_WIDTH, LIST_TOP + scrollbarHeight(), 0x66000000);
+        int thumbY = thumbY();
+        graphics.fill(x, thumbY, x + SCROLLBAR_WIDTH, thumbY + thumbHeight(), 0xCCDDDDDD);
+    }
+
+    private void drawCloseButton(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = closeX();
+        int y = closeY();
+        boolean hover = isOverClose(mouseX, mouseY);
+        graphics.fill(x, y, x + CLOSE_SIZE, y + CLOSE_SIZE, hover ? 0xAA555555 : 0x88000000);
+        graphics.drawCenteredString(font, "X", x + CLOSE_SIZE / 2, y + 3, 0xFFFFFF);
+    }
+
+    private boolean isOverClose(double mouseX, double mouseY) {
+        return mouseX >= closeX() && mouseX <= closeX() + CLOSE_SIZE
+                && mouseY >= closeY() && mouseY <= closeY() + CLOSE_SIZE;
+    }
+
+    private int closeX() {
+        return width - 8 - CLOSE_SIZE;
+    }
+
+    private int closeY() {
+        return 8;
+    }
+
+    private int listLeft() {
+        return width / 2 - LIST_WIDTH / 2;
+    }
+
+    private int visibleRows() {
+        int available = height - LIST_BOTTOM_PADDING - LIST_TOP;
+        return Math.max(1, Math.min(available / ROW_HEIGHT, Math.max(1, entries.size())));
+    }
+
+    private int maxScroll() {
+        return Math.max(0, entries.size() - visibleRows());
+    }
+
+    private int scrollbarX() {
+        return listLeft() + LIST_WIDTH + SCROLLBAR_GAP;
+    }
+
+    private int scrollbarHeight() {
+        return visibleRows() * ROW_HEIGHT - 2;
+    }
+
+    private int thumbHeight() {
+        int rows = Math.max(1, entries.size());
+        return Math.max(16, Math.round(scrollbarHeight() * (float) visibleRows() / rows));
+    }
+
+    private int thumbY() {
+        int max = maxScroll();
+        if (max <= 0) {
+            return LIST_TOP;
+        }
+        int travel = Math.max(0, scrollbarHeight() - thumbHeight());
+        return LIST_TOP + Math.round(travel * (float) scroll / max);
     }
 
     private static Component source(String source) {
