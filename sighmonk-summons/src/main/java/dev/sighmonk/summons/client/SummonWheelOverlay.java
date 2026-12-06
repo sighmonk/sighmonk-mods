@@ -48,6 +48,11 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             wasDown = false;
             return;
         }
+        if (SummonClientEvents.ROSTER_KEY.isDown()) {
+            close(minecraft, false);
+            wasDown = true;
+            return;
+        }
         boolean down = SummonClientEvents.ORDERS_KEY.isDown();
         if (down && !wasDown) {
             open(minecraft);
@@ -64,6 +69,13 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         if (active) {
             return;
         }
+        if (!SummonClientState.hasControlItem()) {
+            if (minecraft.player != null) {
+                minecraft.player.displayClientMessage(
+                        Component.translatable("message.sighmonk_summons.bracelet_required"), true);
+            }
+            return;
+        }
         active = true;
         selection = WheelAction.byId(SummonClientState.activeOrder()).ordinal();
         minecraft.mouseHandler.releaseMouse();
@@ -77,7 +89,11 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         WheelAction action = WheelAction.values()[selection];
         if (execute && minecraft.player != null && minecraft.player.connection != null
                 && !action.isCoolingDown() && !action.isLocked()) {
-            minecraft.player.connection.sendCommand(action.command());
+            if (action.isRoster()) {
+                SummonClientRoster.open();
+            } else {
+                minecraft.player.connection.sendCommand(action.command());
+            }
         }
         if (minecraft.screen == null) {
             minecraft.mouseHandler.grabMouse();
@@ -203,7 +219,10 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             if (disabled) {
                 graphics.setColor(0.45F, 0.45F, 0.45F, 1.0F);
             }
-            graphics.renderItem(new ItemStack(action.icon()), iconX, iconY);
+            net.minecraft.world.item.ItemStack iconStack = action.isLocked()
+                    ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BARRIER)
+                    : new ItemStack(action.icon());
+            graphics.renderItem(iconStack, iconX, iconY);
             graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
             int labelX = (int) Math.round(centerX + Math.cos(angle) * LABEL_RADIUS);

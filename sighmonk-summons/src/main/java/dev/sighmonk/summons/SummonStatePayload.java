@@ -79,6 +79,6 @@ public record SummonStatePayload(
     }
 
     public static void handle(SummonStatePayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> dev.sighmonk.summons.client.SummonClientState.update(payload));
+        context.enqueueWork(() -> SummonClientHooks.handleState(payload));
     }
 }

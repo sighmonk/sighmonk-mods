@@ -27,6 +27,11 @@ public final class SummonOrderEvents {
         }
         if (event.getEntity() instanceof Mob mob) {
             SummonGoals.ensure(mob);
+            if (SummonGoals.isControllable(mob)
+                    && SummonSources.ownerOf(mob) instanceof ServerPlayer owner
+                    && SummonSmartMode.isActive(owner)) {
+                SummonSmartMode.applyRole(owner, mob);
+            }
         }
     }
 

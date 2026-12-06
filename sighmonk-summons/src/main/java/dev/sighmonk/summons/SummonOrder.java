@@ -9,6 +9,8 @@ public enum SummonOrder {
     GUARD("guard", 0xFFFFC94D),
     AGGRESSIVE("aggressive", 0xFFFF5555);
 
+    public static final String RECALL_ID = "recall";
+
     private final String id;
     private final int color;
 

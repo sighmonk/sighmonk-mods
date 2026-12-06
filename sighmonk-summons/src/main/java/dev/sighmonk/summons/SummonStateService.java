@@ -26,10 +26,10 @@ public final class SummonStateService {
                 (int) Math.min(Integer.MAX_VALUE, SummonOrderService.recallReadyInTicks(player)),
                 SummonOrderService.activeOrder(player),
                 summons.size(),
-                false,
-                List.of(),
-                List.of(),
-                true);
+                SummonSmartMode.isActive(player),
+                SummonUnlocks.stored(player),
+                SummonUnlocks.lockedFor(player),
+                ControlItemCheck.canControl(player));
     }
 
     private SummonStateService() {

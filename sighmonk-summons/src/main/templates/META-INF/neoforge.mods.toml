@@ -38,3 +38,10 @@ Sighmonk Summons - player orders for Iron's Spells summons.
     reason="Summon Guard overrides every summon target each tick and conflicts with per-summon orders."
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="optional"
+    versionRange="[9,)"
+    ordering="AFTER"
+    side="BOTH"

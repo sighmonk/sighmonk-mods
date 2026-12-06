@@ -10,7 +10,9 @@ public enum WheelAction {
     STAY("stay", Items.OAK_FENCE, SummonOrder.STAY.color(), "summons stay"),
     GUARD("guard", Items.SHIELD, SummonOrder.GUARD.color(), "summons guard"),
     AGGRESSIVE("aggressive", Items.IRON_SWORD, SummonOrder.AGGRESSIVE.color(), "summons aggressive"),
-    RECALL("recall", Items.ENDER_PEARL, 0xFFB36BFF, "summons recall");
+    SMART("smart", Items.COMPARATOR, 0xFF4DE0E0, "summons smart"),
+    RECALL("recall", Items.ENDER_PEARL, 0xFFB36BFF, "summons recall"),
+    ROSTER("roster", Items.WRITABLE_BOOK, 0xFFDDDDDD, null);
 
     private final String id;
     private final Item icon;
@@ -50,6 +52,10 @@ public enum WheelAction {
 
     public boolean isRecall() {
         return this == RECALL;
+    }
+
+    public boolean isRoster() {
+        return this == ROSTER;
     }
 
     public boolean isCoolingDown() {
