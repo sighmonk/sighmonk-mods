@@ -31,6 +31,7 @@ public final class SummonCommands {
                 .requires(source -> source.getEntity() instanceof ServerPlayer)
                 .then(Commands.literal("follow").executes(SummonCommands::follow))
                 .then(Commands.literal("stay").executes(SummonCommands::stay))
+                .then(Commands.literal("stop").executes(SummonCommands::stay))
                 .then(Commands.literal("aggressive").executes(SummonCommands::aggressive))
                 .then(Commands.literal("recall").executes(SummonCommands::recall))
                 .then(Commands.literal("status").executes(SummonCommands::status))
@@ -64,7 +65,7 @@ public final class SummonCommands {
         return applyOrder(context, SummonConfig.ORDER_STAY, SummonOrder.STAY,
                 mob -> SummonOrderData.order(SummonOrder.STAY, mob.blockPosition(), 0.0D)
                         .withRole(SummonOrderData.read(mob).role()),
-                "Summons hold their position.");
+                "Summons stop and hold their position.");
     }
 
     private static int guard(CommandContext<CommandSourceStack> context, double radius) throws CommandSyntaxException {
@@ -195,7 +196,7 @@ public final class SummonCommands {
             StringBuilder line = new StringBuilder(" - ")
                     .append(mob.getDisplayName().getString())
                     .append(": ")
-                    .append(data.order().id())
+                    .append(Component.translatable("screen.sighmonk_summons." + data.order().id()).getString())
                     .append(" (")
                     .append(data.role().id())
                     .append(')');

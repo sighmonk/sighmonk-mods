@@ -8,7 +8,7 @@ mod.
 | Module             | Mod id             | Version | Purpose                                                       |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.1.0   | Shared gameplay glue for the modpack.                         |
-| `sighmonk-summons` | `sighmonk_summons` | 0.2.1   | `/summons` orders for Iron's Spells summons and a wheel on V. |
+| `sighmonk-summons` | `sighmonk_summons` | 0.5.1   | `/summons` orders for Iron's Spells summons, a radial wheel on V and a roster on Alt+V. |
 
 ## Requirements
 
@@ -45,8 +45,8 @@ first compile.
 - an existing tag is skipped, so ordinary pushes to `main` stay green.
 
 To cut a release, bump `mod_version` in the changed module and `release_version`
-in the root `gradle.properties`, then merge to `main`. Pull requests into `main`
-are built by `.github/workflows/ci.yml`.
+in the root `gradle.properties`, then merge to `main`. Every pull request is built
+by `.github/workflows/ci.yml`.
 
 ## Layout
 

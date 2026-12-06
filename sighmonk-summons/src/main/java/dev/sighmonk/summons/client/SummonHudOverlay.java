@@ -50,6 +50,8 @@ public final class SummonHudOverlay implements LayeredDraw.Layer {
         if ("smart".equals(orderId)) {
             return SMART_COLOR;
         }
-        return SummonOrder.byId(orderId).map(SummonOrder::color).orElse(0xFFFFFFFF);
+        return SummonOrder.byId(orderId)
+                .map(SummonOrder::color)
+                .orElseGet(() -> WheelAction.byId(orderId).color());
     }
 }
