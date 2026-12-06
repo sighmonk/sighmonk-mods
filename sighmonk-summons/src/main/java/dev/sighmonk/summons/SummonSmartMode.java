@@ -39,6 +39,7 @@ public final class SummonSmartMode {
         SummonOrderData data = roleOrder(mob);
         data.write(mob);
         SummonGoals.ensure(mob);
+        SummonGlowService.refresh(mob);
         mob.setTarget(null);
     }
 

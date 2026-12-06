@@ -80,6 +80,7 @@ public final class SummonOrderService {
             SummonOrderData data = factory.apply(mob);
             data.write(mob);
             SummonGoals.ensure(mob);
+            SummonGlowService.refresh(mob);
             mob.setTarget(null);
             applied++;
         }
