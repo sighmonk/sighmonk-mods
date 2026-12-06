@@ -35,6 +35,29 @@ def devLibs = [
         ]
 ]
 
+def compatDevLibs = [
+        [
+                name  : 'born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar',
+                url   : 'https://cdn.modrinth.com/data/1kcHy4de/versions/ttcWWp3r/born_in_chaos_%5BNeoforge%5D_1.21.1_1.7.6.jar',
+                sha512: '69310fffb1d60f27c75ece2bf2f6feb06f9b364cd772917544fad06cacf24b195f838c6fc3807ca8d5ae84675fb08db59179ced4d18de71b9b7d8ddabe4b0fe7'
+        ],
+        [
+                name  : 'alshanex_familiars-1.21.1_v5.0.jar',
+                url   : 'https://cdn.modrinth.com/data/GmF3uubs/versions/2bwB44Aa/alshanex_familiars-1.21.1_v5.0.jar',
+                sha512: 'f3de898a3a1534e7464cec7103c9307d48049f69a84cf6c6aecb4bd707e76f51b0fbc76665eef5313d501fdd3e2df60def5bbc4a80b495d8a0ebdc35e51a3eb0'
+        ],
+        [
+                name  : 'familiarslib-1.21.1-2.0.jar',
+                url   : 'https://cdn.modrinth.com/data/dAPGqOME/versions/9bQAzzox/familiarslib-1.21.1-2.0.jar',
+                sha512: '6ba38ecb80243dd517248fd4000f3ab60b2fdfa5162bc900b4040b6f75de06d965f432c5ffbae7dbef6464cae9dc6756d74c1eb5e3383c9e0338364e64379275'
+        ],
+        [
+                name  : 'mowziesmobs-1.21.1-1.8.2.jar',
+                url   : 'https://cdn.modrinth.com/data/BFbX9xcm/versions/xgAXTl17/mowziesmobs-1.21.1-1.8.2.jar',
+                sha512: 'ab10d2f759df613d5094bac26c5a8bbe144786699018f7e4ae027fc4a86632aa7f96206f2c8be9970338eadef42539614a19b41d0d70b6216c3ed1c4c4421f0a'
+        ]
+]
+
 def sha512 = { File file ->
     def digest = java.security.MessageDigest.getInstance('SHA-512')
     file.withInputStream { stream ->
@@ -47,35 +70,52 @@ def sha512 = { File file ->
     digest.digest().collect { String.format('%02x', it) }.join()
 }
 
+def downloadPinned = { List libs, File targetDir ->
+    targetDir.mkdirs()
+    libs.each { lib ->
+        def target = new File(targetDir, lib.name)
+        if (target.exists() && sha512(target) == lib.sha512) {
+            return
+        }
+        logger.lifecycle("Downloading ${lib.name}")
+        def partial = new File(targetDir, lib.name + '.part')
+        new URI(lib.url).toURL().withInputStream { input ->
+            partial.withOutputStream { output -> output << input }
+        }
+        if (sha512(partial) != lib.sha512) {
+            partial.delete()
+            throw new GradleException("Checksum mismatch for ${lib.name}")
+        }
+        java.nio.file.Files.move(partial.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
 tasks.register('downloadDevLibs') {
     description = 'Downloads pinned dev-time mod jars into libs/.'
     outputs.dir(layout.projectDirectory.dir('libs'))
     doLast {
-        def libsDir = file('libs')
-        libsDir.mkdirs()
-        devLibs.each { lib ->
-            def target = new File(libsDir, lib.name)
-            if (target.exists() && sha512(target) == lib.sha512) {
-                return
-            }
-            logger.lifecycle("Downloading ${lib.name}")
-            def partial = new File(libsDir, lib.name + '.part')
-            new URI(lib.url).toURL().withInputStream { input ->
-                partial.withOutputStream { output -> output << input }
-            }
-            if (sha512(partial) != lib.sha512) {
-                partial.delete()
-                throw new GradleException("Checksum mismatch for ${lib.name}")
-            }
-            java.nio.file.Files.move(partial.toPath(), target.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        }
+        downloadPinned(devLibs, file('libs'))
+    }
+}
+
+tasks.register('downloadCompatLibs') {
+    description = 'Downloads pinned compatibility mods into libs/compat for dev runs.'
+    outputs.dir(layout.projectDirectory.dir('libs/compat'))
+    doLast {
+        downloadPinned(compatDevLibs, file('libs/compat'))
     }
 }
 
 ['compileJava', 'runClient', 'runClientWorld', 'runServer', 'runGameTestServer', 'runData'].each { taskName ->
     tasks.matching { it.name == taskName }.configureEach {
         dependsOn 'downloadDevLibs'
+    }
+}
+
+['runClient', 'runClientWorld'].each { taskName ->
+    tasks.matching { it.name == taskName }.configureEach {
+        dependsOn 'downloadCompatLibs'
     }
 }
 
@@ -96,6 +136,7 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 dependencies {
     compileOnly files(devLibs.collect { "libs/${it.name}" })
     runtimeOnly files(devLibs.collect { "libs/${it.name}" })
+    runtimeOnly files(compatDevLibs.collect { "libs/compat/${it.name}" })
 }
 
 neoForge {
