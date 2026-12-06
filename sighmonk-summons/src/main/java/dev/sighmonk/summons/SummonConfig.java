@@ -26,6 +26,10 @@ public final class SummonConfig {
     public static final ModConfigSpec.DoubleValue PET_SCAN_RADIUS;
     public static final ModConfigSpec.BooleanValue SUNSTRIKE_FRIENDLY_FIRE;
     public static final ModConfigSpec.IntValue RECALL_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.BooleanValue SMART_MODE_ENABLED;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> GATED_ORDERS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DEFAULT_UNLOCKED_ORDERS;
+    public static final ModConfigSpec.BooleanValue REQUIRE_CONTROL_ITEM;
 
     public static final ModConfigSpec.BooleanValue SHOW_HUD_INDICATOR;
     public static final ModConfigSpec.BooleanValue SHOW_RECALL_COOLDOWN;
@@ -83,6 +87,24 @@ public final class SummonConfig {
         SUNSTRIKE_FRIENDLY_FIRE = builder.comment(
                 "Allow Mowzie's Sol Visage Sunstrike to damage the caster's own summons.")
                 .define("sunstrike_friendly_fire", false);
+        builder.pop();
+
+        builder.comment("Progression and the control item.").push("progression");
+        SMART_MODE_ENABLED = builder.comment(
+                "Allow the smart stance, which splits summons into defenders and attackers.")
+                .define("smart_mode_enabled", true);
+        GATED_ORDERS = builder.comment(
+                "Order ids that must be unlocked per player: follow, stay, guard, aggressive, recall, smart.",
+                "Pufferfish Skills can grant them with a puffish_skills:command reward.")
+                .defineListAllowEmpty("gated_orders", List.of(),
+                        () -> SummonOrder.GUARD.id(), value -> value instanceof String);
+        DEFAULT_UNLOCKED_ORDERS = builder.comment(
+                "Orders every player has unlocked even when they are gated.")
+                .defineListAllowEmpty("default_unlocked_orders", List.of(),
+                        () -> SummonOrder.FOLLOW.id(), value -> value instanceof String);
+        REQUIRE_CONTROL_ITEM = builder.comment(
+                "Require the control bracelet in the inventory or a Curios slot to command summons.")
+                .define("require_control_item", false);
         builder.pop();
 
         builder.comment("Client-side HUD options.").push("client");

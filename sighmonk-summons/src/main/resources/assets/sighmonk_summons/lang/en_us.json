@@ -1,6 +1,7 @@
 {
   "key.categories.sighmonk_summons": "Sighmonk Summons",
   "key.sighmonk_summons.orders": "Open summon orders",
+  "key.sighmonk_summons.roster": "Open summon roster",
   "screen.sighmonk_summons.follow": "Follow",
   "screen.sighmonk_summons.follow.desc": "Stay close to you and follow your movement",
   "screen.sighmonk_summons.stay": "Stay",
@@ -12,5 +13,19 @@
   "screen.sighmonk_summons.recall": "Recall",
   "screen.sighmonk_summons.recall.desc": "Teleport all summons back to you",
   "screen.sighmonk_summons.smart": "Smart",
-  "screen.sighmonk_summons.smart.desc": "Split summons into defenders and attackers"
+  "screen.sighmonk_summons.smart.desc": "Split summons into defenders and attackers",
+  "screen.sighmonk_summons.roster": "Roster",
+  "screen.sighmonk_summons.roster.desc": "Assign summons to defend or attack",
+  "screen.sighmonk_summons.roster.title": "Summon roster",
+  "screen.sighmonk_summons.roster.hint": "Click a summon to switch its role",
+  "screen.sighmonk_summons.roster.empty": "You have no controllable summons",
+  "screen.sighmonk_summons.roster.defend": "Defend",
+  "screen.sighmonk_summons.roster.attack": "Attack",
+  "screen.sighmonk_summons.source.iron": "Iron's summon",
+  "screen.sighmonk_summons.source.pet": "Tamed pet",
+  "screen.sighmonk_summons.source.familiar": "Familiar",
+  "screen.sighmonk_summons.source.born_in_chaos": "Born in Chaos",
+  "message.sighmonk_summons.bracelet_required": "You need a control bracelet to command summons",
+  "item.sighmonk_summons.control_bracelet": "Control Bracelet",
+  "item.sighmonk_summons.control_bracelet.desc": "Focus for commanding summons"
 }
