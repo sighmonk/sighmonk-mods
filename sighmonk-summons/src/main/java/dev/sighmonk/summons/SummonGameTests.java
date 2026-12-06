@@ -311,6 +311,65 @@ public final class SummonGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void glowTeamMatchesOrder(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(3, 1, 3));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
+
+        SummonGlowService.refresh(summon);
+        helper.assertTrue(summon.getTeam() != null && "sighmonk_guard".equals(summon.getTeam().getName()),
+                "guard summon is not on the guard team");
+        helper.assertTrue(summon.hasGlowingTag(), "guard summon does not glow");
+
+        SummonOrderData.follow().write(summon);
+        SummonGlowService.refresh(summon);
+        helper.assertTrue(summon.getTeam() == null, "follow order kept the glow team");
+        helper.assertFalse(summon.hasGlowingTag(), "follow order kept the glow");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void glowRestoresPreviousTeam(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(3, 1, 3));
+        SummonManager.setOwner(summon, owner);
+        net.minecraft.world.scores.PlayerTeam original = helper.getLevel().getScoreboard()
+                .addPlayerTeam("test_original");
+        helper.getLevel().getScoreboard().addPlayerToTeam(summon.getScoreboardName(), original);
+
+        SummonOrderData.order(SummonOrder.STAY, summon.blockPosition(), 0.0D).write(summon);
+        SummonGlowService.refresh(summon);
+        helper.assertTrue(summon.getTeam() != null && "sighmonk_stay".equals(summon.getTeam().getName()),
+                "stay summon is not on the stay team");
+
+        SummonOrderData.follow().write(summon);
+        SummonGlowService.refresh(summon);
+        helper.assertTrue(summon.getTeam() == original, "previous team was not restored");
+        helper.assertFalse(summon.hasGlowingTag(), "glow was not cleared");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void glowDisabledRemovesOutline(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(3, 1, 3));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.AGGRESSIVE, null, 0.0D).write(summon);
+
+        boolean previous = SummonConfig.GLOW_ENABLED.get();
+        SummonConfig.GLOW_ENABLED.set(false);
+        try {
+            SummonGlowService.refresh(summon);
+            helper.assertTrue(summon.getTeam() == null, "disabled glow still assigned a team");
+            helper.assertFalse(summon.hasGlowingTag(), "disabled glow still set the outline");
+        } finally {
+            SummonConfig.GLOW_ENABLED.set(previous);
+        }
+        helper.succeed();
+    }
+
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {
         SummonedZombie summon = EntityRegistry.SUMMONED_ZOMBIE.get().create(helper.getLevel());
         if (summon == null) {
