@@ -162,6 +162,9 @@ public final class SummonOrderService {
     }
 
     public static String activeOrder(ServerPlayer player) {
+        if (SummonSmartMode.isActive(player)) {
+            return SummonSmartMode.ORDER_ID;
+        }
         List<Mob> summons = ownedSummons(player);
         if (summons.isEmpty()) {
             return SummonOrder.FOLLOW.id();

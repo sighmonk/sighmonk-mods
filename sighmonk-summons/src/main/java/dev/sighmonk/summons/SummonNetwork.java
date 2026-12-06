@@ -8,6 +8,12 @@ public final class SummonNetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(SummonStatePayload.TYPE, SummonStatePayload.STREAM_CODEC,
                 SummonStatePayload::handle);
+        registrar.playToClient(SummonRosterPayload.TYPE, SummonRosterPayload.STREAM_CODEC,
+                SummonRosterPayload::handle);
+        registrar.playToServer(SummonRosterRequestPayload.TYPE, SummonRosterRequestPayload.STREAM_CODEC,
+                SummonRosterRequestPayload::handle);
+        registrar.playToServer(SummonSetRolePayload.TYPE, SummonSetRolePayload.STREAM_CODEC,
+                SummonSetRolePayload::handle);
     }
 
     private SummonNetwork() {

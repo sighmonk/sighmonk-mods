@@ -180,6 +180,49 @@ public final class SummonGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void gatedOrderStartsLocked(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        List<? extends String> previous = SummonConfig.GATED_ORDERS.get();
+        SummonConfig.GATED_ORDERS.set(List.of("guard"));
+        try {
+            helper.assertFalse(SummonUnlocks.isUnlocked(player, "guard"), "gated order started unlocked");
+            helper.assertTrue(SummonUnlocks.unlock(player, "guard"), "unlock did not change state");
+            helper.assertTrue(SummonUnlocks.isUnlocked(player, "guard"), "unlocked order is still locked");
+            helper.assertTrue(SummonUnlocks.lockedFor(player).isEmpty(), "locked list is not empty");
+        } finally {
+            SummonConfig.GATED_ORDERS.set(previous);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void braceletGateRequiresItem(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        boolean previous = SummonConfig.REQUIRE_CONTROL_ITEM.get();
+        SummonConfig.REQUIRE_CONTROL_ITEM.set(true);
+        try {
+            helper.assertFalse(ControlItemCheck.canControl(player), "gate allowed control without the item");
+            player.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.CONTROL_BRACELET.get()));
+            helper.assertTrue(ControlItemCheck.canControl(player), "gate rejected the bracelet");
+        } finally {
+            SummonConfig.REQUIRE_CONTROL_ITEM.set(previous);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void smartRolesMapToStances(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonOrderData.read(summon).withRole(SummonRole.ATTACK).write(summon);
+        helper.assertTrue(SummonSmartMode.roleOrder(summon).order() == SummonOrder.AGGRESSIVE,
+                "attack role did not map to aggressive");
+        SummonOrderData.read(summon).withRole(SummonRole.DEFEND).write(summon);
+        helper.assertTrue(SummonSmartMode.roleOrder(summon).order() == SummonOrder.GUARD,
+                "defend role did not map to guard");
+        helper.succeed();
+    }
+
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {
         SummonedZombie summon = EntityRegistry.SUMMONED_ZOMBIE.get().create(helper.getLevel());
         if (summon == null) {
