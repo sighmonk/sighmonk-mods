@@ -2,8 +2,12 @@ package dev.sighmonk.summons;
 
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,13 +19,17 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class SummonOrderService {
-    private static final String RECALL_READY = "sighmonk_summons_recall_ready";
+    public static final String RECALL_READY = "sighmonk_summons_recall_ready";
+    private static final int CACHE_TICKS = 10;
+    private static final Map<UUID, CachedSummons> CACHE = new ConcurrentHashMap<>();
+
+    private record CachedSummons(ServerLevel level, long tick, List<Mob> summons) {
+    }
 
     public record RecallResult(int recalled, long cooldownTicksRemaining) {
     }
@@ -30,14 +38,29 @@ public final class SummonOrderService {
         if (!(player.level() instanceof ServerLevel level)) {
             return List.of();
         }
+        long now = level.getGameTime();
+        CachedSummons cached = CACHE.get(player.getUUID());
+        if (cached != null && cached.level() == level && now - cached.tick() <= CACHE_TICKS) {
+            return cached.summons();
+        }
+        List<Mob> summons = collectSummons(player, level);
+        CACHE.put(player.getUUID(), new CachedSummons(level, now, summons));
+        return summons;
+    }
+
+    private static List<Mob> collectSummons(LivingEntity player, ServerLevel level) {
         List<Mob> summons = new ArrayList<>();
         for (UUID id : SummonManager.getSummons(player)) {
             Entity entity = level.getEntity(id);
-            if (entity instanceof Mob mob && SummonGoals.isSummon(mob)) {
+            if (entity instanceof Mob mob && SummonGoals.isControllable(mob)) {
                 summons.add(mob);
             }
         }
         return summons;
+    }
+
+    public static void invalidate(LivingEntity player) {
+        CACHE.remove(player.getUUID());
     }
 
     public static int apply(List<Mob> summons, Function<Mob, SummonOrderData> factory) {
@@ -46,60 +69,43 @@ public final class SummonOrderService {
             SummonOrderData data = factory.apply(mob);
             data.write(mob);
             SummonGoals.ensure(mob);
-            if (data.order() == SummonOrder.ATTACK) {
-                LivingEntity target = resolveTarget(mob, data.target());
-                if (target != null) {
-                    mob.setTarget(target);
-                }
-            } else {
-                mob.setTarget(null);
-            }
+            mob.setTarget(null);
             applied++;
         }
         return applied;
     }
 
-    public static @Nullable LivingEntity resolveTarget(Entity context, @Nullable UUID uuid) {
-        if (uuid == null || !(context.level() instanceof ServerLevel level)) {
-            return null;
-        }
-        Entity entity = level.getEntity(uuid);
-        return entity instanceof LivingEntity living && living.isAlive() ? living : null;
+    public static @Nullable LivingEntity nearestThreat(Mob self, Entity center, LivingEntity owner, double radius) {
+        double radiusSqr = radius * radius;
+        List<LivingEntity> candidates = center.level().getEntitiesOfClass(LivingEntity.class,
+                new AABB(center.blockPosition()).inflate(radius),
+                candidate -> SummonAllies.isValidTarget(candidate, self, owner, radiusSqr));
+        return candidates.stream()
+                .min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(center)))
+                .orElse(null);
     }
 
-    public static @Nullable LivingEntity pickCommandTarget(ServerPlayer player, double reach) {
-        HitResult hit = player.pick(reach, 0.0F, true);
-        if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living) {
-            return living;
-        }
-        LivingEntity lastHurt = player.getLastHurtMob();
-        if (isReachable(player, lastHurt, reach)) {
-            return lastHurt;
-        }
-        LivingEntity attacker = player.getLastHurtByMob();
-        return isReachable(player, attacker, reach) ? attacker : null;
-    }
-
-    private static boolean isReachable(ServerPlayer player, @Nullable LivingEntity target, double reach) {
-        return target != null && target.isAlive() && player.distanceToSqr(target) <= reach * reach;
-    }
-
-    public static boolean isOwnedBy(Entity candidate, ServerPlayer player) {
-        return SummonManager.getOwner(candidate) == player;
-    }
-
-    public static Vec3 guardSlot(Mob mob, LivingEntity owner, double radius, List<Mob> summons) {
+    public static Vec3 guardSlot(Mob mob, LivingEntity owner, double radius, List<Mob> summons,
+            @Nullable LivingEntity threat) {
         List<UUID> sorted = summons.stream().map(Entity::getUUID).sorted().toList();
         int index = sorted.indexOf(mob.getUUID());
         if (index < 0) {
             index = 0;
         }
         int count = Math.max(1, sorted.size());
-        double angle = (Math.PI * 2.0D * index) / count;
+        double angle;
+        if (threat != null) {
+            double base = Math.atan2(threat.getZ() - owner.getZ(), threat.getX() - owner.getX());
+            double spread = Math.toRadians(120.0D);
+            angle = count == 1 ? base : base + spread * (((double) index / (count - 1)) - 0.5D);
+        } else {
+            angle = -Math.PI * 0.5D + (Math.PI * 2.0D * index) / count;
+        }
+        double slotRadius = Math.max(1.5D, radius + (index % 3) * 0.35D);
         return new Vec3(
-                owner.getX() + Math.cos(angle) * radius,
+                owner.getX() + Math.cos(angle) * slotRadius,
                 owner.getY(),
-                owner.getZ() + Math.sin(angle) * radius);
+                owner.getZ() + Math.sin(angle) * slotRadius);
     }
 
     public static RecallResult recall(ServerPlayer player) {
@@ -123,8 +129,10 @@ public final class SummonOrderService {
             mob.getNavigation().stop();
             mob.setTarget(null);
             SummonOrderData data = SummonOrderData.read(mob);
-            if (data.order() == SummonOrder.STAY || data.order() == SummonOrder.GOTO) {
-                SummonOrderData.order(SummonOrder.STAY, BlockPos.containing(x, player.getY(), z), 0.0D).write(mob);
+            if (data.order() == SummonOrder.STAY) {
+                SummonOrderData.order(SummonOrder.STAY, BlockPos.containing(x, player.getY(), z), 0.0D)
+                        .withRole(data.role())
+                        .write(mob);
             }
         }
         ServerLevel level = player.serverLevel();
@@ -133,7 +141,28 @@ public final class SummonOrderService {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.0F);
         persistent.putLong(RECALL_READY, now + SummonConfig.RECALL_COOLDOWN_SECONDS.get() * 20L);
+        invalidate(player);
         return new RecallResult(count, 0);
+    }
+
+    public static long recallReadyInTicks(ServerPlayer player) {
+        long remaining = player.getPersistentData().getLong(RECALL_READY) - player.level().getGameTime();
+        return Math.max(0L, remaining);
+    }
+
+    public static String activeOrder(ServerPlayer player) {
+        List<Mob> summons = ownedSummons(player);
+        if (summons.isEmpty()) {
+            return SummonOrder.FOLLOW.id();
+        }
+        Map<SummonOrder, Integer> counts = new EnumMap<>(SummonOrder.class);
+        for (Mob mob : summons) {
+            counts.merge(SummonOrderData.read(mob).order(), 1, Integer::sum);
+        }
+        return counts.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(entry -> entry.getKey().id())
+                .orElse(SummonOrder.FOLLOW.id());
     }
 
     private SummonOrderService() {

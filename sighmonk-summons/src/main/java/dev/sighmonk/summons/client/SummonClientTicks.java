@@ -11,6 +11,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class SummonClientTicks {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        SummonClientState.tick();
         SummonWheelOverlay.INSTANCE.handleKey(Minecraft.getInstance());
     }
 

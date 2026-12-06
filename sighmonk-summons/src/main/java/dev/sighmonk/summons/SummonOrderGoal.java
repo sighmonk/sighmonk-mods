@@ -7,6 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public final class SummonOrderGoal extends Goal {
     private final Mob mob;
@@ -31,14 +32,7 @@ public final class SummonOrderGoal extends Goal {
         SummonOrderData data = SummonOrderData.read(mob);
         return switch (data.order()) {
             case STAY -> stayActive(data);
-            case GOTO -> gotoActive(data);
             case GUARD -> guardActive(data);
-            case ATTACK -> {
-                if (data.target() == null || SummonOrderService.resolveTarget(mob, data.target()) == null) {
-                    SummonGoals.abandonAttack(mob, data);
-                }
-                yield false;
-            }
             default -> false;
         };
     }
@@ -53,15 +47,6 @@ public final class SummonOrderGoal extends Goal {
             } else {
                 return false;
             }
-        }
-        return true;
-    }
-
-    private boolean gotoActive(SummonOrderData data) {
-        if (data.anchor() == null) {
-            SummonOrderData.follow().write(mob);
-            mob.setTarget(null);
-            return false;
         }
         return true;
     }
@@ -101,7 +86,6 @@ public final class SummonOrderGoal extends Goal {
         SummonOrderData data = SummonOrderData.read(mob);
         switch (data.order()) {
             case STAY -> tickStay(data);
-            case GOTO -> tickGoto(data);
             case GUARD -> tickGuard(data);
             default -> {
             }
@@ -122,21 +106,6 @@ public final class SummonOrderGoal extends Goal {
         }
     }
 
-    private void tickGoto(SummonOrderData data) {
-        BlockPos anchor = anchor(data);
-        double arrive = SummonConfig.GOTO_ARRIVE_RADIUS.get();
-        if (mob.distanceToSqr(Vec3.atCenterOf(anchor)) <= arrive * arrive) {
-            SummonOrderData.order(SummonOrder.STAY, anchor, 0.0D).write(mob);
-            mob.getNavigation().stop();
-            return;
-        }
-        recalc--;
-        if (recalc <= 0 || mob.getNavigation().isDone()) {
-            moveToAnchor(anchor);
-            recalc = 10;
-        }
-    }
-
     private void tickGuard(SummonOrderData data) {
         LivingEntity owner = SummonGoals.owner(mob);
         if (owner == null) {
@@ -144,20 +113,26 @@ public final class SummonOrderGoal extends Goal {
         }
         double radius = data.radius() > 0.0D ? data.radius() : SummonConfig.GUARD_RADIUS.get();
         List<Mob> summons = SummonOrderService.ownedSummons(owner);
-        Vec3 slot = SummonOrderService.guardSlot(mob, owner, radius, summons);
-        if (mob.distanceToSqr(slot) > 4.0D) {
+        LivingEntity threat = SummonOrderService.nearestThreat(mob, owner, owner,
+                SummonConfig.GUARD_ENGAGE_RADIUS.get());
+        Vec3 slot = SummonOrderService.guardSlot(mob, owner, radius, summons, threat);
+        if (mob.distanceToSqr(slot) > 2.25D) {
             recalc--;
             if (recalc <= 0 || mob.getNavigation().isDone()) {
-                mob.getNavigation().moveTo(slot.x, slot.y, slot.z, 1.0D);
-                recalc = 10;
+                mob.getNavigation().moveTo(slot.x, slot.y, slot.z, 1.1D);
+                recalc = 8;
             }
-            return;
+        } else {
+            mob.getNavigation().stop();
         }
-        mob.getNavigation().stop();
-        Vec3 outward = slot.subtract(owner.position());
-        if (outward.lengthSqr() > 1.0E-4D) {
-            Vec3 look = owner.position().add(outward.normalize().scale(4.0D));
-            mob.getLookControl().setLookAt(look.x, owner.getEyeY(), look.z);
+        if (threat != null) {
+            mob.getLookControl().setLookAt(threat, 30.0F, 30.0F);
+        } else {
+            Vec3 outward = slot.subtract(owner.position());
+            if (outward.lengthSqr() > 1.0E-4D) {
+                Vec3 look = owner.position().add(outward.normalize().scale(4.0D));
+                mob.getLookControl().setLookAt(look.x, owner.getEyeY(), look.z);
+            }
         }
     }
 
