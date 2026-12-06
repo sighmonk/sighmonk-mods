@@ -2,12 +2,15 @@
   "key.categories.sighmonk_summons": "Sighmonk Summons",
   "key.sighmonk_summons.orders": "Open summon orders",
   "screen.sighmonk_summons.follow": "Follow",
+  "screen.sighmonk_summons.follow.desc": "Stay close to you and follow your movement",
   "screen.sighmonk_summons.stay": "Stay",
+  "screen.sighmonk_summons.stay.desc": "Hold this position and defend the area",
   "screen.sighmonk_summons.guard": "Guard",
-  "screen.sighmonk_summons.passive": "Passive",
-  "screen.sighmonk_summons.attack": "Attack",
-  "screen.sighmonk_summons.goto": "Move",
+  "screen.sighmonk_summons.guard.desc": "Screen you from attackers and projectiles",
+  "screen.sighmonk_summons.aggressive": "Aggressive",
+  "screen.sighmonk_summons.aggressive.desc": "Attack every nearby creature",
   "screen.sighmonk_summons.recall": "Recall",
-  "screen.sighmonk_summons.release": "Release to confirm",
-  "screen.sighmonk_summons.choose": "Move the mouse to choose"
+  "screen.sighmonk_summons.recall.desc": "Teleport all summons back to you",
+  "screen.sighmonk_summons.smart": "Smart",
+  "screen.sighmonk_summons.smart.desc": "Split summons into defenders and attackers"
 }

@@ -9,6 +9,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
@@ -29,6 +30,8 @@ public final class SummonClientEvents {
     @SubscribeEvent
     public static void registerOverlays(RegisterGuiLayersEvent event) {
         event.registerAboveAll(SummonWheelOverlay.id("summon_wheel"), SummonWheelOverlay.INSTANCE);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, SummonWheelOverlay.id("summon_hud"),
+                SummonHudOverlay.INSTANCE);
     }
 
     @SubscribeEvent

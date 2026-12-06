@@ -5,6 +5,7 @@ import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import org.jetbrains.annotations.Nullable;
 
 public final class SummonGoals {
@@ -12,30 +13,37 @@ public final class SummonGoals {
         return entity instanceof IMagicSummon;
     }
 
+    public static boolean isControllable(Mob mob) {
+        return isSummon(mob);
+    }
+
     public static @Nullable LivingEntity owner(Mob mob) {
         if (mob.level().isClientSide) {
             return null;
         }
-        return SummonManager.getOwner(mob) instanceof LivingEntity living ? living : null;
+        if (SummonManager.getOwner(mob) instanceof LivingEntity living) {
+            return living;
+        }
+        if (mob instanceof OwnableEntity ownable && ownable.getOwner() instanceof LivingEntity living) {
+            return living;
+        }
+        return null;
     }
 
     public static void ensure(Mob mob) {
-        if (!isSummon(mob)) {
+        if (!isControllable(mob)) {
             return;
         }
         boolean installed = mob.goalSelector.getAvailableGoals().stream()
                 .anyMatch(wrapped -> wrapped.getGoal() instanceof SummonOrderGoal);
         if (!installed) {
             mob.goalSelector.addGoal(0, new SummonOrderGoal(mob));
-            mob.targetSelector.addGoal(0, new SummonAttackTargetGoal(mob));
+            mob.targetSelector.addGoal(0, new SummonAggressiveTargetGoal(mob));
+            mob.targetSelector.addGoal(1, new SummonGuardTargetGoal(mob));
         }
-    }
-
-    public static void abandonAttack(Mob mob, SummonOrderData data) {
-        data.restorePrevious().write(mob);
-        mob.setTarget(null);
     }
 
     private SummonGoals() {
     }
 }
+
