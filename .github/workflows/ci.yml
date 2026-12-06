@@ -17,25 +17,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       # Dev-only mod jars are pinned in sighmonk-summons/build.gradle; cache them
       # so every run does not download ~100 MB from Modrinth.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: sighmonk-summons/libs
           key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle') }}
 
       - run: ./gradlew build --console=plain
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mod-jars
           path: |
