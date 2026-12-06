@@ -1,6 +1,7 @@
 package dev.sighmonk.summons;
 
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -14,7 +15,8 @@ public record SummonStatePayload(
         boolean smartActive,
         List<String> unlockedOrders,
         List<String> lockedOrders,
-        boolean hasControlItem) implements CustomPacketPayload {
+        boolean hasControlItem,
+        List<UUID> summonIds) implements CustomPacketPayload {
 
     public static final Type<SummonStatePayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(SighmonkSummons.MOD_ID, "state"));
@@ -36,6 +38,10 @@ public record SummonStatePayload(
         writeStrings(buf, payload.unlockedOrders);
         writeStrings(buf, payload.lockedOrders);
         buf.writeBoolean(payload.hasControlItem);
+        buf.writeVarInt(payload.summonIds.size());
+        for (UUID id : payload.summonIds) {
+            buf.writeUUID(id);
+        }
     }
 
     private static SummonStatePayload decode(FriendlyByteBuf buf) {
@@ -46,8 +52,13 @@ public record SummonStatePayload(
         List<String> unlocked = readStrings(buf);
         List<String> locked = readStrings(buf);
         boolean hasControlItem = buf.readBoolean();
+        int idCount = buf.readVarInt();
+        java.util.List<UUID> summonIds = new java.util.ArrayList<>(idCount);
+        for (int i = 0; i < idCount; i++) {
+            summonIds.add(buf.readUUID());
+        }
         return new SummonStatePayload(recallReadyTicks, activeOrder, summonCount, smartActive,
-                unlocked, locked, hasControlItem);
+                unlocked, locked, hasControlItem, List.copyOf(summonIds));
     }
 
     private static void writeString(FriendlyByteBuf buf, String value) {
