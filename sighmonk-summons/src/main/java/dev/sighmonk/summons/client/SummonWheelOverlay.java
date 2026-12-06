@@ -3,6 +3,7 @@ package dev.sighmonk.summons.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.sighmonk.summons.SighmonkSummons;
+import dev.sighmonk.summons.SummonConfig;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -12,33 +13,17 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 
 public final class SummonWheelOverlay implements LayeredDraw.Layer {
     public static final SummonWheelOverlay INSTANCE = new SummonWheelOverlay();
 
-    private static final String[] LABEL_KEYS = {
-            "screen.sighmonk_summons.follow",
-            "screen.sighmonk_summons.stay",
-            "screen.sighmonk_summons.guard",
-            "screen.sighmonk_summons.passive",
-            "screen.sighmonk_summons.attack",
-            "screen.sighmonk_summons.goto",
-            "screen.sighmonk_summons.recall"
-    };
-    private static final String[] COMMANDS = {
-            "summons follow",
-            "summons stay",
-            "summons guard",
-            "summons passive",
-            "summons attack",
-            "summons goto",
-            "summons recall"
-    };
-    private static final float INNER_RADIUS = 28.0F;
-    private static final float LABEL_RADIUS = 64.0F;
-    private static final float OUTER_RADIUS = 92.0F;
+    private static final float INNER_RADIUS = 34.0F;
+    private static final float ICON_RADIUS = 62.0F;
+    private static final float LABEL_RADIUS = 84.0F;
+    private static final float OUTER_RADIUS = 98.0F;
+    private static final float RING_WIDTH = 3.0F;
     private static final double TWO_PI = Math.PI * 2.0D;
 
     private boolean active;
@@ -80,6 +65,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             return;
         }
         active = true;
+        selection = WheelAction.byId(SummonClientState.activeOrder()).ordinal();
         minecraft.mouseHandler.releaseMouse();
     }
 
@@ -88,8 +74,10 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             return;
         }
         active = false;
-        if (execute && minecraft.player != null && minecraft.player.connection != null) {
-            minecraft.player.connection.sendCommand(COMMANDS[selection]);
+        WheelAction action = WheelAction.values()[selection];
+        if (execute && minecraft.player != null && minecraft.player.connection != null
+                && !action.isCoolingDown() && !action.isLocked()) {
+            minecraft.player.connection.sendCommand(action.command());
         }
         if (minecraft.screen == null) {
             minecraft.mouseHandler.grabMouse();
@@ -119,13 +107,14 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         double dx = minecraft.mouseHandler.xpos() - centerX;
         double dy = minecraft.mouseHandler.ypos() - centerY;
 
-        double step = TWO_PI / LABEL_KEYS.length;
+        WheelAction[] actions = WheelAction.values();
+        double step = TWO_PI / actions.length;
         double normalized = (Math.atan2(dy, dx) + Math.PI * 0.5D) % TWO_PI;
         if (normalized < 0.0D) {
             normalized += TWO_PI;
         }
         int index = (int) Math.floor(((normalized + step * 0.5D) % TWO_PI) / step);
-        index = Mth.clamp(index, 0, LABEL_KEYS.length - 1);
+        index = Mth.clamp(index, 0, actions.length - 1);
 
         double guiScale = minecraft.getWindow().getGuiScale();
         double deadZone = INNER_RADIUS * guiScale;
@@ -138,43 +127,34 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
     private void drawWheel(GuiGraphics graphics, Minecraft minecraft) {
         int centerX = graphics.guiWidth() / 2;
         int centerY = graphics.guiHeight() / 2;
-        float step = (float) (TWO_PI / LABEL_KEYS.length);
+        WheelAction[] actions = WheelAction.values();
+        float step = (float) (TWO_PI / actions.length);
         Font font = minecraft.font;
 
-        drawSectors(graphics, centerX, centerY, step);
-        drawCenter(graphics, centerX, centerY);
-
-        for (int i = 0; i < LABEL_KEYS.length; i++) {
-            double angle = -Math.PI * 0.5D + step * i;
-            int x = (int) Math.round(centerX + Math.cos(angle) * LABEL_RADIUS);
-            int y = (int) Math.round(centerY + Math.sin(angle) * LABEL_RADIUS);
-            Component label = Component.translatable(LABEL_KEYS[i]);
-            int width = font.width(label);
-            boolean selected = i == selection;
-            graphics.fill(x - width / 2 - 3, y - 7, x + width / 2 + 3, y + 7,
-                    selected ? 0xAA5B4A22 : 0x77000000);
-            graphics.drawCenteredString(font, label, x, y - 4, selected ? 0xFFFFE08A : 0xFFDDDDDD);
-        }
-
-        Component selectedLabel = Component.translatable(LABEL_KEYS[selection]);
-        graphics.drawCenteredString(font, selectedLabel, centerX, centerY - 10, 0xFFFFE08A);
-        graphics.drawCenteredString(font, Component.translatable("screen.sighmonk_summons.release"),
-                centerX, centerY + 2, 0xFFBBBBBB);
-        graphics.drawCenteredString(font, Component.translatable("screen.sighmonk_summons.choose"),
-                centerX, centerY + 13, 0xFF888888);
+        drawSectors(graphics, centerX, centerY, step, actions);
+        drawRingAndDividers(graphics, centerX, centerY, step, actions);
+        drawInnerDisc(graphics, centerX, centerY);
+        drawIconsAndLabels(graphics, font, centerX, centerY, step, actions);
+        drawDescription(graphics, font, actions[selection]);
     }
 
-    private void drawSectors(GuiGraphics graphics, int centerX, int centerY, float step) {
+    private void drawSectors(GuiGraphics graphics, int centerX, int centerY, float step,
+            WheelAction[] actions) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
         Matrix4f matrix = graphics.pose().last().pose();
-        for (int i = 0; i < LABEL_KEYS.length; i++) {
+        for (int i = 0; i < actions.length; i++) {
             float start = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
             float end = start + step;
+            WheelAction action = actions[i];
             if (i == selection) {
+                int color = action.color();
                 addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
-                        0.80F, 0.70F, 0.35F, 0.78F);
+                        red(color), green(color), blue(color), 0.72F);
+            } else if (action.isCoolingDown() || action.isLocked()) {
+                addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
+                        0.10F, 0.10F, 0.10F, 0.62F);
             } else {
                 addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
                         0.03F, 0.02F, 0.01F, 0.62F);
@@ -183,13 +163,78 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         graphics.flush();
     }
 
-    private void drawCenter(GuiGraphics graphics, int centerX, int centerY) {
+    private void drawRingAndDividers(GuiGraphics graphics, int centerX, int centerY, float step,
+            WheelAction[] actions) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
         Matrix4f matrix = graphics.pose().last().pose();
-        addCircle(consumer, matrix, centerX, centerY, INNER_RADIUS, 0.03F, 0.02F, 0.01F, 0.88F);
+        for (int i = 0; i < actions.length; i++) {
+            float start = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
+            addBand(consumer, matrix, centerX, centerY, start, start + step,
+                    OUTER_RADIUS, OUTER_RADIUS + RING_WIDTH, 1.0F, 1.0F, 1.0F, 0.45F);
+        }
+        for (int i = 0; i < actions.length; i++) {
+            float angle = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
+            addDivider(consumer, matrix, centerX, centerY, angle, INNER_RADIUS, OUTER_RADIUS + RING_WIDTH);
+        }
         graphics.flush();
+    }
+
+    private void drawInnerDisc(GuiGraphics graphics, int centerX, int centerY) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f matrix = graphics.pose().last().pose();
+        addCircle(consumer, matrix, centerX, centerY, INNER_RADIUS, 0.03F, 0.02F, 0.01F, 0.86F);
+        graphics.flush();
+    }
+
+    private void drawIconsAndLabels(GuiGraphics graphics, Font font, int centerX, int centerY,
+            float step, WheelAction[] actions) {
+        for (int i = 0; i < actions.length; i++) {
+            WheelAction action = actions[i];
+            double angle = -Math.PI * 0.5D + step * i;
+            int iconX = (int) Math.round(centerX + Math.cos(angle) * ICON_RADIUS) - 8;
+            int iconY = (int) Math.round(centerY + Math.sin(angle) * ICON_RADIUS) - 8;
+            boolean selected = i == selection;
+            boolean disabled = action.isCoolingDown() || action.isLocked();
+
+            if (disabled) {
+                graphics.setColor(0.45F, 0.45F, 0.45F, 1.0F);
+            }
+            graphics.renderItem(new ItemStack(action.icon()), iconX, iconY);
+            graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+            int labelX = (int) Math.round(centerX + Math.cos(angle) * LABEL_RADIUS);
+            int labelY = (int) Math.round(centerY + Math.sin(angle) * LABEL_RADIUS);
+            int color = disabled ? 0xFF888888 : selected ? 0xFFFFFFFF : 0xFFDDDDDD;
+            drawScaledCentered(graphics, font, action.label(), labelX, labelY - 4, 0.75F, color);
+
+            if (action.isCoolingDown() && SummonConfig.SHOW_RECALL_COOLDOWN.get()) {
+                int seconds = (SummonClientState.recallReadyTicks() + 19) / 20;
+                Component cooldown = Component.literal(seconds + "s");
+                drawScaledCentered(graphics, font, cooldown, iconX + 8, iconY + 18, 0.75F, 0xFFCCCCCC);
+            }
+        }
+    }
+
+    private void drawDescription(GuiGraphics graphics, Font font, WheelAction action) {
+        Component description = action.description();
+        int width = font.width(description);
+        int centerX = graphics.guiWidth() / 2;
+        int top = 18;
+        graphics.fill(centerX - width / 2 - 4, top - 2, centerX + width / 2 + 4, top + 12, 0x99000000);
+        graphics.drawCenteredString(font, description, centerX, top + 1, 0xFFFFFFFF);
+    }
+
+    private void drawScaledCentered(GuiGraphics graphics, Font font, Component text, int x, int y,
+            float scale, int color) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawCenteredString(font, text, 0, 0, color);
+        graphics.pose().popPose();
     }
 
     private void addTriangle(VertexConsumer consumer, Matrix4f matrix, int centerX, int centerY,
@@ -197,21 +242,73 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         consumer.addVertex(matrix, centerX, centerY, 0.0F).setColor(red, green, blue, alpha);
         consumer.addVertex(matrix,
                 centerX + (float) Math.cos(start) * radius,
-                centerY + (float) Math.sin(start) * radius, 0.0F).setColor(red, green, blue, alpha);
+                centerY + (float) Math.sin(start) * radius,
+                0.0F).setColor(red, green, blue, alpha);
         consumer.addVertex(matrix,
                 centerX + (float) Math.cos(end) * radius,
-                centerY + (float) Math.sin(end) * radius, 0.0F).setColor(red, green, blue, alpha);
+                centerY + (float) Math.sin(end) * radius,
+                0.0F).setColor(red, green, blue, alpha);
         consumer.addVertex(matrix, centerX, centerY, 0.0F).setColor(red, green, blue, alpha);
+    }
+
+    private void addBand(VertexConsumer consumer, Matrix4f matrix, int centerX, int centerY,
+            float start, float end, float inner, float outer,
+            float red, float green, float blue, float alpha) {
+        consumer.addVertex(matrix,
+                centerX + (float) Math.cos(start) * inner,
+                centerY + (float) Math.sin(start) * inner,
+                0.0F).setColor(red, green, blue, alpha);
+        consumer.addVertex(matrix,
+                centerX + (float) Math.cos(start) * outer,
+                centerY + (float) Math.sin(start) * outer,
+                0.0F).setColor(red, green, blue, alpha);
+        consumer.addVertex(matrix,
+                centerX + (float) Math.cos(end) * outer,
+                centerY + (float) Math.sin(end) * outer,
+                0.0F).setColor(red, green, blue, alpha);
+        consumer.addVertex(matrix,
+                centerX + (float) Math.cos(end) * inner,
+                centerY + (float) Math.sin(end) * inner,
+                0.0F).setColor(red, green, blue, alpha);
+    }
+
+    private void addDivider(VertexConsumer consumer, Matrix4f matrix, int centerX, int centerY,
+            float angle, float inner, float outer) {
+        float half = 1.0F;
+        float cos = (float) Math.cos(angle);
+        float sin = (float) Math.sin(angle);
+        float nx = -sin * half;
+        float ny = cos * half;
+        consumer.addVertex(matrix, centerX + cos * inner + nx, centerY + sin * inner + ny, 0.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 0.35F);
+        consumer.addVertex(matrix, centerX + cos * outer + nx, centerY + sin * outer + ny, 0.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 0.35F);
+        consumer.addVertex(matrix, centerX + cos * outer - nx, centerY + sin * outer - ny, 0.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 0.35F);
+        consumer.addVertex(matrix, centerX + cos * inner - nx, centerY + sin * inner - ny, 0.0F)
+                .setColor(1.0F, 1.0F, 1.0F, 0.35F);
     }
 
     private void addCircle(VertexConsumer consumer, Matrix4f matrix, int centerX, int centerY,
             float radius, float red, float green, float blue, float alpha) {
-        int segments = 32;
+        int segments = 40;
         for (int i = 0; i < segments; i++) {
             float start = (float) (TWO_PI * i / segments);
             float end = (float) (TWO_PI * (i + 1) / segments);
             addTriangle(consumer, matrix, centerX, centerY, start, end, radius, red, green, blue, alpha);
         }
+    }
+
+    private static float red(int color) {
+        return ((color >> 16) & 0xFF) / 255.0F;
+    }
+
+    private static float green(int color) {
+        return ((color >> 8) & 0xFF) / 255.0F;
+    }
+
+    private static float blue(int color) {
+        return (color & 0xFF) / 255.0F;
     }
 
     public static ResourceLocation id(String path) {

@@ -4,10 +4,12 @@ import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import io.redspace.ironsspellbooks.entity.mobs.SummonedZombie;
 import io.redspace.ironsspellbooks.registries.EntityRegistry;
 import com.mojang.authlib.GameProfile;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +17,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -50,68 +53,63 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 60)
-    public static void guardFormsRing(GameTestHelper helper) {
+    public static void guardFormsTightSlot(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
         Mob owner = spawnOwner(helper, new BlockPos(5, 1, 5));
         SummonManager.setOwner(summon, owner);
-        SummonOrderData.order(SummonOrder.GUARD, null, 3.0D).write(summon);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
 
         SummonOrderGoal goal = new SummonOrderGoal(summon);
-        Vec3 slot = SummonOrderService.guardSlot(summon, owner, 3.0D, java.util.List.of(summon));
-        helper.assertTrue(Math.abs(slot.distanceTo(owner.position()) - 3.0D) < 0.01D,
-                "guard slot is not on the configured ring");
+        Vec3 slot = SummonOrderService.guardSlot(summon, owner, 2.5D, List.of(summon), null);
+        double distance = Math.sqrt(slot.distanceToSqr(owner.position()));
+        helper.assertTrue(distance >= 1.5D && distance <= 3.2D,
+                "guard slot is outside the tight formation: " + distance);
         summon.moveTo(slot.x, slot.y, slot.z, 0.0F, 0.0F);
         helper.assertTrue(goal.canUse(), "guard goal did not take control at its slot");
         helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 60)
-    public static void attackFocusesAndReverts(GameTestHelper helper) {
+    public static void aggressiveTargetsPassiveMob(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
         Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
         SummonManager.setOwner(summon, owner);
-        Mob target = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4));
-        SummonOrderData.read(summon).asAttack(target.getUUID()).write(summon);
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 1, 3));
+        SummonOrderData.order(SummonOrder.AGGRESSIVE, null, 0.0D).write(summon);
 
-        SummonAttackTargetGoal goal = new SummonAttackTargetGoal(summon);
-        helper.assertTrue(goal.canUse(), "attack goal rejected the ordered target");
+        SummonAggressiveTargetGoal goal = new SummonAggressiveTargetGoal(summon);
+        helper.assertTrue(goal.canUse(), "aggressive goal ignored a nearby passive mob");
         goal.start();
-        helper.assertTrue(summon.getTarget() == target, "attack goal did not focus the target");
-
-        target.discard();
-        helper.assertFalse(goal.canUse(), "attack goal kept a removed target");
-        helper.assertTrue(SummonOrderData.read(summon).order() == SummonOrder.FOLLOW,
-                "order did not revert after the target was removed");
+        helper.assertTrue(summon.getTarget() == cow, "aggressive goal did not focus the cow");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 100)
-    public static void passiveRejectsTargets(GameTestHelper helper) {
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void aggressiveIgnoresOwnerAndAllies(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
+        SummonedZombie ally = spawnSummon(helper, new BlockPos(2, 1, 2));
+        Mob owner = spawnOwner(helper, new BlockPos(3, 1, 3));
         SummonManager.setOwner(summon, owner);
-        Mob target = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4));
-        SummonOrderData.order(SummonOrder.PASSIVE, null, 0.0D).write(summon);
+        SummonManager.setOwner(ally, owner);
+        SummonOrderData.order(SummonOrder.AGGRESSIVE, null, 0.0D).write(summon);
 
-        helper.runAtTickTime(2, () -> {
-            summon.setTarget(target);
-            helper.assertTrue(summon.getTarget() == null, "passive summon accepted a target");
-            helper.succeed();
-        });
+        helper.assertFalse(SummonAllies.isValidTarget(owner, summon, owner, 256.0D),
+                "aggressive summon considers its owner a target");
+        helper.assertFalse(SummonAllies.isValidTarget(ally, summon, owner, 256.0D),
+                "aggressive summon considers another summon a target");
+        helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 60)
-    public static void gotoArrivesAndStays(GameTestHelper helper) {
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void legacyOrdersMigrateToFollow(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
-        SummonManager.setOwner(summon, owner);
-        BlockPos destination = helper.absolutePos(new BlockPos(6, 1, 6));
-        SummonOrderData.order(SummonOrder.GOTO, destination, 0.0D).write(summon);
-
-        summon.moveTo(destination.getX() + 0.5D, destination.getY(), destination.getZ() + 0.5D, 0.0F, 0.0F);
-        new SummonOrderGoal(summon).tick();
-        helper.assertTrue(SummonOrderData.read(summon).order() == SummonOrder.STAY,
-                "goto did not settle into stay on arrival");
+        for (String legacy : List.of("attack", "goto", "passive")) {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("order", legacy);
+            summon.getPersistentData().put(SummonOrderData.KEY, tag);
+            helper.assertTrue(SummonOrderData.read(summon).order() == SummonOrder.FOLLOW,
+                    "legacy order " + legacy + " did not migrate to follow");
+        }
         helper.succeed();
     }
 

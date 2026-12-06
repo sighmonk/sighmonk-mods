@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -34,24 +35,11 @@ public final class SummonOrderEvents {
         }
         SummonOrderData data = SummonOrderData.read(mob);
         LivingEntity proposed = event.getNewAboutToBeSetTarget();
+        LivingEntity owner = SummonGoals.owner(mob);
 
         switch (data.order()) {
-            case ATTACK -> {
-                LivingEntity desired = SummonOrderService.resolveTarget(mob, data.target());
-                if (desired == null) {
-                    SummonGoals.abandonAttack(mob, data);
-                    event.setCanceled(true);
-                } else if (proposed != desired) {
-                    event.setNewAboutToBeSetTarget(desired);
-                }
-            }
-            case PASSIVE -> {
-                if (proposed == null) {
-                    return;
-                }
-                LivingEntity owner = SummonGoals.owner(mob);
-                LivingEntity attacker = owner != null ? owner.getLastHurtByMob() : null;
-                if (proposed != attacker) {
+            case AGGRESSIVE -> {
+                if (proposed != null && !isAllowedAggressiveTarget(mob, owner, proposed)) {
                     event.setCanceled(true);
                 }
             }
@@ -65,22 +53,37 @@ public final class SummonOrderEvents {
                 }
             }
             case GUARD -> {
-                LivingEntity owner = SummonGoals.owner(mob);
-                if (proposed != null && owner != null) {
+                if (proposed != null) {
+                    if (owner == null) {
+                        event.setCanceled(true);
+                        return;
+                    }
                     double engage = SummonConfig.GUARD_ENGAGE_RADIUS.get();
-                    if (proposed.distanceToSqr(owner) > engage * engage) {
+                    if (proposed.distanceToSqr(owner) > engage * engage
+                            || SummonAllies.isAlly(proposed, owner)) {
                         event.setCanceled(true);
                     }
-                }
-            }
-            case GOTO -> {
-                if (proposed != null) {
-                    event.setCanceled(true);
                 }
             }
             default -> {
             }
         }
+    }
+
+    private static boolean isAllowedAggressiveTarget(Mob mob, @Nullable LivingEntity owner,
+            LivingEntity proposed) {
+        if (owner == null) {
+            return false;
+        }
+        if (proposed instanceof Player player && (!SummonConfig.AGGRESSIVE_TARGETS_PLAYERS.get()
+                || player.isCreative() || player.isSpectator())) {
+            return false;
+        }
+        if (SummonAllies.isAlly(proposed, owner) || SummonAllies.isExcluded(proposed)) {
+            return false;
+        }
+        double radius = SummonConfig.AGGRESSIVE_RADIUS.get() * 1.5D;
+        return proposed.distanceToSqr(mob) <= radius * radius;
     }
 
     @SubscribeEvent
