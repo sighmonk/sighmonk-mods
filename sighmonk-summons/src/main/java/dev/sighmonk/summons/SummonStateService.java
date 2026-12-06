@@ -29,7 +29,8 @@ public final class SummonStateService {
                 SummonSmartMode.isActive(player),
                 SummonUnlocks.stored(player),
                 SummonUnlocks.lockedFor(player),
-                ControlItemCheck.canControl(player));
+                ControlItemCheck.canControl(player),
+                summons.stream().map(Mob::getUUID).toList());
     }
 
     private SummonStateService() {

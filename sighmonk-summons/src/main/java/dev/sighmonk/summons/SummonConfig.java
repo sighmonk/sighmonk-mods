@@ -40,9 +40,10 @@ public final class SummonConfig {
     public static final ModConfigSpec.BooleanValue SHOW_RECALL_COOLDOWN;
     public static final ModConfigSpec.IntValue HUD_OFFSET_X;
     public static final ModConfigSpec.IntValue HUD_OFFSET_Y;
+    public static final ModConfigSpec.BooleanValue MUTE_SUMMON_IDLE_SOUNDS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> MUTED_SUMMON_SOUND_PATTERNS;
 
-    public static final ModConfigSpec.BooleanValue GLOW_ENABLED;
-    public static final ModConfigSpec.BooleanValue GLOW_PETS;
+    public static final ModConfigSpec.BooleanValue GLOW_ENABLED;    public static final ModConfigSpec.BooleanValue GLOW_PETS;
     public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_FOLLOW;
     public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_STAY;
     public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_GUARD;
@@ -134,6 +135,14 @@ public final class SummonConfig {
         SHOW_RECALL_COOLDOWN = builder.define("show_recall_cooldown", true);
         HUD_OFFSET_X = builder.defineInRange("hud_offset_x", 0, -200, 200);
         HUD_OFFSET_Y = builder.defineInRange("hud_offset_y", 0, -100, 100);
+        MUTE_SUMMON_IDLE_SOUNDS = builder.comment(
+                "Mute idle and ambient sounds from the player's own summons. Attack, hurt and death sounds stay audible.")
+                .define("mute_summon_idle_sounds", false);
+        MUTED_SUMMON_SOUND_PATTERNS = builder.comment(
+                "Sound ids muted by the option above. A trailing or leading * matches any text.")
+                .defineListAllowEmpty("muted_summon_sound_patterns",
+                        List.of("*ambient*", "*idle*"),
+                        () -> "*ambient*", value -> value instanceof String);
         builder.pop();
 
         builder.comment(
