@@ -34,10 +34,10 @@ public final class SummonUnlocks {
     }
 
     public static boolean unlock(ServerPlayer player, String order) {
-        List<String> stored = new ArrayList<>(stored(player));
-        if (containsIgnoreCase(stored, order)) {
+        if (isUnlocked(player, order)) {
             return false;
         }
+        List<String> stored = new ArrayList<>(stored(player));
         stored.add(order.toLowerCase(Locale.ROOT));
         save(player, stored);
         return true;

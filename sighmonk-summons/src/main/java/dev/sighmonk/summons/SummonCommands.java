@@ -111,12 +111,14 @@ public final class SummonCommands {
             return fail(source, "Smart mode is disabled in the config.");
         }
         if (!access(source, player)
-                || !requireUnlocked(source, player, SummonSmartMode.ORDER_ID)
-                || !requireUnlocked(source, player, SummonOrder.GUARD.id())
-                || !requireUnlocked(source, player, SummonOrder.AGGRESSIVE.id())) {
+                || !requireUnlocked(source, player, SummonSmartMode.ORDER_ID)) {
             return 0;
         }
         boolean active = desired != null ? desired : !SummonSmartMode.isActive(player);
+        if (active && (!requireUnlocked(source, player, SummonOrder.GUARD.id())
+                || !requireUnlocked(source, player, SummonOrder.AGGRESSIVE.id()))) {
+            return 0;
+        }
         SummonSmartMode.setActive(player, active);
         source.sendSuccess(() -> Component.literal(active
                 ? "Smart mode on: defenders guard, attackers roam."
