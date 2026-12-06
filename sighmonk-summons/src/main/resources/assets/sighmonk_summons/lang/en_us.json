@@ -1,0 +1,13 @@
+{
+  "key.categories.sighmonk_summons": "Sighmonk Summons",
+  "key.sighmonk_summons.orders": "Open summon orders",
+  "screen.sighmonk_summons.follow": "Follow",
+  "screen.sighmonk_summons.stay": "Stay",
+  "screen.sighmonk_summons.guard": "Guard",
+  "screen.sighmonk_summons.passive": "Passive",
+  "screen.sighmonk_summons.attack": "Attack",
+  "screen.sighmonk_summons.goto": "Move",
+  "screen.sighmonk_summons.recall": "Recall",
+  "screen.sighmonk_summons.release": "Release to confirm",
+  "screen.sighmonk_summons.choose": "Move the mouse to choose"
+}
