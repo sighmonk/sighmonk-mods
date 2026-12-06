@@ -1,5 +1,6 @@
 package dev.sighmonk.summons;
 
+import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,9 +77,22 @@ public final class SummonOrderEvents {
                         event.setCanceled(true);
                         return;
                     }
+                    if (SummonConfig.GUARD_ONLY_RETALIATE.get()
+                            && !SummonThreatMemory.isRecentThreat(owner, mob, proposed)) {
+                        event.setCanceled(true);
+                        return;
+                    }
                     double engage = SummonConfig.GUARD_ENGAGE_RADIUS.get();
                     if (proposed.distanceToSqr(owner) > engage * engage
                             || SummonAllies.isAlly(proposed, owner)) {
+                        event.setCanceled(true);
+                    }
+                }
+            }
+            case FOLLOW -> {
+                if (proposed != null && owner != null) {
+                    LivingEntity focus = FollowTargetGoal.focusFor(mob, owner);
+                    if (focus != null && focus != proposed) {
                         event.setCanceled(true);
                     }
                 }
@@ -101,6 +116,30 @@ public final class SummonOrderEvents {
         }
         double radius = SummonConfig.AGGRESSIVE_RADIUS.get() * 1.5D;
         return proposed.distanceToSqr(mob) <= radius * radius;
+    }
+
+    @SubscribeEvent
+    public static void onLivingDamage(LivingDamageEvent.Post event) {
+        if (event.getEntity().level().isClientSide()) {
+            return;
+        }
+        Entity attacker = event.getSource().getEntity();
+        if (attacker instanceof LivingEntity living && living != event.getEntity()) {
+            SummonThreatMemory.recordAttack(living, event.getEntity());
+            SummonThreatMemory.recordHurt(event.getEntity(), living);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSpellDamage(SpellDamageEvent event) {
+        if (event.getEntity().level().isClientSide()) {
+            return;
+        }
+        Entity attacker = event.getSpellDamageSource().getEntity();
+        if (attacker instanceof LivingEntity living && living != event.getEntity()) {
+            SummonThreatMemory.recordAttack(living, event.getEntity());
+            SummonThreatMemory.recordHurt(event.getEntity(), living);
+        }
     }
 
     @SubscribeEvent

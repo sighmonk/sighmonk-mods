@@ -18,6 +18,11 @@ public final class SummonConfig {
     public static final ModConfigSpec.DoubleValue GUARD_ENGAGE_RADIUS;
     public static final ModConfigSpec.BooleanValue GUARD_PROJECTILE_SCREENING;
     public static final ModConfigSpec.DoubleValue GUARD_PROJECTILE_RADIUS;
+    public static final ModConfigSpec.BooleanValue GUARD_ONLY_RETALIATE;
+    public static final ModConfigSpec.IntValue GUARD_THREAT_MEMORY_SECONDS;
+    public static final ModConfigSpec.BooleanValue FOLLOW_FOCUS_ENABLED;
+    public static final ModConfigSpec.DoubleValue FOLLOW_FOCUS_RADIUS;
+    public static final ModConfigSpec.IntValue FOLLOW_FOCUS_TIMEOUT_SECONDS;
     public static final ModConfigSpec.DoubleValue AGGRESSIVE_RADIUS;
     public static final ModConfigSpec.BooleanValue AGGRESSIVE_TARGETS_PLAYERS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> AGGRESSIVE_EXCLUDED_ENTITIES;
@@ -56,6 +61,16 @@ public final class SummonConfig {
                 "Guard summons intercept projectiles that are flying at their owner.")
                 .define("guard_projectile_screening", true);
         GUARD_PROJECTILE_RADIUS = builder.defineInRange("guard_projectile_radius", 10.0D, 4.0D, 24.0D);
+        GUARD_ONLY_RETALIATE = builder.comment(
+                "Defenders only fight back when the owner or a summon was attacked, or when the owner",
+                "attacked a mob. Off restores the old behaviour of attacking the nearest mob in range.")
+                .define("guard_only_retaliate", true);
+        GUARD_THREAT_MEMORY_SECONDS = builder.defineInRange("guard_threat_memory_seconds", 10, 1, 120);
+        FOLLOW_FOCUS_ENABLED = builder.comment(
+                "Follow-mode summons attack whatever the owner last attacked.")
+                .define("follow_focus_enabled", true);
+        FOLLOW_FOCUS_RADIUS = builder.defineInRange("follow_focus_radius", 24.0D, 4.0D, 64.0D);
+        FOLLOW_FOCUS_TIMEOUT_SECONDS = builder.defineInRange("follow_focus_timeout_seconds", 8, 1, 120);
         AGGRESSIVE_RADIUS = builder.defineInRange("aggressive_radius", 16.0D, 4.0D, 48.0D);
         AGGRESSIVE_TARGETS_PLAYERS = builder.comment(
                 "Allow aggressive summons to attack other players. Off by default.")
