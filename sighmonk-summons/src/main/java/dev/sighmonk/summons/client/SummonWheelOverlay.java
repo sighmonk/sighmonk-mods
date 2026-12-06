@@ -164,17 +164,15 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             float start = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
             float end = start + step;
             WheelAction action = actions[i];
-            if (i == selection) {
-                int color = action.color();
-                addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
-                        red(color), green(color), blue(color), 0.72F);
-            } else if (action.isCoolingDown() || action.isLocked()) {
+            if (action.isCoolingDown() || action.isLocked()) {
                 addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
                         0.10F, 0.10F, 0.10F, 0.62F);
-            } else {
-                addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
-                        0.03F, 0.02F, 0.01F, 0.62F);
+                continue;
             }
+            int color = action.color();
+            float alpha = i == selection ? 0.72F : 0.24F;
+            addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
+                    red(color), green(color), blue(color), alpha);
         }
         graphics.flush();
     }
@@ -227,7 +225,10 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
 
             int labelX = (int) Math.round(centerX + Math.cos(angle) * LABEL_RADIUS);
             int labelY = (int) Math.round(centerY + Math.sin(angle) * LABEL_RADIUS);
-            int color = disabled ? 0xFF888888 : selected ? 0xFFFFFFFF : 0xFFDDDDDD;
+            int labelWidth = Math.round(font.width(action.label()) * 0.75F);
+            graphics.fill(labelX - labelWidth / 2 - 3, labelY - 6, labelX + labelWidth / 2 + 3,
+                    labelY + 6, 0x88000000);
+            int color = disabled ? 0xFFAAAAAA : selected ? 0xFFFFFFFF : 0xFFEEEEEE;
             drawScaledCentered(graphics, font, action.label(), labelX, labelY - 4, 0.75F, color);
 
             if (action.isCoolingDown() && SummonConfig.SHOW_RECALL_COOLDOWN.get()) {
