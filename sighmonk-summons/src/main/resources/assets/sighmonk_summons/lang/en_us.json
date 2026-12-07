@@ -30,5 +30,9 @@
   "screen.sighmonk_summons.source.born_in_chaos": "Born in Chaos",
   "message.sighmonk_summons.bracelet_required": "You need a control bracelet to command summons",
   "item.sighmonk_summons.control_bracelet": "Control Bracelet",
-  "item.sighmonk_summons.control_bracelet.desc": "Focus for commanding summons"
+  "item.sighmonk_summons.control_bracelet.desc": "Focus for commanding summons",
+  "item.sighmonk_summons.control_bracelet.usage": "Opens the order wheel on V and the roster on Alt+V",
+  "item.sighmonk_summons.control_bracelet.slot": "Equip it in a Curios charm or bracelet slot, or carry it in the inventory or offhand",
+  "item.sighmonk_summons.control_bracelet.gate.on": "Required to command summons while require_control_item is enabled",
+  "item.sighmonk_summons.control_bracelet.gate.off": "Optional right now: require_control_item is disabled"
 }

@@ -20,7 +20,14 @@ public final class ControlItemCheck {
         if (player.getOffhandItem().is(bracelet)) {
             return true;
         }
-        return ModList.get().isLoaded("curios") && CuriosCompat.hasBracelet(player);
+        if (!ModList.get().isLoaded("curios")) {
+            return false;
+        }
+        try {
+            return CuriosCompat.hasBracelet(player);
+        } catch (LinkageError error) {
+            return false;
+        }
     }
 
     private ControlItemCheck() {

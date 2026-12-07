@@ -8,7 +8,7 @@ mod.
 | Module             | Mod id             | Version | Purpose                                                       |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.1.0   | Shared gameplay glue for the modpack.                         |
-| `sighmonk-summons` | `sighmonk_summons` | 0.6.7   | `/summons` orders for Iron's Spells summons, a radial wheel on V and a roster on Alt+V. |
+| `sighmonk-summons` | `sighmonk_summons` | 0.6.8   | `/summons` orders for Iron's Spells summons, a radial wheel on V and a roster on Alt+V. |
 
 ## Requirements
 
