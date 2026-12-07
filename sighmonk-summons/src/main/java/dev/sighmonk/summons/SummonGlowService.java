@@ -12,6 +12,7 @@ import net.minecraft.world.scores.Scoreboard;
  * entity was in before is stored on the entity so turning the feature off restores it.
  */
 public final class SummonGlowService {
+    public static final String TEAM_PREFIX = "sighmonk_";
     private static final String TEAM_KEY = "sighmonk_glow_team";
     private static final String PREV_TEAM = "sighmonk_glow_prev_team";
     private static final String PREV_GLOW = "sighmonk_glow_prev_glow";
@@ -75,12 +76,7 @@ public final class SummonGlowService {
     }
 
     private static String teamName(SummonOrder order) {
-        return switch (order) {
-            case FOLLOW -> "sighmonk_follow";
-            case STAY -> "sighmonk_stay";
-            case GUARD -> "sighmonk_guard";
-            case AGGRESSIVE -> "sighmonk_aggro";
-        };
+        return TEAM_PREFIX + order.id();
     }
 
     private static ChatFormatting color(SummonOrder order) {
