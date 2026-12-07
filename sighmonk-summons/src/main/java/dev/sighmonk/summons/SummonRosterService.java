@@ -3,7 +3,6 @@ package dev.sighmonk.summons;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -85,20 +84,23 @@ public final class SummonRosterService {
     }
 
     public static void autoAssign(ServerPlayer player) {
-        SummonAutoAssign.Result result = SummonAutoAssign.assign(player);
-        if (result.total() == 0) {
-            if (player.connection != null) {
-                player.displayClientMessage(
-                        Component.translatable("message.sighmonk_summons.no_summons"), true);
-            }
+        if (SummonAutoAssign.assign(player).total() == 0) {
             return;
         }
         send(player);
         SummonStateService.send(player);
-        if (player.connection != null) {
-            player.displayClientMessage(Component.translatable("message.sighmonk_summons.modes_assigned",
-                    result.attack(), result.guard(), result.follow()), true);
+    }
+
+    public static void restoreModes(ServerPlayer player) {
+        boolean changed = false;
+        for (Mob mob : SummonOrderService.ownedSummons(player)) {
+            changed |= SummonRosterMemory.restore(mob);
         }
+        if (!changed) {
+            return;
+        }
+        send(player);
+        SummonStateService.send(player);
     }
 
     private SummonRosterService() {

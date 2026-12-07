@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
@@ -276,6 +277,43 @@ public final class SummonGameTests {
                 "stay lost its anchor");
         first.discard();
         second.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void restoreButtonReappliesRosterModes(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
+        SummonManager.setOwner(first, player);
+        SummonManager.setOwner(second, player);
+        SummonOrderService.invalidate(player);
+
+        SummonRosterService.setOrder(player, first.getUUID(), "guard");
+        SummonRosterService.setOrder(player, second.getUUID(), "aggressive");
+        SummonOrderService.apply(List.of(first, second),
+                mob -> SummonOrderData.forOrder(SummonOrder.FOLLOW, mob));
+        SummonRosterService.restoreModes(player);
+        helper.assertTrue(SummonOrderData.read(first).order() == SummonOrder.GUARD,
+                "restore did not reapply the guard mode");
+        helper.assertTrue(SummonOrderData.read(second).order() == SummonOrder.AGGRESSIVE,
+                "restore did not reapply the attack mode");
+        first.discard();
+        second.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void sittingPetIsIgnored(GameTestHelper helper) {
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(1, 1, 1));
+        helper.assertFalse(SummonSources.isSitting(wolf), "standing wolf reported as sitting");
+        wolf.setOrderedToSit(true);
+        wolf.setInSittingPose(true);
+        helper.assertTrue(SummonSources.isSitting(wolf), "sitting wolf was not recognised");
+        wolf.setOrderedToSit(false);
+        wolf.setInSittingPose(false);
+        helper.assertFalse(SummonSources.isSitting(wolf), "standing wolf is still treated as sitting");
+        wolf.discard();
         helper.succeed();
     }
 

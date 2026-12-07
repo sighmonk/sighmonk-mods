@@ -20,6 +20,8 @@ public final class SummonNetwork {
                 SummonSetOrderPayload::handle);
         registrar.playToServer(SummonAutoAssignPayload.TYPE, SummonAutoAssignPayload.STREAM_CODEC,
                 SummonAutoAssignPayload::handle);
+        registrar.playToServer(SummonRestoreModesPayload.TYPE, SummonRestoreModesPayload.STREAM_CODEC,
+                SummonRestoreModesPayload::handle);
     }
 
     private SummonNetwork() {
