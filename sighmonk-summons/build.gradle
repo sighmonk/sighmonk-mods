@@ -124,6 +124,14 @@ tasks.register('downloadCompatLibs') {
     }
 }
 
+def siblingModules = [':sighmonk-core', ':sighmonk-spells']
+
+['runClient', 'runClientWorld', 'runServer', 'runGameTestServer'].each { taskName ->
+    tasks.matching { it.name == taskName }.configureEach {
+        dependsOn siblingModules.collect { "${it}:classes" }
+    }
+}
+
 tasks.register('cleanGameTestWorld') {
     description = 'Resets the GameTest world so repeated test runs start clean.'
     doLast {
@@ -189,6 +197,12 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+        }
+        'sighmonk_core' {
+            sourceSet(project(':sighmonk-core').sourceSets.main)
+        }
+        'sighmonk_spells' {
+            sourceSet(project(':sighmonk-spells').sourceSets.main)
         }
     }
 }
