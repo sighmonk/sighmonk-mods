@@ -27,8 +27,10 @@ jobs:
 
       - uses: actions/cache@v6
         with:
-          path: sighmonk-summons/libs
-          key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle') }}
+          path: |
+            sighmonk-summons/libs
+            sighmonk-spells/libs
+          key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle') }}
 
       - name: Read release version
         id: version
@@ -65,7 +67,8 @@ jobs:
             --title "v${{ steps.version.outputs.version }}" \
             --generate-notes \
             sighmonk-core/build/libs/*.jar \
-            sighmonk-summons/build/libs/*.jar
+            sighmonk-summons/build/libs/*.jar \
+            sighmonk-spells/build/libs/*.jar
 
       - name: Already released
         if: steps.check.outputs.exists == 'true'

@@ -26,12 +26,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # Dev-only mod jars are pinned in sighmonk-summons/build.gradle; cache them
+      # Dev-only mod jars are pinned in each module's build.gradle; cache them
       # so every run does not download ~100 MB from Modrinth.
       - uses: actions/cache@v6
         with:
-          path: sighmonk-summons/libs
-          key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle') }}
+          path: |
+            sighmonk-summons/libs
+            sighmonk-spells/libs
+          key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle') }}
 
       - run: ./gradlew build --console=plain
 
@@ -41,4 +43,5 @@ jobs:
           path: |
             sighmonk-core/build/libs/*.jar
             sighmonk-summons/build/libs/*.jar
+            sighmonk-spells/build/libs/*.jar
           if-no-files-found: error
