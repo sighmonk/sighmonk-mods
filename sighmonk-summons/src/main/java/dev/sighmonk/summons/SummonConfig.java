@@ -137,7 +137,8 @@ public final class SummonConfig {
         HUD_OFFSET_X = builder.defineInRange("hud_offset_x", 0, -200, 200);
         HUD_OFFSET_Y = builder.defineInRange("hud_offset_y", 0, -100, 100);
         MUTE_SUMMON_IDLE_SOUNDS = builder.comment(
-                "Mute idle and ambient sounds from the player's own summons. Attack, hurt and death sounds stay audible.")
+                "Mute idle and ambient sounds from the player's own summons. Attack, hurt and death sounds stay audible.",
+                "Off by default; enable it to silence sounds whose id matches the patterns below.")
                 .define("mute_summon_idle_sounds", false);
         MUTED_SUMMON_SOUND_PATTERNS = builder.comment(
                 "Sound ids muted by the option above. A trailing or leading * matches any text.")

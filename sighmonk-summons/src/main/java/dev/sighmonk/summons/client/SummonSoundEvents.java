@@ -2,12 +2,14 @@ package dev.sighmonk.summons.client;
 
 import dev.sighmonk.summons.SighmonkSummons;
 import dev.sighmonk.summons.SummonConfig;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -22,7 +24,8 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
  */
 @EventBusSubscriber(modid = SighmonkSummons.MOD_ID, value = Dist.CLIENT)
 public final class SummonSoundEvents {
-    private static final double MATCH_RADIUS = 2.0D;
+    private static final double MATCH_RADIUS = 4.0D;
+    private static final Field ENTITY_FIELD = soundEntityField();
 
     @SubscribeEvent
     public static void onPlaySound(PlaySoundEvent event) {
@@ -30,19 +33,45 @@ public final class SummonSoundEvents {
             return;
         }
         SoundInstance sound = event.getSound();
-        if (sound == null || sound.getSource() != SoundSource.NEUTRAL || !matches(sound.getLocation())) {
+        if (sound == null || !matches(sound.getLocation())) {
             return;
         }
+        if (isBoundToSummon(sound) || isNearSummon(sound)) {
+            event.setSound(null);
+        }
+    }
+
+    private static boolean isBoundToSummon(SoundInstance sound) {
+        if (ENTITY_FIELD == null || !(sound instanceof EntityBoundSoundInstance)) {
+            return false;
+        }
+        try {
+            return ENTITY_FIELD.get(sound) instanceof Entity entity
+                    && SummonClientState.summonIds().contains(entity.getUUID());
+        } catch (IllegalAccessException exception) {
+            return false;
+        }
+    }
+
+    private static boolean isNearSummon(SoundInstance sound) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
-            return;
+            return false;
         }
         Vec3 position = new Vec3(sound.getX(), sound.getY(), sound.getZ());
         AABB area = new AABB(position, position).inflate(MATCH_RADIUS);
         List<Mob> summons = minecraft.level.getEntitiesOfClass(Mob.class, area,
                 mob -> SummonClientState.summonIds().contains(mob.getUUID()));
-        if (!summons.isEmpty()) {
-            event.setSound(null);
+        return !summons.isEmpty();
+    }
+
+    private static Field soundEntityField() {
+        try {
+            Field field = EntityBoundSoundInstance.class.getDeclaredField("entity");
+            field.setAccessible(true);
+            return field;
+        } catch (NoSuchFieldException | RuntimeException exception) {
+            return null;
         }
     }
 
