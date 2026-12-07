@@ -37,9 +37,11 @@ public final class SighmonkSpells {
     public static final DeferredHolder<MobEffect, TauntEffect> TAUNT_EFFECT =
             EFFECTS.register("taunt", TauntEffect::new);
 
-    public SighmonkSpells(IEventBus modEventBus) {
+    public SighmonkSpells(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
         SPELLS.register(modEventBus);
         EFFECTS.register(modEventBus);
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,
+                SighmonkSpellsConfig.SPEC);
         LOGGER.info("Sighmonk Spells loaded");
     }
 }

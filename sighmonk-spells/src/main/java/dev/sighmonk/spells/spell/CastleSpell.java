@@ -121,7 +121,8 @@ public final class CastleSpell extends AbstractSpell {
     private static void taunt(ServerLevel level, ServerPlayer player, Mob summon) {
         double radius = TAUNT_RADIUS * TAUNT_RADIUS;
         List<Mob> enemies = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(TAUNT_RADIUS),
-                mob -> mob != summon && mob instanceof Enemy && mob.canAttack(summon));
+                mob -> mob != summon && mob instanceof Enemy && mob.canAttack(summon)
+                        && !SpellSummons.isFriendly(mob));
         for (Mob enemy : enemies) {
             enemy.setTarget(summon);
         }

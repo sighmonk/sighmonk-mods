@@ -34,9 +34,12 @@ import net.minecraft.world.level.Level;
 public final class TauntSpell extends AbstractSpell {
     public static final ResourceLocation HEALTH_MODIFIER =
             ResourceLocation.fromNamespaceAndPath(SighmonkSpells.MOD_ID, "taunt_health");
+    public static final ResourceLocation SCALE_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(SighmonkSpells.MOD_ID, "taunt_scale");
 
     private static final int DURATION_TICKS = 300;
     private static final double HEALTH_BONUS = 0.4D;
+    private static final double SCALE_BONUS = 0.15D;
     private static final double TAUNT_RADIUS = 12.0D;
     private static final DefaultConfig CONFIG = new DefaultConfig()
             .setMinRarity(SpellRarity.UNCOMMON)
@@ -104,6 +107,13 @@ public final class TauntSpell extends AbstractSpell {
                 health.addTransientModifier(new AttributeModifier(HEALTH_MODIFIER, bonus,
                         AttributeModifier.Operation.ADD_VALUE));
             }
+            AttributeInstance scale = summon.getAttribute(Attributes.SCALE);
+            if (scale != null) {
+                scale.removeModifier(SCALE_MODIFIER);
+                scale.addTransientModifier(new AttributeModifier(SCALE_MODIFIER, SCALE_BONUS,
+                        AttributeModifier.Operation.ADD_VALUE));
+            }
+            summon.refreshDimensions();
             summon.setHealth((float) (summon.getHealth() + bonus));
             summon.addEffect(new MobEffectInstance(SighmonkSpells.TAUNT_EFFECT, DURATION_TICKS, 0,
                     false, false, true));
@@ -114,7 +124,9 @@ public final class TauntSpell extends AbstractSpell {
 
         for (Mob enemy : serverLevel.getEntitiesOfClass(Mob.class,
                 player.getBoundingBox().inflate(TAUNT_RADIUS),
-                mob -> mob instanceof Enemy && !summons.contains(mob))) {
+                mob -> mob instanceof Enemy
+                        && !summons.contains(mob)
+                        && !SpellSummons.isFriendly(mob))) {
             Mob nearest = nearestSummon(enemy, summons);
             if (nearest != null && enemy.canAttack(nearest)) {
                 enemy.setTarget(nearest);
@@ -140,10 +152,14 @@ public final class TauntSpell extends AbstractSpell {
         return nearest;
     }
 
-    public static void removeHealthBonus(LivingEntity summon) {
+    public static void removeBonus(LivingEntity summon) {
         AttributeInstance health = summon.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.removeModifier(HEALTH_MODIFIER);
+        }
+        AttributeInstance scale = summon.getAttribute(Attributes.SCALE);
+        if (scale != null) {
+            scale.removeModifier(SCALE_MODIFIER);
         }
     }
 }

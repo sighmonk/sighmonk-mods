@@ -54,7 +54,9 @@ public final class TauntTracker {
             }
             for (Mob enemy : active.level().getEntitiesOfClass(Mob.class,
                     summon.getBoundingBox().inflate(PULL_RADIUS),
-                    mob -> mob instanceof Enemy && mob.canAttack(summon))) {
+                    mob -> mob instanceof Enemy
+                            && mob.canAttack(summon)
+                            && !dev.sighmonk.spells.SpellSummons.isFriendly(mob))) {
                 if (enemy.getTarget() != summon) {
                     enemy.setTarget(summon);
                 }
