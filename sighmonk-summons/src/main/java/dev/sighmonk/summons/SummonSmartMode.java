@@ -23,6 +23,7 @@ public final class SummonSmartMode {
         player.getPersistentData().putBoolean(KEY, active);
         SummonOrderService.invalidate(player);
         if (active) {
+            SummonAutoRoles.applyAll(player);
             applyAll(player);
         }
     }

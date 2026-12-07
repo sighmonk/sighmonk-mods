@@ -27,6 +27,26 @@ public final class SummonServerTicker {
         if (tick % SCREEN_INTERVAL == 0 && SummonConfig.GUARD_PROJECTILE_SCREENING.get()) {
             screenProjectiles(server);
         }
+        reapplyAutoRoles(server, tick);
+    }
+
+    private static void reapplyAutoRoles(MinecraftServer server, int tick) {
+        if (!SummonAutoRoles.isEnabled()) {
+            return;
+        }
+        int seconds = SummonConfig.AUTO_ROLES_REAPPLY_SECONDS.get();
+        if (seconds <= 0 || tick % (seconds * 20) != 0) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!SummonAutoRoles.applyAll(player)) {
+                continue;
+            }
+            if (SummonSmartMode.isActive(player)) {
+                SummonSmartMode.applyAll(player);
+            }
+            SummonRosterService.send(player);
+        }
     }
 
     private static void screenProjectiles(MinecraftServer server) {

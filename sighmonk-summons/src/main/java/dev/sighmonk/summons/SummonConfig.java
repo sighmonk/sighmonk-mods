@@ -32,6 +32,8 @@ public final class SummonConfig {
     public static final ModConfigSpec.BooleanValue SUNSTRIKE_FRIENDLY_FIRE;
     public static final ModConfigSpec.IntValue RECALL_COOLDOWN_SECONDS;
     public static final ModConfigSpec.BooleanValue SMART_MODE_ENABLED;
+    public static final ModConfigSpec.BooleanValue AUTO_ROLES_ENABLED;
+    public static final ModConfigSpec.IntValue AUTO_ROLES_REAPPLY_SECONDS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> GATED_ORDERS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DEFAULT_UNLOCKED_ORDERS;
     public static final ModConfigSpec.BooleanValue REQUIRE_CONTROL_ITEM;
@@ -117,6 +119,14 @@ public final class SummonConfig {
         SMART_MODE_ENABLED = builder.comment(
                 "Allow the smart stance, which splits summons into defenders and attackers.")
                 .define("smart_mode_enabled", true);
+        AUTO_ROLES_ENABLED = builder.comment(
+                "Assign defend/attack roles automatically to owned summons.",
+                "A manual roster change overrides the automatic role until /summons auto is used.")
+                .define("auto_roles_enabled", false);
+        AUTO_ROLES_REAPPLY_SECONDS = builder.comment(
+                "Seconds between automatic role reassignments while smart mode is active.",
+                "0 applies roles only when a summon joins or smart mode is enabled.")
+                .defineInRange("auto_roles_reapply_seconds", 30, 0, 3600);
         GATED_ORDERS = builder.comment(
                 "Order ids that must be unlocked per player: follow, stay, guard, aggressive, recall, smart.",
                 "Pufferfish Skills can grant them with a puffish_skills:command reward.")

@@ -41,6 +41,7 @@ public final class SummonRosterService {
         if (target == null) {
             return;
         }
+        SummonAutoRoles.markManual(target);
         SummonOrderData.read(target).withRole(role).write(target);
         if (SummonSmartMode.isActive(player)) {
             SummonSmartMode.applyRole(player, target);
@@ -56,6 +57,7 @@ public final class SummonRosterService {
         }
         List<Mob> summons = SummonOrderService.ownedSummons(player);
         for (Mob mob : summons) {
+            SummonAutoRoles.markManual(mob);
             SummonOrderData.read(mob).withRole(role).write(mob);
         }
         if (SummonSmartMode.isActive(player)) {
