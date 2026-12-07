@@ -50,6 +50,10 @@ public final class SummonRosterScreen extends Screen {
     private static final int FAINT_COLOR = 0xCCCCCC;
     private static final int MUTED_COLOR = 0x999999;
     private static final int HEALTH_COLOR = 0xFFB03030;
+    private static final SummonOrder[] COUNT_ORDER = {
+            SummonOrder.FOLLOW, SummonOrder.AGGRESSIVE, SummonOrder.STAY, SummonOrder.GUARD
+    };
+    private static final String[] COUNT_LETTERS = {"F", "A", "S", "G"};
 
     private List<SummonRosterPayload.Entry> entries = List.of();
     private @Nullable UUID selectedId;
@@ -97,6 +101,7 @@ public final class SummonRosterScreen extends Screen {
         }
 
         if (listIsShown()) {
+            drawModeCounts(graphics);
             drawAutoButton(graphics, mouseX, mouseY);
             drawList(graphics, mouseX, mouseY);
         }
@@ -338,6 +343,24 @@ public final class SummonRosterScreen extends Screen {
         graphics.fill(x, thumbY, x + SCROLLBAR_WIDTH, thumbY + thumbHeight(), 0xCCDDDDDD);
     }
 
+    private void drawModeCounts(GuiGraphics graphics) {
+        int[] counts = new int[SummonOrder.values().length];
+        for (SummonRosterPayload.Entry entry : entries) {
+            SummonOrder.byId(entry.order()).ifPresent(order -> counts[order.ordinal()]++);
+        }
+        int x = MARGIN;
+        int y = AUTO_TOP + 5;
+        for (int index = 0; index < COUNT_ORDER.length; index++) {
+            SummonOrder order = COUNT_ORDER[index];
+            String text = COUNT_LETTERS[index] + ": " + counts[order.ordinal()];
+            graphics.drawString(font, text, x, y, order.color(), false);
+            x += font.width(text) + 8;
+        }
+        String total = Component.translatable("screen.sighmonk_summons.roster.total").getString()
+                + ": " + entries.size();
+        graphics.drawString(font, total, x, y, TEXT_COLOR, false);
+    }
+
     private void drawAutoButton(GuiGraphics graphics, int mouseX, int mouseY) {
         int x = autoLeft();
         int y = AUTO_TOP;
@@ -357,7 +380,7 @@ public final class SummonRosterScreen extends Screen {
     }
 
     private int autoLeft() {
-        return width / 2 - AUTO_BUTTON_WIDTH / 2;
+        return width - MARGIN - AUTO_BUTTON_WIDTH;
     }
 
     private void sendAutoAssign() {

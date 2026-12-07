@@ -32,6 +32,10 @@ public final class SummonOrderEvents {
             SummonGoals.ensure(mob);
             if (SummonGoals.isControllable(mob)) {
                 SummonGlowService.refresh(mob);
+                if (SummonSources.ownerOf(mob) instanceof ServerPlayer owner
+                        && SummonSmartMode.isActive(owner)) {
+                    SummonRosterMemory.restore(mob);
+                }
             }
         }
     }
@@ -114,8 +118,8 @@ public final class SummonOrderEvents {
         if (SummonAllies.isAlly(proposed, owner) || SummonAllies.isExcluded(proposed)) {
             return false;
         }
-        double radius = SummonConfig.AGGRESSIVE_RADIUS.get() * 1.5D;
-        return proposed.distanceToSqr(mob) <= radius * radius;
+        double leash = SummonConfig.AGGRESSIVE_RADIUS.get() * 2.0D;
+        return proposed.distanceToSqr(mob) <= leash * leash;
     }
 
     @SubscribeEvent
