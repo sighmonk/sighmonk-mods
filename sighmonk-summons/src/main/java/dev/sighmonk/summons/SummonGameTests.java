@@ -259,6 +259,31 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)
+    public static void bulkRolesApplyToEverySummon(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(3, 1, 3));
+        SummonManager.setOwner(first, player);
+        SummonManager.setOwner(second, player);
+        SummonOrderService.invalidate(player);
+
+        SummonRosterService.setAllRoles(player, "attack");
+        helper.assertTrue(SummonOrderData.read(first).role() == SummonRole.ATTACK,
+                "first summon kept its role");
+        helper.assertTrue(SummonOrderData.read(second).role() == SummonRole.ATTACK,
+                "second summon kept its role");
+
+        SummonSmartMode.setActive(player, true);
+        SummonRosterService.setAllRoles(player, "defend");
+        helper.assertTrue(SummonOrderData.read(first).order() == SummonOrder.GUARD,
+                "first summon did not switch to guard");
+        helper.assertTrue(SummonOrderData.read(second).order() == SummonOrder.GUARD,
+                "second summon did not switch to guard");
+        SummonSmartMode.setActive(player, false);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
     public static void followFocusTakesOwnerTarget(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
         Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));

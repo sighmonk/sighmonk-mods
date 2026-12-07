@@ -1,6 +1,7 @@
 package dev.sighmonk.summons.client;
 
 import dev.sighmonk.summons.SummonRosterPayload;
+import dev.sighmonk.summons.SummonSetAllRolesPayload;
 import dev.sighmonk.summons.SummonSetRolePayload;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -13,7 +14,11 @@ public final class SummonRosterScreen extends Screen {
     private static final int ROW_HEIGHT = 22;
     private static final int LIST_WIDTH = 300;
     private static final int ROLE_WIDTH = 76;
-    private static final int LIST_TOP = 40;
+    private static final int BULK_BUTTON_WIDTH = 92;
+    private static final int BULK_BUTTON_HEIGHT = 18;
+    private static final int BULK_BUTTON_GAP = 8;
+    private static final int BULK_TOP = 30;
+    private static final int LIST_TOP = BULK_TOP + BULK_BUTTON_HEIGHT + 6;
     private static final int LIST_BOTTOM_PADDING = 34;
     private static final int SCROLLBAR_WIDTH = 4;
     private static final int SCROLLBAR_GAP = 6;
@@ -47,6 +52,7 @@ public final class SummonRosterScreen extends Screen {
                 Component.translatable("screen.sighmonk_summons.roster.hint"),
                 width / 2, height - 24, 0xAAAAAA);
         drawCloseButton(graphics, mouseX, mouseY);
+        drawBulkButtons(graphics, mouseX, mouseY);
 
         if (entries.isEmpty()) {
             graphics.drawCenteredString(font,
@@ -87,6 +93,14 @@ public final class SummonRosterScreen extends Screen {
         if (button == 0 && isOverClose(mouseX, mouseY)) {
             onClose();
             return true;
+        }
+        if (button == 0) {
+            for (int index = 0; index < 2; index++) {
+                if (isOverBulk(mouseX, mouseY, index)) {
+                    sendBulkRole(index == 0 ? "defend" : "attack");
+                    return true;
+                }
+            }
         }
         if (button == 0 && maxScroll() > 0
                 && mouseX >= scrollbarX() - 2 && mouseX <= scrollbarX() + SCROLLBAR_WIDTH + 2
@@ -158,6 +172,41 @@ public final class SummonRosterScreen extends Screen {
         graphics.fill(x, LIST_TOP, x + SCROLLBAR_WIDTH, LIST_TOP + scrollbarHeight(), 0x66000000);
         int thumbY = thumbY();
         graphics.fill(x, thumbY, x + SCROLLBAR_WIDTH, thumbY + thumbHeight(), 0xCCDDDDDD);
+    }
+
+    private void drawBulkButtons(GuiGraphics graphics, int mouseX, int mouseY) {
+        drawBulkButton(graphics, mouseX, mouseY, 0, "defend", DEFEND_COLOR);
+        drawBulkButton(graphics, mouseX, mouseY, 1, "attack", ATTACK_COLOR);
+    }
+
+    private void drawBulkButton(GuiGraphics graphics, int mouseX, int mouseY, int index,
+            String role, int color) {
+        int x = bulkLeft(index);
+        int y = BULK_TOP;
+        graphics.fill(x, y, x + BULK_BUTTON_WIDTH, y + BULK_BUTTON_HEIGHT, color);
+        if (isOverBulk(mouseX, mouseY, index)) {
+            graphics.fill(x, y, x + BULK_BUTTON_WIDTH, y + BULK_BUTTON_HEIGHT, 0x44FFFFFF);
+        }
+        graphics.drawCenteredString(font,
+                Component.translatable("screen.sighmonk_summons.roster.all_" + role),
+                x + BULK_BUTTON_WIDTH / 2, y + 5, 0xFFFFFF);
+    }
+
+    private boolean isOverBulk(double mouseX, double mouseY, int index) {
+        int x = bulkLeft(index);
+        return mouseX >= x && mouseX <= x + BULK_BUTTON_WIDTH
+                && mouseY >= BULK_TOP && mouseY <= BULK_TOP + BULK_BUTTON_HEIGHT;
+    }
+
+    private int bulkLeft(int index) {
+        int total = BULK_BUTTON_WIDTH * 2 + BULK_BUTTON_GAP;
+        return width / 2 - total / 2 + index * (BULK_BUTTON_WIDTH + BULK_BUTTON_GAP);
+    }
+
+    private void sendBulkRole(String role) {
+        if (minecraft != null && minecraft.player != null && minecraft.player.connection != null) {
+            minecraft.player.connection.send(new SummonSetAllRolesPayload(role));
+        }
     }
 
     private void drawCloseButton(GuiGraphics graphics, int mouseX, int mouseY) {

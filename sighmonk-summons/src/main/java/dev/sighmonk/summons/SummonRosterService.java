@@ -2,6 +2,7 @@ package dev.sighmonk.summons;
 
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -46,6 +47,27 @@ public final class SummonRosterService {
         }
         send(player);
         SummonStateService.send(player);
+    }
+
+    public static void setAllRoles(ServerPlayer player, String roleId) {
+        SummonRole role = SummonRole.byId(roleId).orElse(null);
+        if (role == null) {
+            return;
+        }
+        List<Mob> summons = SummonOrderService.ownedSummons(player);
+        for (Mob mob : summons) {
+            SummonOrderData.read(mob).withRole(role).write(mob);
+        }
+        if (SummonSmartMode.isActive(player)) {
+            SummonSmartMode.applyAll(player);
+        }
+        send(player);
+        SummonStateService.send(player);
+        if (player.connection != null) {
+            player.displayClientMessage(Component.translatable("message.sighmonk_summons.roles_set",
+                    summons.size(),
+                    Component.translatable("screen.sighmonk_summons.roster." + role.id())), true);
+        }
     }
 
     private SummonRosterService() {
