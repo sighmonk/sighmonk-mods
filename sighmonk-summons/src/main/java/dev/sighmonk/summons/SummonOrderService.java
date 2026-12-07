@@ -55,7 +55,8 @@ public final class SummonOrderService {
         java.util.Set<UUID> seen = new java.util.HashSet<>();
         for (UUID id : SummonManager.getSummons(player)) {
             Entity entity = level.getEntity(id);
-            if (entity instanceof Mob mob && SummonGoals.isControllable(mob) && seen.add(mob.getUUID())) {
+            if (entity instanceof Mob mob && SummonGoals.isControllable(mob)
+                    && !SummonSources.isSitting(mob) && seen.add(mob.getUUID())) {
                 summons.add(mob);
             }
         }
@@ -63,7 +64,8 @@ public final class SummonOrderService {
         List<Mob> nearby = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius),
                 mob -> mob != player
                         && SummonSources.ownerOf(mob) == player
-                        && SummonGoals.isControllable(mob));
+                        && SummonGoals.isControllable(mob)
+                        && !SummonSources.isSitting(mob));
         for (Mob mob : nearby) {
             if (seen.add(mob.getUUID())) {
                 summons.add(mob);
