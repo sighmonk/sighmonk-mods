@@ -39,6 +39,7 @@ public final class SummonCommands {
                         .executes(context -> smart(context, null))
                         .then(Commands.literal("on").executes(context -> smart(context, true)))
                         .then(Commands.literal("off").executes(context -> smart(context, false))))
+                .then(Commands.literal("auto").executes(SummonCommands::auto))
                 .then(Commands.literal("guard")
                         .executes(context -> guard(context, SummonConfig.GUARD_RADIUS.get()))
                         .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0D, 16.0D))
@@ -126,6 +127,36 @@ public final class SummonCommands {
                 : "Smart mode off."), false);
         SummonStateService.send(player);
         return 1;
+    }
+
+    private static int auto(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+        if (!access(source, player)) {
+            return 0;
+        }
+        if (!SummonAutoRoles.isEnabled()) {
+            return fail(source, "Automatic roles are disabled in the config.");
+        }
+        List<Mob> summons = SummonOrderService.ownedSummons(player);
+        if (summons.isEmpty()) {
+            return fail(source, "You have no summons.");
+        }
+        int changed = 0;
+        for (Mob mob : summons) {
+            SummonAutoRoles.clearManual(mob);
+            if (SummonAutoRoles.apply(mob)) {
+                changed++;
+            }
+        }
+        if (SummonSmartMode.isActive(player)) {
+            SummonSmartMode.applyAll(player);
+        }
+        SummonRosterService.send(player);
+        SummonStateService.send(player);
+        int reassigned = changed;
+        source.sendSuccess(() -> Component.literal("Reassigned " + reassigned + " summons automatically."), false);
+        return changed;
     }
 
     private static int recall(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
