@@ -20,6 +20,16 @@ import org.jetbrains.annotations.Nullable;
 public final class SpellSummons {
     public static final double TARGET_RANGE = 24.0D;
 
+    /** True for Iron's summons of any caster, so spells never retarget other people's pets. */
+    public static boolean isSummon(Entity entity) {
+        return SummonManager.getOwner(entity) != null;
+    }
+
+    /** Iron's summons and vanilla tamables, i.e. everything that fights for a player. */
+    public static boolean isFriendly(Entity entity) {
+        return isSummon(entity) || entity instanceof net.minecraft.world.entity.TamableAnimal;
+    }
+
     public static List<Mob> owned(ServerPlayer player) {
         List<Mob> summons = new ArrayList<>();
         ServerLevel level = player.serverLevel();
