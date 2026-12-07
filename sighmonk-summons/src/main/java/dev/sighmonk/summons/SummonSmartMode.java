@@ -1,10 +1,11 @@
 package dev.sighmonk.summons;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 
 /**
- * Marks a player as managing modes per summon. The roster writes each summon's mode directly, so
- * smart mode never rewrites them; a global order from the wheel or /summons turns it off again.
+ * Marks a player as managing modes per summon. Enabling it restores the modes saved from the
+ * roster; a global order from the wheel or /summons turns it off again.
  */
 public final class SummonSmartMode {
     public static final String ORDER_ID = "smart";
@@ -24,6 +25,14 @@ public final class SummonSmartMode {
         }
         player.getPersistentData().putBoolean(KEY, active);
         SummonOrderService.invalidate(player);
+        if (!active) {
+            return;
+        }
+        for (Mob mob : SummonOrderService.ownedSummons(player)) {
+            SummonRosterMemory.restore(mob);
+        }
+        SummonRosterService.send(player);
+        SummonStateService.send(player);
     }
 
     private SummonSmartMode() {

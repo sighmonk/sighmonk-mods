@@ -79,6 +79,7 @@ public final class SummonRosterService {
             return;
         }
         SummonOrderService.apply(List.of(target), mob -> SummonOrderData.forOrder(order, mob));
+        SummonRosterMemory.remember(target, order);
         send(player);
         SummonStateService.send(player);
     }
