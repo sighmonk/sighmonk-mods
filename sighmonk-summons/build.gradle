@@ -32,6 +32,16 @@ def devLibs = [
                 name  : 'irons_lib-1.21.1-2.4.0.jar',
                 url   : 'https://mediafilez.forgecdn.net/files/9687/938/irons_lib-1.21.1-2.4.0.jar',
                 sha512: '48d6996d935be45c6da1013a493559fcc781d994662e4d51b8bf2086ae77e80f92831b885c5f413fd2640bad15b32abd935af327daabc9e8497dae1ec12027ed'
+        ],
+        [
+                name  : 'Jade-1.21.1-NeoForge-15.10.6.jar',
+                url   : 'https://cdn.modrinth.com/data/nvQzSEkH/versions/eYz2YBGT/Jade-1.21.1-NeoForge-15.10.6.jar',
+                sha512: 'dad9755dce8d85d914fc4df2baa0211f13e5839a71c1925fdd01f69081a95e30a2934e6273f8b01f0169adebe7a9dae57a8d904de0c4cb36dc17369bb474f0f2'
+        ],
+        [
+                name  : 'jdamageindicators-neoforge-1.21.1-2.3.1.jar',
+                url   : 'https://cdn.modrinth.com/data/SGJfwZzw/versions/ha0cOPOW/jdamageindicators-neoforge-1.21.1-2.3.1.jar',
+                sha512: '1ba65cf95fbb2c8de98978d123d3a7df6f385c9d8a8f13278082b9c4f1a8f95324cc86e8f7dfa37ee3b6485aa2377c5ab3ed5220275c2eea8f33fafabc7828c7'
         ]
 ]
 

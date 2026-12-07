@@ -1,6 +1,7 @@
 package dev.sighmonk.spells.spell;
 
 import dev.sighmonk.spells.SighmonkSpells;
+import dev.sighmonk.spells.SighmonkSpellsConfig;
 import dev.sighmonk.spells.SpellSummons;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -13,6 +14,7 @@ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -44,8 +46,7 @@ public final class AllForOneSpell extends AbstractSpell {
 
     private static final double TRANSFER_RATIO = 0.5D;
     private static final int BUFF_TICKS = 600;
-    private static final double SCALE_STEP = 0.15D;
-    private static final double MAX_SCALE_BONUS = 0.6D;
+    private static final double SCALE_STEP = 0.1D;
     private static final DefaultConfig CONFIG = new DefaultConfig()
             .setMinRarity(SpellRarity.EPIC)
             .setSchoolResource(SchoolRegistry.NATURE_RESOURCE)
@@ -108,15 +109,24 @@ public final class AllForOneSpell extends AbstractSpell {
         }
         List<Mob> absorbed = new ArrayList<>(SpellSummons.owned(player));
         absorbed.remove(vessel);
+        absorbed.sort(Comparator.comparingDouble(mob -> mob.distanceToSqr(vessel)));
+        int limit = SighmonkSpellsConfig.absorbedLimit(spellLevel);
+        if (absorbed.size() > limit) {
+            absorbed = new ArrayList<>(absorbed.subList(0, limit));
+        }
         if (absorbed.isEmpty()) {
             return;
         }
 
         double health = 0.0D;
         double damage = 0.0D;
+        long now = serverLevel.getGameTime();
         for (Mob mob : absorbed) {
             health += mob.getMaxHealth() * TRANSFER_RATIO;
             damage += attackDamage(mob) * TRANSFER_RATIO;
+            AllForOneTracker.addTrail(serverLevel,
+                    mob.position().add(0.0D, mob.getBbHeight() * 0.6D, 0.0D),
+                    vessel.position().add(0.0D, vessel.getBbHeight() * 0.6D, 0.0D), now);
             serverLevel.sendParticles(ParticleTypes.SCULK_SOUL, mob.getX(), mob.getY() + 0.6D,
                     mob.getZ(), 18, 0.3D, 0.5D, 0.3D, 0.02D);
             serverLevel.sendParticles(ParticleTypes.SOUL, mob.getX(), mob.getY() + 0.6D,
@@ -130,12 +140,12 @@ public final class AllForOneSpell extends AbstractSpell {
         removeModifiers(vessel);
         addModifier(vessel, Attributes.MAX_HEALTH, HEALTH_MODIFIER, health);
         addModifier(vessel, Attributes.ATTACK_DAMAGE, DAMAGE_MODIFIER, damage);
-        addModifier(vessel, Attributes.SCALE, SCALE_MODIFIER,
-                Math.min(MAX_SCALE_BONUS, absorbed.size() * SCALE_STEP));
+        addModifier(vessel, Attributes.SCALE, SCALE_MODIFIER, absorbed.size() * SCALE_STEP);
         vessel.refreshDimensions();
         vessel.setHealth(vessel.getMaxHealth());
         vessel.addEffect(new MobEffectInstance(SighmonkSpells.ALL_FOR_ONE_EFFECT,
                 BUFF_TICKS, 0, false, false, true));
+        AllForOneTracker.addVessel(vessel, serverLevel.getGameTime() + BUFF_TICKS);
 
         serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, vessel.getX(), vessel.getY() + 1.0D,
                 vessel.getZ(), 30, 0.5D, 0.8D, 0.5D, 0.04D);
