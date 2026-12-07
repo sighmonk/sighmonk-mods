@@ -4,17 +4,21 @@ import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import io.redspace.ironsspellbooks.entity.mobs.SummonedZombie;
 import io.redspace.ironsspellbooks.registries.EntityRegistry;
 import com.mojang.authlib.GameProfile;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Cow;
@@ -177,6 +181,37 @@ public final class SummonGameTests {
                 "Iron's summon has the wrong source label");
         helper.assertTrue(SummonSources.PET.equals(SummonSources.sourceLabel(wolf)),
                 "vanilla wolf has the wrong source label");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void moddedWolfMatchesVanillaWolfAllowlist(GameTestHelper helper) {
+        Mob wolf = spawnCompatMob(helper, "cozys-improved-wolves:improved_wolf", new BlockPos(1, 1, 1));
+        if (wolf == null) {
+            helper.succeed();
+            return;
+        }
+        helper.assertTrue(SummonSources.matchesAllowlist(wolf),
+                "Cozy wolf did not match the minecraft:wolf allowlist entry");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void familiarOwnerResolvesThroughSummoner(GameTestHelper helper) {
+        Mob familiar = spawnCompatMob(helper, "alshanex_familiars:mage_pet", new BlockPos(1, 1, 1));
+        if (familiar == null) {
+            helper.succeed();
+            return;
+        }
+        Mob owner = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 6));
+        try {
+            Method setter = familiar.getClass().getMethod("setOwnerUUID", UUID.class);
+            setter.invoke(familiar, owner.getUUID());
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Familiar has no setOwnerUUID method", exception);
+        }
+        helper.assertTrue(SummonSources.ownerOf(familiar) == owner, "familiar owner was not resolved");
+        helper.assertTrue(SummonSources.isControllable(familiar), "familiar is not controllable");
         helper.succeed();
     }
 
@@ -384,6 +419,24 @@ public final class SummonGameTests {
 
     private static Mob spawnOwner(GameTestHelper helper, BlockPos relativePos) {
         return helper.spawnWithNoFreeWill(EntityType.ZOMBIE, relativePos);
+    }
+
+    private static Mob spawnCompatMob(GameTestHelper helper, String id, BlockPos relativePos) {
+        ResourceLocation location = ResourceLocation.tryParse(id);
+        EntityType<?> type = location == null
+                ? null
+                : BuiltInRegistries.ENTITY_TYPE.getOptional(location).orElse(null);
+        if (type == null) {
+            return null;
+        }
+        Entity entity = type.create(helper.getLevel());
+        if (!(entity instanceof Mob mob)) {
+            return null;
+        }
+        BlockPos pos = helper.absolutePos(relativePos);
+        mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+        helper.getLevel().addFreshEntity(mob);
+        return mob;
     }
 
     private static ServerPlayer spawnPlayer(GameTestHelper helper, BlockPos relativePos) {
