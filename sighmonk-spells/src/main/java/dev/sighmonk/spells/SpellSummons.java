@@ -1,0 +1,68 @@
+package dev.sighmonk.spells;
+
+import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Summon lookup for the spells. Uses Iron's {@link SummonManager} directly so the module has no
+ * dependency on sighmonk-summons.
+ */
+public final class SpellSummons {
+    public static final double TARGET_RANGE = 24.0D;
+
+    public static List<Mob> owned(ServerPlayer player) {
+        List<Mob> summons = new ArrayList<>();
+        ServerLevel level = player.serverLevel();
+        for (UUID id : SummonManager.getSummons(player)) {
+            Entity entity = level.getEntity(id);
+            if (entity instanceof Mob mob && mob.isAlive() && SummonManager.getOwner(mob) == player) {
+                summons.add(mob);
+            }
+        }
+        return summons;
+    }
+
+    /** The summon under the crosshair, otherwise the nearest owned summon. */
+    public static @Nullable Mob findTarget(ServerPlayer player, @Nullable Mob exclude) {
+        Mob lookedAt = lookingAt(player);
+        if (lookedAt != null && lookedAt != exclude) {
+            return lookedAt;
+        }
+        Mob nearest = null;
+        double nearestDistance = TARGET_RANGE * TARGET_RANGE;
+        for (Mob mob : owned(player)) {
+            if (mob == exclude) {
+                continue;
+            }
+            double distance = player.distanceToSqr(mob);
+            if (distance <= nearestDistance) {
+                nearest = mob;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    private static @Nullable Mob lookingAt(ServerPlayer player) {
+        HitResult hit = player.pick(TARGET_RANGE, 0.0F, false);
+        if (!(hit instanceof EntityHitResult entityHit)) {
+            return null;
+        }
+        if (entityHit.getEntity() instanceof Mob mob && SummonManager.getOwner(mob) == player) {
+            return mob;
+        }
+        return null;
+    }
+
+    private SpellSummons() {
+    }
+}
