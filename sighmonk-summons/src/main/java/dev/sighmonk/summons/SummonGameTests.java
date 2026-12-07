@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -626,6 +627,41 @@ public final class SummonGameTests {
             helper.assertFalse(summon.hasGlowingTag(), "disabled glow still set the outline");
         } finally {
             SummonConfig.GLOW_ENABLED.set(previous);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void idleSoundFilterMatchesOwnedAmbient(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
+        SummonManager.setOwner(summon, owner);
+        Mob wild = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4));
+
+        boolean previousMute = SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.get();
+        List<? extends String> previousPatterns = SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.get();
+        SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(true);
+        SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(List.of(
+                "*.ambient", "*_ambient", "*idle*", "*.pant", "*.whine", "*.purr"));
+        try {
+            helper.assertTrue(SummonSoundFilter.enabled(), "mute option is disabled");
+            helper.assertTrue(SummonSoundFilter.isIdle(SoundEvents.ZOMBIE_AMBIENT.getLocation()),
+                    "zombie ambient is not treated as idle");
+            helper.assertTrue(SummonSoundFilter.isIdle(SoundEvents.WOLF_PANT.getLocation()),
+                    "wolf pant is not treated as idle");
+            helper.assertTrue(SummonSoundFilter.isIdle(SoundEvents.WOLF_WHINE.getLocation()),
+                    "wolf whine is not treated as idle");
+            helper.assertFalse(SummonSoundFilter.isIdle(SoundEvents.ZOMBIE_HURT.getLocation()),
+                    "hurt sound is treated as idle");
+            helper.assertFalse(SummonSoundFilter.isIdle(SoundEvents.ZOMBIE_DEATH.getLocation()),
+                    "death sound is treated as idle");
+            helper.assertFalse(SummonSoundFilter.isIdle(ResourceLocation.parse("minecraft:ambient.cave")),
+                    "cave ambience is treated as idle");
+            helper.assertTrue(SummonSoundFilter.isOwned(summon), "owned summon is not recognized");
+            helper.assertFalse(SummonSoundFilter.isOwned(wild), "wild zombie is recognized as owned");
+        } finally {
+            SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(previousMute);
+            SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(previousPatterns);
         }
         helper.succeed();
     }

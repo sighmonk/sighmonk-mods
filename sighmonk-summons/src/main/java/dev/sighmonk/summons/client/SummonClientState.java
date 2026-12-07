@@ -52,6 +52,10 @@ public final class SummonClientState {
         return summonIds;
     }
 
+    public static boolean isSummon(UUID id) {
+        return summonIds.contains(id);
+    }
+
     private SummonClientState() {
     }
 }
