@@ -59,7 +59,7 @@ public final class AllForOneSpell extends AbstractSpell {
         this.manaCostPerLevel = 20;
         this.baseSpellPower = 20;
         this.spellPowerPerLevel = 10;
-        this.castTime = 0;
+        this.castTime = 10;
     }
 
     @Override
@@ -74,7 +74,7 @@ public final class AllForOneSpell extends AbstractSpell {
 
     @Override
     public CastType getCastType() {
-        return CastType.INSTANT;
+        return CastType.LONG;
     }
 
     @Override
@@ -84,7 +84,7 @@ public final class AllForOneSpell extends AbstractSpell {
 
     @Override
     public AnimationHolder getCastFinishAnimation() {
-        return SpellAnimations.ANIMATION_INSTANT_CAST;
+        return SpellAnimations.ANIMATION_LONG_CAST_FINISH;
     }
 
     @Override

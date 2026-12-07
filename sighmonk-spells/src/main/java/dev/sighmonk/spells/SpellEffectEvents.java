@@ -1,8 +1,15 @@
 package dev.sighmonk.spells;
 
 import dev.sighmonk.spells.spell.AllForOneSpell;
+import dev.sighmonk.spells.spell.TauntSpell;
+import dev.sighmonk.spells.spell.TauntTracker;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -10,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** Removes the All for One modifiers when its marker effect expires or is removed. */
+/** Removes the temporary attribute modifiers when their marker effect expires or is removed. */
 @EventBusSubscriber(modid = SighmonkSpells.MOD_ID)
 public final class SpellEffectEvents {
     @SubscribeEvent
@@ -24,18 +31,27 @@ public final class SpellEffectEvents {
     }
 
     private static void clear(LivingEntity entity, @Nullable MobEffectInstance instance) {
-        if (instance == null || instance.getEffect().value() != SighmonkSpells.ALL_FOR_ONE_EFFECT.get()) {
+        if (instance == null) {
             return;
         }
-        remove(entity, Attributes.MAX_HEALTH, AllForOneSpell.HEALTH_MODIFIER);
-        remove(entity, Attributes.ATTACK_DAMAGE, AllForOneSpell.DAMAGE_MODIFIER);
-        remove(entity, Attributes.SCALE, AllForOneSpell.SCALE_MODIFIER);
+        MobEffect effect = instance.getEffect().value();
+        if (effect == SighmonkSpells.ALL_FOR_ONE_EFFECT.get()) {
+            remove(entity, Attributes.MAX_HEALTH, AllForOneSpell.HEALTH_MODIFIER);
+            remove(entity, Attributes.ATTACK_DAMAGE, AllForOneSpell.DAMAGE_MODIFIER);
+            remove(entity, Attributes.SCALE, AllForOneSpell.SCALE_MODIFIER);
+        } else if (effect == SighmonkSpells.TAUNT_EFFECT.get()) {
+            TauntSpell.removeHealthBonus(entity);
+            if (entity instanceof Mob mob) {
+                TauntTracker.remove(mob);
+            }
+        } else {
+            return;
+        }
         entity.refreshDimensions();
         entity.setHealth(Math.min(entity.getHealth(), entity.getMaxHealth()));
     }
 
-    private static void remove(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-            net.minecraft.resources.ResourceLocation id) {
+    private static void remove(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id) {
         AttributeInstance instance = entity.getAttribute(attribute);
         if (instance != null) {
             instance.removeModifier(id);

@@ -1,5 +1,6 @@
 package dev.sighmonk.spells;
 
+import io.redspace.ironsspellbooks.api.util.RaycastBuilder;
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +34,7 @@ public final class SpellSummons {
 
     /** The summon under the crosshair, otherwise the nearest owned summon. */
     public static @Nullable Mob findTarget(ServerPlayer player, @Nullable Mob exclude) {
-        Mob lookedAt = lookingAt(player);
+        Mob lookedAt = crosshair(player);
         if (lookedAt != null && lookedAt != exclude) {
             return lookedAt;
         }
@@ -52,12 +53,16 @@ public final class SpellSummons {
         return nearest;
     }
 
-    private static @Nullable Mob lookingAt(ServerPlayer player) {
-        HitResult hit = player.pick(TARGET_RANGE, 0.0F, false);
-        if (!(hit instanceof EntityHitResult entityHit)) {
-            return null;
-        }
-        if (entityHit.getEntity() instanceof Mob mob && SummonManager.getOwner(mob) == player) {
+    /** Only the summon under the crosshair, no nearest fallback. */
+    public static @Nullable Mob crosshair(ServerPlayer player) {
+        HitResult hit = RaycastBuilder.begin(player.level(), player)
+                .range((float) TARGET_RANGE)
+                .checkForBlocks(true)
+                .filter(entity -> entity instanceof Mob mob
+                        && mob.isAlive()
+                        && SummonManager.getOwner(mob) == player)
+                .build();
+        if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof Mob mob) {
             return mob;
         }
         return null;

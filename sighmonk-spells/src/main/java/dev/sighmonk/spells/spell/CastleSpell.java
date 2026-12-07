@@ -12,6 +12,7 @@ import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -46,7 +47,7 @@ public final class CastleSpell extends AbstractSpell {
         this.manaCostPerLevel = 10;
         this.baseSpellPower = 10;
         this.spellPowerPerLevel = 5;
-        this.castTime = 0;
+        this.castTime = 10;
     }
 
     @Override
@@ -61,7 +62,7 @@ public final class CastleSpell extends AbstractSpell {
 
     @Override
     public CastType getCastType() {
-        return CastType.INSTANT;
+        return CastType.LONG;
     }
 
     @Override
@@ -71,7 +72,7 @@ public final class CastleSpell extends AbstractSpell {
 
     @Override
     public AnimationHolder getCastFinishAnimation() {
-        return SpellAnimations.ANIMATION_INSTANT_CAST;
+        return SpellAnimations.ANIMATION_LONG_CAST_FINISH;
     }
 
     @Override
@@ -133,7 +134,12 @@ public final class CastleSpell extends AbstractSpell {
 
     private static void teleportSafe(ServerLevel level, Entity entity, Vec3 desired) {
         Vec3 destination = findSafeSpot(level, entity, desired);
-        entity.teleportTo(destination.x, destination.y, destination.z);
+        if (entity instanceof ServerPlayer player) {
+            player.teleportTo(level, destination.x, destination.y, destination.z, Set.of(),
+                    player.getYRot(), player.getXRot());
+        } else {
+            entity.teleportTo(destination.x, destination.y, destination.z);
+        }
     }
 
     private static Vec3 findSafeSpot(ServerLevel level, Entity entity, Vec3 desired) {
