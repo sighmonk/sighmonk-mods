@@ -1,16 +1,17 @@
 package dev.sighmonk.summons.client;
 
+import dev.sighmonk.summons.SummonAutoAssignPayload;
 import dev.sighmonk.summons.SummonDetailPayload;
 import dev.sighmonk.summons.SummonDetailRequestPayload;
+import dev.sighmonk.summons.SummonOrder;
 import dev.sighmonk.summons.SummonRosterPayload;
-import dev.sighmonk.summons.SummonSetAllRolesPayload;
-import dev.sighmonk.summons.SummonSetRolePayload;
+import dev.sighmonk.summons.SummonSetOrderPayload;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -26,22 +27,21 @@ public final class SummonRosterScreen extends Screen {
     private static final int MAX_DETAIL_WIDTH = 300;
     private static final int PANE_GAP = 14;
     private static final int MARGIN = 12;
-    private static final int ROLE_WIDTH = 68;
-    private static final int BULK_BUTTON_WIDTH = 92;
-    private static final int BULK_BUTTON_HEIGHT = 18;
-    private static final int BULK_BUTTON_GAP = 8;
-    private static final int BULK_TOP = 30;
-    private static final int LIST_TOP = BULK_TOP + BULK_BUTTON_HEIGHT + 6;
+    private static final int MODE_WIDTH = 68;
+    private static final int AUTO_BUTTON_WIDTH = 120;
+    private static final int AUTO_BUTTON_HEIGHT = 18;
+    private static final int AUTO_TOP = 30;
+    private static final int LIST_TOP = AUTO_TOP + AUTO_BUTTON_HEIGHT + 6;
     private static final int LIST_BOTTOM_PADDING = 34;
     private static final int SCROLLBAR_WIDTH = 4;
     private static final int SCROLLBAR_GAP = 6;
     private static final int CLOSE_SIZE = 14;
     private static final int PANEL_PADDING = 8;
-    private static final int ROLE_BUTTON_GAP = 6;
-    private static final int ROLE_BUTTON_HEIGHT = 16;
+    private static final int MODE_BUTTON_GAP = 4;
+    private static final int MODE_BUTTON_HEIGHT = 16;
+    private static final int MODE_BLOCK_HEIGHT = MODE_BUTTON_HEIGHT * 2 + MODE_BUTTON_GAP;
     private static final int STAT_BLOCK_HEIGHT = 18;
-    private static final int DEFEND_COLOR = 0xFF2E7D32;
-    private static final int ATTACK_COLOR = 0xFF8E2A2A;
+    private static final int AUTO_COLOR = 0xFF4A5A78;
     private static final int SELECTED_COLOR = 0x884F6E9B;
     private static final int SELECTED_ACCENT = 0xCC7FA8E0;
     private static final int HOVER_COLOR = 0x663A3A3A;
@@ -97,7 +97,7 @@ public final class SummonRosterScreen extends Screen {
         }
 
         if (listIsShown()) {
-            drawBulkButtons(graphics, mouseX, mouseY);
+            drawAutoButton(graphics, mouseX, mouseY);
             drawList(graphics, mouseX, mouseY);
         }
         if (detailIsShown()) {
@@ -112,13 +112,9 @@ public final class SummonRosterScreen extends Screen {
             return true;
         }
         if (listIsShown()) {
-            if (button == 0) {
-                for (int index = 0; index < 2; index++) {
-                    if (isOverBulk(mouseX, mouseY, index)) {
-                        sendBulkRole(index == 0 ? "defend" : "attack");
-                        return true;
-                    }
-                }
+            if (button == 0 && isOverAuto(mouseX, mouseY)) {
+                sendAutoAssign();
+                return true;
             }
             if (button == 0 && maxScroll() > 0
                     && mouseX >= scrollbarX() - 2 && mouseX <= scrollbarX() + SCROLLBAR_WIDTH + 2
@@ -134,7 +130,7 @@ public final class SummonRosterScreen extends Screen {
                     return true;
                 }
                 if (button == 1) {
-                    toggleRole(row);
+                    cycleOrder(row);
                     return true;
                 }
             }
@@ -145,9 +141,9 @@ public final class SummonRosterScreen extends Screen {
                 return true;
             }
             if (selectedId != null) {
-                for (int index = 0; index < 2; index++) {
-                    if (isOverRoleButton(mouseX, mouseY, index)) {
-                        sendRole(selectedId, index == 0 ? "defend" : "attack");
+                for (SummonOrder order : SummonOrder.values()) {
+                    if (isOverModeButton(mouseX, mouseY, order)) {
+                        sendOrder(selectedId, order.id());
                         return true;
                     }
                 }
@@ -213,15 +209,16 @@ public final class SummonRosterScreen extends Screen {
                 graphics.fill(left, y, left + 2, y + ROW_HEIGHT - 2, SELECTED_ACCENT);
             }
 
-            int roleLeft = left + listWidth - ROLE_WIDTH - 4;
-            int textWidth = roleLeft - left - 10;
+            int modeLeft = left + listWidth - MODE_WIDTH - 4;
+            int textWidth = modeLeft - left - 10;
             graphics.drawString(font, ellipsize(entry.name(), textWidth), left + 6, y + 3, TEXT_COLOR, false);
             graphics.drawString(font, ellipsize(source(entry.source()).getString(), textWidth),
                     left + 6, y + 12, MUTED_COLOR, false);
 
-            graphics.fill(roleLeft, y + 3, roleLeft + ROLE_WIDTH, y + ROW_HEIGHT - 5, roleColor(entry.role()));
-            graphics.drawCenteredString(font, roleLabel(entry.role()),
-                    roleLeft + ROLE_WIDTH / 2, y + 7, TEXT_COLOR);
+            graphics.fill(modeLeft, y + 3, modeLeft + MODE_WIDTH, y + ROW_HEIGHT - 5,
+                    orderColor(entry.order()));
+            graphics.drawCenteredString(font, orderLabel(entry.order()),
+                    modeLeft + MODE_WIDTH / 2, y + 7, TEXT_COLOR);
         }
         drawScrollbar(graphics);
     }
@@ -257,8 +254,7 @@ public final class SummonRosterScreen extends Screen {
         graphics.drawString(font, ellipsize(detail.name(), textWidth), textLeft, y, TEXT_COLOR, false);
         y += 10;
         String meta = source(detail.source()).getString()
-                + " - " + Component.translatable("screen.sighmonk_summons." + detail.order()).getString()
-                + " - " + roleLabel(currentRole(detail)).getString();
+                + " - " + orderLabel(currentOrder(detail)).getString();
         graphics.drawString(font, ellipsize(meta, textWidth), textLeft, y, MUTED_COLOR, false);
         y += 12;
 
@@ -273,10 +269,10 @@ public final class SummonRosterScreen extends Screen {
         graphics.fill(textLeft, barTop, textLeft + Math.round(textWidth * ratio), barTop + 4, HEALTH_COLOR);
         y = barTop + 8;
 
-        int roleTop = detailRoleTop();
-        if (y + STAT_BLOCK_HEIGHT <= roleTop) {
-            int cellWidth = Math.max(1, (textWidth - 2 * ROLE_BUTTON_GAP) / 3);
-            int step = cellWidth + ROLE_BUTTON_GAP;
+        int modesTop = detailModesTop();
+        if (y + STAT_BLOCK_HEIGHT <= modesTop) {
+            int cellWidth = Math.max(1, (textWidth - 2 * MODE_BUTTON_GAP) / 3);
+            int step = cellWidth + MODE_BUTTON_GAP;
             drawStatCell(graphics, textLeft, y,
                     Component.translatable("screen.sighmonk_summons.roster.attack_damage"),
                     detail.hasAttackDamage() ? oneDecimal(detail.attackDamage()) : "-");
@@ -291,7 +287,7 @@ public final class SummonRosterScreen extends Screen {
 
         int lines = 0;
         for (FormattedCharSequence line : font.split(entityDescription(detail.entityType()), textWidth)) {
-            if (lines >= 2 || y + 10 > roleTop) {
+            if (lines >= 2 || y + 10 > modesTop) {
                 break;
             }
             graphics.drawString(font, line, textLeft, y, MUTED_COLOR, false);
@@ -299,7 +295,7 @@ public final class SummonRosterScreen extends Screen {
             lines++;
         }
 
-        drawRoleButtons(graphics, mouseX, mouseY, currentRole(detail));
+        drawModeButtons(graphics, mouseX, mouseY, currentOrder(detail));
     }
 
     private void drawStatCell(GuiGraphics graphics, int left, int top, Component label, String value) {
@@ -307,25 +303,21 @@ public final class SummonRosterScreen extends Screen {
         graphics.drawString(font, value, left, top + 9, TEXT_COLOR, false);
     }
 
-    private void drawRoleButtons(GuiGraphics graphics, int mouseX, int mouseY, String activeRole) {
-        int buttonWidth = roleButtonWidth();
-        int top = detailRoleTop();
-        drawRoleButton(graphics, mouseX, mouseY, 0, buttonWidth, top, "defend", DEFEND_COLOR, activeRole);
-        drawRoleButton(graphics, mouseX, mouseY, 1, buttonWidth, top, "attack", ATTACK_COLOR, activeRole);
-    }
-
-    private void drawRoleButton(GuiGraphics graphics, int mouseX, int mouseY, int index, int buttonWidth,
-            int top, String role, int color, String activeRole) {
-        int left = textLeft() + index * (buttonWidth + ROLE_BUTTON_GAP);
-        boolean active = role.equals(activeRole);
-        boolean hover = isOverRoleButton(mouseX, mouseY, index);
-        graphics.fill(left, top, left + buttonWidth, top + ROLE_BUTTON_HEIGHT,
-                active ? color : hover ? 0x66202020 : 0x44000000);
-        if (!active) {
-            graphics.renderOutline(left, top, buttonWidth, ROLE_BUTTON_HEIGHT, 0x66AAAAAA);
+    private void drawModeButtons(GuiGraphics graphics, int mouseX, int mouseY, String activeOrder) {
+        for (SummonOrder order : SummonOrder.values()) {
+            int left = modeButtonLeft(order);
+            int top = modeButtonTop(order);
+            int buttonWidth = modeButtonWidth();
+            boolean active = order.id().equals(activeOrder);
+            boolean hover = isOverModeButton(mouseX, mouseY, order);
+            graphics.fill(left, top, left + buttonWidth, top + MODE_BUTTON_HEIGHT,
+                    active ? order.color() : hover ? 0x66202020 : 0x44000000);
+            if (!active) {
+                graphics.renderOutline(left, top, buttonWidth, MODE_BUTTON_HEIGHT, 0x66AAAAAA);
+            }
+            graphics.drawCenteredString(font, orderLabel(order.id()),
+                    left + buttonWidth / 2, top + 4, active ? TEXT_COLOR : FAINT_COLOR);
         }
-        graphics.drawCenteredString(font, roleLabel(role),
-                left + buttonWidth / 2, top + 4, active ? TEXT_COLOR : FAINT_COLOR);
     }
 
     private void drawBackButton(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -346,38 +338,31 @@ public final class SummonRosterScreen extends Screen {
         graphics.fill(x, thumbY, x + SCROLLBAR_WIDTH, thumbY + thumbHeight(), 0xCCDDDDDD);
     }
 
-    private void drawBulkButtons(GuiGraphics graphics, int mouseX, int mouseY) {
-        drawBulkButton(graphics, mouseX, mouseY, 0, "defend", DEFEND_COLOR);
-        drawBulkButton(graphics, mouseX, mouseY, 1, "attack", ATTACK_COLOR);
-    }
-
-    private void drawBulkButton(GuiGraphics graphics, int mouseX, int mouseY, int index,
-            String role, int color) {
-        int x = bulkLeft(index);
-        int y = BULK_TOP;
-        graphics.fill(x, y, x + BULK_BUTTON_WIDTH, y + BULK_BUTTON_HEIGHT, color);
-        if (isOverBulk(mouseX, mouseY, index)) {
-            graphics.fill(x, y, x + BULK_BUTTON_WIDTH, y + BULK_BUTTON_HEIGHT, 0x44FFFFFF);
+    private void drawAutoButton(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = autoLeft();
+        int y = AUTO_TOP;
+        graphics.fill(x, y, x + AUTO_BUTTON_WIDTH, y + AUTO_BUTTON_HEIGHT, AUTO_COLOR);
+        if (isOverAuto(mouseX, mouseY)) {
+            graphics.fill(x, y, x + AUTO_BUTTON_WIDTH, y + AUTO_BUTTON_HEIGHT, 0x44FFFFFF);
         }
         graphics.drawCenteredString(font,
-                Component.translatable("screen.sighmonk_summons.roster.all_" + role),
-                x + BULK_BUTTON_WIDTH / 2, y + 5, TEXT_COLOR);
+                Component.translatable("screen.sighmonk_summons.roster.auto_assign"),
+                x + AUTO_BUTTON_WIDTH / 2, y + 5, TEXT_COLOR);
     }
 
-    private boolean isOverBulk(double mouseX, double mouseY, int index) {
-        int x = bulkLeft(index);
-        return mouseX >= x && mouseX <= x + BULK_BUTTON_WIDTH
-                && mouseY >= BULK_TOP && mouseY <= BULK_TOP + BULK_BUTTON_HEIGHT;
+    private boolean isOverAuto(double mouseX, double mouseY) {
+        int x = autoLeft();
+        return mouseX >= x && mouseX <= x + AUTO_BUTTON_WIDTH
+                && mouseY >= AUTO_TOP && mouseY <= AUTO_TOP + AUTO_BUTTON_HEIGHT;
     }
 
-    private int bulkLeft(int index) {
-        int total = BULK_BUTTON_WIDTH * 2 + BULK_BUTTON_GAP;
-        return width / 2 - total / 2 + index * (BULK_BUTTON_WIDTH + BULK_BUTTON_GAP);
+    private int autoLeft() {
+        return width / 2 - AUTO_BUTTON_WIDTH / 2;
     }
 
-    private void sendBulkRole(String role) {
+    private void sendAutoAssign() {
         if (minecraft != null && minecraft.player != null && minecraft.player.connection != null) {
-            minecraft.player.connection.send(new SummonSetAllRolesPayload(role));
+            minecraft.player.connection.send(new SummonAutoAssignPayload());
         }
     }
 
@@ -400,12 +385,21 @@ public final class SummonRosterScreen extends Screen {
         return mouseX >= left && mouseX <= left + 10 && mouseY >= top && mouseY <= top + 11;
     }
 
-    private boolean isOverRoleButton(double mouseX, double mouseY, int index) {
-        int buttonWidth = roleButtonWidth();
-        int left = textLeft() + index * (buttonWidth + ROLE_BUTTON_GAP);
-        int top = detailRoleTop();
-        return mouseX >= left && mouseX <= left + buttonWidth
-                && mouseY >= top && mouseY <= top + ROLE_BUTTON_HEIGHT;
+    private boolean isOverModeButton(double mouseX, double mouseY, SummonOrder order) {
+        int left = modeButtonLeft(order);
+        int top = modeButtonTop(order);
+        return mouseX >= left && mouseX <= left + modeButtonWidth()
+                && mouseY >= top && mouseY <= top + MODE_BUTTON_HEIGHT;
+    }
+
+    private int modeButtonLeft(SummonOrder order) {
+        int column = order.ordinal() % 2;
+        return textLeft() + column * (modeButtonWidth() + MODE_BUTTON_GAP);
+    }
+
+    private int modeButtonTop(SummonOrder order) {
+        int row = order.ordinal() / 2;
+        return detailModesTop() + row * (MODE_BUTTON_HEIGHT + MODE_BUTTON_GAP);
     }
 
     private int closeX() {
@@ -464,12 +458,13 @@ public final class SummonRosterScreen extends Screen {
         return detailWidth() - 2 * PANEL_PADDING - (split() ? 0 : 12);
     }
 
-    private int roleButtonWidth() {
-        return Math.max(1, (textWidth() - ROLE_BUTTON_GAP) / 2);
+    private int modeButtonWidth() {
+        return Math.max(1, (textWidth() - MODE_BUTTON_GAP) / 2);
     }
 
-    private int detailRoleTop() {
-        return LIST_TOP + panelRows() * ROW_HEIGHT - 2 - 4 - ROLE_BUTTON_HEIGHT;
+    private int detailModesTop() {
+        return Math.max(LIST_TOP + 2,
+                LIST_TOP + panelRows() * ROW_HEIGHT - 2 - 4 - MODE_BLOCK_HEIGHT);
     }
 
     private int panelRows() {
@@ -523,13 +518,15 @@ public final class SummonRosterScreen extends Screen {
         detail = null;
     }
 
-    private void toggleRole(SummonRosterPayload.Entry entry) {
-        sendRole(entry.id(), "defend".equals(entry.role()) ? "attack" : "defend");
+    private void cycleOrder(SummonRosterPayload.Entry entry) {
+        SummonOrder[] orders = SummonOrder.values();
+        SummonOrder current = SummonOrder.byId(entry.order()).orElse(SummonOrder.FOLLOW);
+        sendOrder(entry.id(), orders[(current.ordinal() + 1) % orders.length].id());
     }
 
-    private void sendRole(UUID summonId, String role) {
+    private void sendOrder(UUID summonId, String order) {
         if (minecraft != null && minecraft.player != null && minecraft.player.connection != null) {
-            minecraft.player.connection.send(new SummonSetRolePayload(summonId, role));
+            minecraft.player.connection.send(new SummonSetOrderPayload(summonId, order));
         }
     }
 
@@ -559,9 +556,9 @@ public final class SummonRosterScreen extends Screen {
         return null;
     }
 
-    private String currentRole(SummonDetailPayload detail) {
+    private String currentOrder(SummonDetailPayload detail) {
         SummonRosterPayload.Entry entry = selectedId == null ? null : findEntry(selectedId);
-        return entry == null ? detail.role() : entry.role();
+        return entry == null ? detail.order() : entry.order();
     }
 
     private void scrollTo(double mouseY) {
@@ -606,12 +603,12 @@ public final class SummonRosterScreen extends Screen {
         return Component.translatable(Util.makeDescriptionId("entity", id));
     }
 
-    private static Component roleLabel(String role) {
-        return Component.translatable("screen.sighmonk_summons.roster." + role);
+    private static Component orderLabel(String order) {
+        return Component.translatable("screen.sighmonk_summons." + order);
     }
 
-    private static int roleColor(String role) {
-        return "defend".equals(role) ? DEFEND_COLOR : ATTACK_COLOR;
+    private static int orderColor(String order) {
+        return SummonOrder.byId(order).map(SummonOrder::color).orElse(MUTED_COLOR);
     }
 
     private static Component source(String source) {

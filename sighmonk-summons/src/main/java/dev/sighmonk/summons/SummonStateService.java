@@ -23,7 +23,6 @@ public final class SummonStateService {
     public static SummonStatePayload build(ServerPlayer player) {
         List<Mob> summons = SummonOrderService.ownedSummons(player);
         return new SummonStatePayload(
-                (int) Math.min(Integer.MAX_VALUE, SummonOrderService.recallReadyInTicks(player)),
                 SummonOrderService.activeOrder(player),
                 summons.size(),
                 SummonSmartMode.isActive(player),

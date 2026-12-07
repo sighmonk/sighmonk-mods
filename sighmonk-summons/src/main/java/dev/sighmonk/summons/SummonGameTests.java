@@ -8,6 +8,7 @@ import com.mojang.authlib.GameProfile;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -21,10 +22,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
@@ -248,19 +252,7 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)
-    public static void smartRolesMapToStances(GameTestHelper helper) {
-        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        SummonOrderData.read(summon).withRole(SummonRole.ATTACK).write(summon);
-        helper.assertTrue(SummonSmartMode.roleOrder(summon).order() == SummonOrder.AGGRESSIVE,
-                "attack role did not map to aggressive");
-        SummonOrderData.read(summon).withRole(SummonRole.DEFEND).write(summon);
-        helper.assertTrue(SummonSmartMode.roleOrder(summon).order() == SummonOrder.GUARD,
-                "defend role did not map to guard");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public static void bulkRolesApplyToEverySummon(GameTestHelper helper) {
+    public static void rosterSetOrderAppliesPerSummon(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
         SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
         SummonedZombie second = spawnSummon(helper, new BlockPos(3, 1, 3));
@@ -268,21 +260,18 @@ public final class SummonGameTests {
         SummonManager.setOwner(second, player);
         SummonOrderService.invalidate(player);
 
-        SummonRosterService.setAllRoles(player, "attack");
-        helper.assertTrue(SummonOrderData.read(first).role() == SummonRole.ATTACK,
-                "first summon kept its role");
-        helper.assertTrue(SummonOrderData.read(second).role() == SummonRole.ATTACK,
-                "second summon kept its role");
-        helper.assertTrue(SummonAutoRoles.isManual(first) && SummonAutoRoles.isManual(second),
-                "bulk role change did not mark the roles manual");
-
-        SummonSmartMode.setActive(player, true);
-        SummonRosterService.setAllRoles(player, "defend");
+        SummonRosterService.setOrder(player, first.getUUID(), "guard");
+        SummonRosterService.setOrder(player, second.getUUID(), "aggressive");
         helper.assertTrue(SummonOrderData.read(first).order() == SummonOrder.GUARD,
                 "first summon did not switch to guard");
-        helper.assertTrue(SummonOrderData.read(second).order() == SummonOrder.GUARD,
-                "second summon did not switch to guard");
-        SummonSmartMode.setActive(player, false);
+        helper.assertTrue(SummonOrderData.read(second).order() == SummonOrder.AGGRESSIVE,
+                "second summon did not switch to attack");
+
+        SummonRosterService.setOrder(player, first.getUUID(), "stay");
+        helper.assertTrue(SummonOrderData.read(first).order() == SummonOrder.STAY,
+                "stay did not apply");
+        helper.assertTrue(SummonOrderData.read(first).anchor() != null,
+                "stay lost its anchor");
         helper.succeed();
     }
 
@@ -292,12 +281,12 @@ public final class SummonGameTests {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
         SummonManager.setOwner(summon, player);
         SummonOrderService.invalidate(player);
-        SummonOrderData.read(summon).withRole(SummonRole.ATTACK).write(summon);
+        SummonOrderData.forOrder(SummonOrder.AGGRESSIVE, summon).write(summon);
 
         SummonDetailPayload detail = SummonRosterService.buildDetail(player, summon.getUUID());
         helper.assertTrue(detail != null, "owned summon has no detail");
         helper.assertTrue(detail.summonId().equals(summon.getUUID()), "detail is for another summon");
-        helper.assertTrue("attack".equals(detail.role()), "detail lost the role");
+        helper.assertTrue("aggressive".equals(detail.order()), "detail lost the order");
         helper.assertTrue("iron".equals(detail.source()), "detail lost the source");
         helper.assertTrue(detail.health() > 0.0F && detail.maxHealth() > 0.0F, "detail has no health");
         helper.assertTrue(!detail.entityType().isEmpty(), "detail has no entity type");
@@ -307,40 +296,52 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)
-    public static void autoRolesClassifyMeleeAndRanged(GameTestHelper helper) {
+    public static void autoAssignSplitsModes(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
         SummonedZombie melee = spawnSummon(helper, new BlockPos(1, 1, 1));
         SummonedSkeleton ranged = spawnSummon(helper, EntityRegistry.SUMMONED_SKELETON.get(),
                 new BlockPos(3, 1, 3));
-        helper.assertTrue(SummonAutoRoles.classify(melee) == SummonRole.DEFEND,
-                "melee summon was not classified as a defender");
-        helper.assertTrue(SummonAutoRoles.classify(ranged) == SummonRole.ATTACK,
-                "ranged summon was not classified as an attacker");
+        SummonManager.setOwner(melee, player);
+        SummonManager.setOwner(ranged, player);
+        SummonOrderService.invalidate(player);
+
+        SummonAutoAssign.Result result = SummonAutoAssign.assign(player);
+        helper.assertTrue(result.total() == 2, "auto assign missed a summon");
+        helper.assertTrue(result.attack() == 1, "two summons should split into one attacker");
+        helper.assertTrue(SummonOrderData.read(melee).order() == SummonOrder.AGGRESSIVE
+                        || SummonOrderData.read(ranged).order() == SummonOrder.AGGRESSIVE,
+                "no summon was assigned attack");
+        helper.assertTrue(SummonOrderData.read(melee).order() != SummonOrder.AGGRESSIVE
+                        || SummonOrderData.read(ranged).order() != SummonOrder.AGGRESSIVE,
+                "both summons were assigned attack");
+
+        SummonOrder first = SummonOrderData.read(melee).order();
+        SummonAutoAssign.assign(player);
+        helper.assertTrue(SummonOrderData.read(melee).order() == first,
+                "auto assign is not stable");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public static void autoRolesRespectManualOverride(GameTestHelper helper) {
-        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
-        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        SummonManager.setOwner(summon, player);
-        boolean previous = SummonConfig.AUTO_ROLES_ENABLED.get();
-        SummonConfig.AUTO_ROLES_ENABLED.set(true);
-        try {
-            SummonRosterService.setRole(player, summon.getUUID(), "attack");
-            helper.assertTrue(SummonAutoRoles.isManual(summon),
-                    "roster change did not mark the role manual");
-            helper.assertFalse(SummonAutoRoles.applyAll(player),
-                    "auto roles changed a manual role");
-            helper.assertTrue(SummonOrderData.read(summon).role() == SummonRole.ATTACK,
-                    "manual role was overwritten");
-            SummonAutoRoles.clearManual(summon);
-            helper.assertTrue(SummonAutoRoles.apply(summon),
-                    "clearing the override did not reassign the role");
-            helper.assertTrue(SummonOrderData.read(summon).role() == SummonRole.DEFEND,
-                    "melee summon was not reassigned to defend");
-        } finally {
-            SummonConfig.AUTO_ROLES_ENABLED.set(previous);
-        }
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void aggressiveSummonsSpreadTargets(GameTestHelper helper) {
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 2));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 3));
+        SummonManager.setOwner(first, owner);
+        SummonManager.setOwner(second, owner);
+        SummonOrderData.forOrder(SummonOrder.AGGRESSIVE, first).write(first);
+        SummonOrderData.forOrder(SummonOrder.AGGRESSIVE, second).write(second);
+        Mob close = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 2));
+        Mob far = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 2));
+        first.setTarget(null);
+        second.setTarget(null);
+        SummonOrderService.invalidate(owner);
+
+        LivingEntity firstTarget = SummonOrderService.pickAggressiveTarget(first, owner, 16.0D);
+        first.setTarget(firstTarget);
+        LivingEntity secondTarget = SummonOrderService.pickAggressiveTarget(second, owner, 16.0D);
+        helper.assertTrue(firstTarget == close, "first summon did not take the closest enemy");
+        helper.assertTrue(secondTarget == far, "second summon did not spread to the unclaimed enemy");
         helper.succeed();
     }
 
@@ -448,6 +449,26 @@ public final class SummonGameTests {
         SummonGlowService.refresh(summon);
         helper.assertTrue(summon.getTeam() == null, "follow order kept the glow team");
         helper.assertFalse(summon.hasGlowingTag(), "follow order kept the glow");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void glowReappliesTeamColor(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(3, 1, 3));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
+
+        Scoreboard scoreboard = helper.getLevel().getScoreboard();
+        PlayerTeam team = scoreboard.getPlayerTeam("sighmonk_guard");
+        if (team == null) {
+            team = scoreboard.addPlayerTeam("sighmonk_guard");
+        }
+        team.setColor(ChatFormatting.WHITE);
+
+        SummonGlowService.refresh(summon);
+        helper.assertTrue(team.getColor() == ChatFormatting.BLUE,
+                "glow colour was not re-applied to an existing team");
         helper.succeed();
     }
 

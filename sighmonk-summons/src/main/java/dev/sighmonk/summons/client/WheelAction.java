@@ -11,7 +11,6 @@ public enum WheelAction {
     GUARD("guard", Items.SHIELD, SummonOrder.GUARD.color(), "summons guard"),
     AGGRESSIVE("aggressive", Items.IRON_SWORD, SummonOrder.AGGRESSIVE.color(), "summons aggressive"),
     SMART("smart", Items.COMPARATOR, 0xFF4DE0E0, "summons smart"),
-    RECALL("recall", Items.ENDER_PEARL, 0xFFB36BFF, "summons recall"),
     ROSTER("roster", Items.WRITABLE_BOOK, 0xFFDDDDDD, null);
 
     private final String id;
@@ -50,16 +49,8 @@ public enum WheelAction {
         return Component.translatable("screen.sighmonk_summons." + id + ".desc");
     }
 
-    public boolean isRecall() {
-        return this == RECALL;
-    }
-
     public boolean isRoster() {
         return this == ROSTER;
-    }
-
-    public boolean isCoolingDown() {
-        return isRecall() && SummonClientState.recallReadyTicks() > 0;
     }
 
     public boolean isLocked() {
