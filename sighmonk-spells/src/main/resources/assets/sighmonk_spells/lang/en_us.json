@@ -3,5 +3,8 @@
   "spell.sighmonk_spells.castle.guide": "Swap places with a summon, shield it and pull nearby enemies onto it.",
   "spell.sighmonk_spells.all_for_one": "All for One",
   "spell.sighmonk_spells.all_for_one.guide": "Consume your other summons to give one vessel half of their health and attack for 30 seconds.",
-  "effect.sighmonk_spells.all_for_one": "All for One"
+  "spell.sighmonk_spells.taunt": "Taunt",
+  "spell.sighmonk_spells.taunt.guide": "Your summons gain health for 15 seconds and every nearby enemy is forced to attack them.",
+  "effect.sighmonk_spells.all_for_one": "All for One",
+  "effect.sighmonk_spells.taunt": "Taunt"
 }

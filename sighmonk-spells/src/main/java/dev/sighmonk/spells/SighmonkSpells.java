@@ -2,8 +2,10 @@ package dev.sighmonk.spells;
 
 import com.mojang.logging.LogUtils;
 import dev.sighmonk.spells.effect.AllForOneEffect;
+import dev.sighmonk.spells.effect.TauntEffect;
 import dev.sighmonk.spells.spell.AllForOneSpell;
 import dev.sighmonk.spells.spell.CastleSpell;
+import dev.sighmonk.spells.spell.TauntSpell;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,8 +30,12 @@ public final class SighmonkSpells {
             SPELLS.register("castle", CastleSpell::new);
     public static final DeferredHolder<AbstractSpell, AllForOneSpell> ALL_FOR_ONE =
             SPELLS.register("all_for_one", AllForOneSpell::new);
+    public static final DeferredHolder<AbstractSpell, TauntSpell> TAUNT =
+            SPELLS.register("taunt", TauntSpell::new);
     public static final DeferredHolder<MobEffect, AllForOneEffect> ALL_FOR_ONE_EFFECT =
             EFFECTS.register("all_for_one", AllForOneEffect::new);
+    public static final DeferredHolder<MobEffect, TauntEffect> TAUNT_EFFECT =
+            EFFECTS.register("taunt", TauntEffect::new);
 
     public SighmonkSpells(IEventBus modEventBus) {
         SPELLS.register(modEventBus);
