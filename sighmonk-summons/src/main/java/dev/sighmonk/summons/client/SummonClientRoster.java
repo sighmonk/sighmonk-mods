@@ -1,5 +1,6 @@
 package dev.sighmonk.summons.client;
 
+import dev.sighmonk.summons.SummonDetailPayload;
 import dev.sighmonk.summons.SummonRosterPayload;
 import dev.sighmonk.summons.SummonRosterRequestPayload;
 import net.minecraft.client.Minecraft;
@@ -29,6 +30,13 @@ public final class SummonClientRoster {
             minecraft.setScreen(new SummonRosterScreen(payload.entries()));
         }
         requested = false;
+    }
+
+    public static void handleDetail(SummonDetailPayload payload) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof SummonRosterScreen screen) {
+            screen.setDetail(payload);
+        }
     }
 
     private static boolean requested;
