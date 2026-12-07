@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.animal.Wolf;
@@ -43,6 +44,12 @@ public final class SummonSources {
             return living;
         }
         return familiarOwner(mob);
+    }
+
+    /** Sitting tamed pets are left alone: no orders, no roster entry and no movement. */
+    public static boolean isSitting(Mob mob) {
+        return mob instanceof TamableAnimal tamable
+                && (tamable.isInSittingPose() || tamable.isOrderedToSit());
     }
 
     public static boolean isControllable(Mob mob) {

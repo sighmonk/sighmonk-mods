@@ -29,6 +29,9 @@ public final class SummonOrderGoal extends Goal {
     }
 
     private boolean shouldRun() {
+        if (SummonSources.isSitting(mob)) {
+            return false;
+        }
         SummonOrderData data = SummonOrderData.read(mob);
         return switch (data.order()) {
             case STAY -> stayActive(data);

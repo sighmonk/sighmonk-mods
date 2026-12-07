@@ -23,7 +23,7 @@ public final class FollowTargetGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (SummonOrderData.read(mob).order() != SummonOrder.FOLLOW) {
+        if (SummonOrderData.read(mob).order() != SummonOrder.FOLLOW || SummonSources.isSitting(mob)) {
             return false;
         }
         owner = SummonGoals.owner(mob);
@@ -38,6 +38,7 @@ public final class FollowTargetGoal extends Goal {
     public boolean canContinueToUse() {
         return focus != null && owner != null
                 && SummonOrderData.read(mob).order() == SummonOrder.FOLLOW
+                && !SummonSources.isSitting(mob)
                 && focus == focusFor(mob, owner);
     }
 

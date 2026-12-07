@@ -24,7 +24,8 @@ public final class SummonAggressiveTargetGoal extends Goal {
     @Override
     public boolean canUse() {
         return SummonOrderData.read(mob).order() == SummonOrder.AGGRESSIVE
-                && SummonGoals.owner(mob) != null;
+                && SummonGoals.owner(mob) != null
+                && !SummonSources.isSitting(mob);
     }
 
     @Override
@@ -68,6 +69,13 @@ public final class SummonAggressiveTargetGoal extends Goal {
         LivingEntity replacement = SummonOrderService.retargetAggressive(mob, owner, radius, current);
         if (replacement != null) {
             mob.setTarget(replacement);
+        }
+    }
+
+    @Override
+    public void stop() {
+        if (SummonSources.isSitting(mob)) {
+            mob.setTarget(null);
         }
     }
 

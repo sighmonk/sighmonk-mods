@@ -4,6 +4,7 @@ import dev.sighmonk.summons.SummonAutoAssignPayload;
 import dev.sighmonk.summons.SummonDetailPayload;
 import dev.sighmonk.summons.SummonDetailRequestPayload;
 import dev.sighmonk.summons.SummonOrder;
+import dev.sighmonk.summons.SummonRestoreModesPayload;
 import dev.sighmonk.summons.SummonRosterPayload;
 import dev.sighmonk.summons.SummonSetOrderPayload;
 import java.util.List;
@@ -28,7 +29,9 @@ public final class SummonRosterScreen extends Screen {
     private static final int PANE_GAP = 14;
     private static final int MARGIN = 12;
     private static final int MODE_WIDTH = 68;
-    private static final int AUTO_BUTTON_WIDTH = 120;
+    private static final int AUTO_BUTTON_WIDTH = 80;
+    private static final int RESTORE_BUTTON_WIDTH = 80;
+    private static final int HEADER_BUTTON_GAP = 6;
     private static final int AUTO_BUTTON_HEIGHT = 18;
     private static final int AUTO_TOP = 30;
     private static final int LIST_TOP = AUTO_TOP + AUTO_BUTTON_HEIGHT + 6;
@@ -42,6 +45,7 @@ public final class SummonRosterScreen extends Screen {
     private static final int MODE_BLOCK_HEIGHT = MODE_BUTTON_HEIGHT * 2 + MODE_BUTTON_GAP;
     private static final int STAT_BLOCK_HEIGHT = 18;
     private static final int AUTO_COLOR = 0xFF4A5A78;
+    private static final int RESTORE_COLOR = 0xFF585058;
     private static final int SELECTED_COLOR = 0x884F6E9B;
     private static final int SELECTED_ACCENT = 0xCC7FA8E0;
     private static final int HOVER_COLOR = 0x663A3A3A;
@@ -102,7 +106,7 @@ public final class SummonRosterScreen extends Screen {
 
         if (listIsShown()) {
             drawModeCounts(graphics);
-            drawAutoButton(graphics, mouseX, mouseY);
+            drawHeaderButtons(graphics, mouseX, mouseY);
             drawList(graphics, mouseX, mouseY);
         }
         if (detailIsShown()) {
@@ -117,6 +121,10 @@ public final class SummonRosterScreen extends Screen {
             return true;
         }
         if (listIsShown()) {
+            if (button == 0 && isOverRestore(mouseX, mouseY)) {
+                sendRestoreModes();
+                return true;
+            }
             if (button == 0 && isOverAuto(mouseX, mouseY)) {
                 sendAutoAssign();
                 return true;
@@ -361,16 +369,24 @@ public final class SummonRosterScreen extends Screen {
         graphics.drawString(font, total, x, y, TEXT_COLOR, false);
     }
 
-    private void drawAutoButton(GuiGraphics graphics, int mouseX, int mouseY) {
-        int x = autoLeft();
-        int y = AUTO_TOP;
-        graphics.fill(x, y, x + AUTO_BUTTON_WIDTH, y + AUTO_BUTTON_HEIGHT, AUTO_COLOR);
+    private void drawHeaderButtons(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = restoreLeft();
+        graphics.fill(x, AUTO_TOP, x + RESTORE_BUTTON_WIDTH, AUTO_TOP + AUTO_BUTTON_HEIGHT, RESTORE_COLOR);
+        if (isOverRestore(mouseX, mouseY)) {
+            graphics.fill(x, AUTO_TOP, x + RESTORE_BUTTON_WIDTH, AUTO_TOP + AUTO_BUTTON_HEIGHT, 0x44FFFFFF);
+        }
+        graphics.drawCenteredString(font,
+                Component.translatable("screen.sighmonk_summons.roster.restore"),
+                x + RESTORE_BUTTON_WIDTH / 2, AUTO_TOP + 5, TEXT_COLOR);
+
+        int autoX = autoLeft();
+        graphics.fill(autoX, AUTO_TOP, autoX + AUTO_BUTTON_WIDTH, AUTO_TOP + AUTO_BUTTON_HEIGHT, AUTO_COLOR);
         if (isOverAuto(mouseX, mouseY)) {
-            graphics.fill(x, y, x + AUTO_BUTTON_WIDTH, y + AUTO_BUTTON_HEIGHT, 0x44FFFFFF);
+            graphics.fill(autoX, AUTO_TOP, autoX + AUTO_BUTTON_WIDTH, AUTO_TOP + AUTO_BUTTON_HEIGHT, 0x44FFFFFF);
         }
         graphics.drawCenteredString(font,
                 Component.translatable("screen.sighmonk_summons.roster.auto_assign"),
-                x + AUTO_BUTTON_WIDTH / 2, y + 5, TEXT_COLOR);
+                autoX + AUTO_BUTTON_WIDTH / 2, AUTO_TOP + 5, TEXT_COLOR);
     }
 
     private boolean isOverAuto(double mouseX, double mouseY) {
@@ -379,13 +395,29 @@ public final class SummonRosterScreen extends Screen {
                 && mouseY >= AUTO_TOP && mouseY <= AUTO_TOP + AUTO_BUTTON_HEIGHT;
     }
 
+    private boolean isOverRestore(double mouseX, double mouseY) {
+        int x = restoreLeft();
+        return mouseX >= x && mouseX <= x + RESTORE_BUTTON_WIDTH
+                && mouseY >= AUTO_TOP && mouseY <= AUTO_TOP + AUTO_BUTTON_HEIGHT;
+    }
+
     private int autoLeft() {
         return width - MARGIN - AUTO_BUTTON_WIDTH;
+    }
+
+    private int restoreLeft() {
+        return autoLeft() - HEADER_BUTTON_GAP - RESTORE_BUTTON_WIDTH;
     }
 
     private void sendAutoAssign() {
         if (minecraft != null && minecraft.player != null && minecraft.player.connection != null) {
             minecraft.player.connection.send(new SummonAutoAssignPayload());
+        }
+    }
+
+    private void sendRestoreModes() {
+        if (minecraft != null && minecraft.player != null && minecraft.player.connection != null) {
+            minecraft.player.connection.send(new SummonRestoreModesPayload());
         }
     }
 

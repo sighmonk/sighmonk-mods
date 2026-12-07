@@ -22,7 +22,8 @@ public final class SummonGlowService {
             return;
         }
         SummonOrderData data = SummonOrderData.read(mob);
-        if (!SummonConfig.GLOW_ENABLED.get() || data.order() == SummonOrder.FOLLOW || !shouldGlow(mob)) {
+        if (!SummonConfig.GLOW_ENABLED.get() || SummonSources.isSitting(mob)
+                || data.order() == SummonOrder.FOLLOW || !shouldGlow(mob)) {
             clear(mob);
             return;
         }
