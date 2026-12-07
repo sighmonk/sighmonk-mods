@@ -1,6 +1,7 @@
 package dev.sighmonk.summons;
 
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
+import io.redspace.ironsspellbooks.entity.mobs.SummonedSkeleton;
 import io.redspace.ironsspellbooks.entity.mobs.SummonedZombie;
 import io.redspace.ironsspellbooks.registries.EntityRegistry;
 import com.mojang.authlib.GameProfile;
@@ -272,6 +273,8 @@ public final class SummonGameTests {
                 "first summon kept its role");
         helper.assertTrue(SummonOrderData.read(second).role() == SummonRole.ATTACK,
                 "second summon kept its role");
+        helper.assertTrue(SummonAutoRoles.isManual(first) && SummonAutoRoles.isManual(second),
+                "bulk role change did not mark the roles manual");
 
         SummonSmartMode.setActive(player, true);
         SummonRosterService.setAllRoles(player, "defend");
@@ -280,6 +283,44 @@ public final class SummonGameTests {
         helper.assertTrue(SummonOrderData.read(second).order() == SummonOrder.GUARD,
                 "second summon did not switch to guard");
         SummonSmartMode.setActive(player, false);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void autoRolesClassifyMeleeAndRanged(GameTestHelper helper) {
+        SummonedZombie melee = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedSkeleton ranged = spawnSummon(helper, EntityRegistry.SUMMONED_SKELETON.get(),
+                new BlockPos(3, 1, 3));
+        helper.assertTrue(SummonAutoRoles.classify(melee) == SummonRole.DEFEND,
+                "melee summon was not classified as a defender");
+        helper.assertTrue(SummonAutoRoles.classify(ranged) == SummonRole.ATTACK,
+                "ranged summon was not classified as an attacker");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void autoRolesRespectManualOverride(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonManager.setOwner(summon, player);
+        boolean previous = SummonConfig.AUTO_ROLES_ENABLED.get();
+        SummonConfig.AUTO_ROLES_ENABLED.set(true);
+        try {
+            SummonRosterService.setRole(player, summon.getUUID(), "attack");
+            helper.assertTrue(SummonAutoRoles.isManual(summon),
+                    "roster change did not mark the role manual");
+            helper.assertFalse(SummonAutoRoles.applyAll(player),
+                    "auto roles changed a manual role");
+            helper.assertTrue(SummonOrderData.read(summon).role() == SummonRole.ATTACK,
+                    "manual role was overwritten");
+            SummonAutoRoles.clearManual(summon);
+            helper.assertTrue(SummonAutoRoles.apply(summon),
+                    "clearing the override did not reassign the role");
+            helper.assertTrue(SummonOrderData.read(summon).role() == SummonRole.DEFEND,
+                    "melee summon was not reassigned to defend");
+        } finally {
+            SummonConfig.AUTO_ROLES_ENABLED.set(previous);
+        }
         helper.succeed();
     }
 
@@ -431,9 +472,14 @@ public final class SummonGameTests {
     }
 
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {
-        SummonedZombie summon = EntityRegistry.SUMMONED_ZOMBIE.get().create(helper.getLevel());
+        return spawnSummon(helper, EntityRegistry.SUMMONED_ZOMBIE.get(), relativePos);
+    }
+
+    private static <T extends Mob> T spawnSummon(GameTestHelper helper, EntityType<T> type,
+            BlockPos relativePos) {
+        T summon = type.create(helper.getLevel());
         if (summon == null) {
-            throw new IllegalStateException("Could not create a summoned zombie");
+            throw new IllegalStateException("Could not create " + type);
         }
         BlockPos pos = helper.absolutePos(relativePos);
         summon.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
