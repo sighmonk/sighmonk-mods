@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sighmonk.summons.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "EntityGlowColorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
