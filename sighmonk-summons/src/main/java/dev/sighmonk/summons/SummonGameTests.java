@@ -34,7 +34,6 @@ import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -633,82 +632,24 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)
-    public static void idleSoundFilterMatchesOwnedAmbient(GameTestHelper helper) {
-        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
-        SummonManager.setOwner(summon, owner);
-        Mob wild = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4));
-
-        boolean previousMute = SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.get();
-        List<? extends String> previousPatterns = SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.get();
-        SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(true);
-        SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(List.of(
-                "*.ambient", "*_ambient", "*idle*", "*.pant", "*.whine", "*.purr"));
-        try {
-            helper.assertTrue(SummonSoundFilter.enabled(), "mute option is disabled");
-            helper.assertTrue(SummonSoundFilter.isIdle(SoundEvents.ZOMBIE_AMBIENT.getLocation()),
-                    "zombie ambient is not treated as idle");
-            helper.assertTrue(SummonSoundFilter.isIdle(SoundEvents.WOLF_PANT.getLocation()),
-                    "wolf pant is not treated as idle");
-            helper.assertTrue(SummonSoundFilter.isIdle(SoundEvents.WOLF_WHINE.getLocation()),
-                    "wolf whine is not treated as idle");
-            helper.assertFalse(SummonSoundFilter.isIdle(SoundEvents.ZOMBIE_HURT.getLocation()),
-                    "hurt sound is treated as idle");
-            helper.assertFalse(SummonSoundFilter.isIdle(SoundEvents.ZOMBIE_DEATH.getLocation()),
-                    "death sound is treated as idle");
-            helper.assertFalse(SummonSoundFilter.isIdle(ResourceLocation.parse("minecraft:ambient.cave")),
-                    "cave ambience is treated as idle");
-            helper.assertTrue(SummonSoundFilter.isOwned(summon), "owned summon is not recognized");
-            helper.assertFalse(SummonSoundFilter.isOwned(wild), "wild zombie is recognized as owned");
-        } finally {
-            SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(previousMute);
-            SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(previousPatterns);
-        }
+    public static void summonSoundCategories(GameTestHelper helper) {
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.ZOMBIE_AMBIENT.getLocation())
+                == SummonSoundFilter.Category.IDLE, "zombie ambient is not idle");
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.WOLF_PANT.getLocation())
+                == SummonSoundFilter.Category.IDLE, "wolf pant is not idle");
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.WOLF_WHINE.getLocation())
+                == SummonSoundFilter.Category.IDLE, "wolf whine is not idle");
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.ZOMBIE_STEP.getLocation())
+                == SummonSoundFilter.Category.STEPS, "zombie step is not footsteps");
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.VEX_CHARGE.getLocation())
+                == SummonSoundFilter.Category.ATTACK, "vex charge is not attack");
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.ZOMBIE_HURT.getLocation())
+                == SummonSoundFilter.Category.HURT, "zombie hurt is not damage");
+        helper.assertTrue(SummonSoundFilter.categoryOf(SoundEvents.ZOMBIE_DEATH.getLocation())
+                == SummonSoundFilter.Category.HURT, "zombie death is not damage");
+        helper.assertTrue(SummonSoundFilter.categoryOf(ResourceLocation.parse("minecraft:ambient.cave"))
+                == SummonSoundFilter.Category.OTHER, "cave ambience is not other");
         helper.succeed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public static void ownedIdleSoundIsNotBroadcast(GameTestHelper helper) {
-        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
-        SummonManager.setOwner(summon, owner);
-        Mob wild = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 1, 5));
-
-        boolean previousMute = SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.get();
-        List<? extends String> previousPatterns = SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.get();
-        SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(true);
-        SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(List.of(
-                "*.ambient", "*_ambient", "*idle*", "*.pant", "*.whine", "*.purr"));
-        SoundCapture capture = new SoundCapture();
-        NeoForge.EVENT_BUS.register(capture);
-        try {
-            summon.playAmbientSound();
-            helper.assertFalse(capture.heard, "owned ambient was broadcast");
-            summon.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.0F, 1.0F);
-            helper.assertFalse(capture.heard, "owned idle playSound was broadcast");
-
-            capture.heard = false;
-            summon.playSound(SoundEvents.ZOMBIE_HURT, 1.0F, 1.0F);
-            helper.assertTrue(capture.heard, "owned hurt sound was muted");
-
-            capture.heard = false;
-            wild.playAmbientSound();
-            helper.assertTrue(capture.heard, "wild ambient was muted");
-        } finally {
-            NeoForge.EVENT_BUS.unregister(capture);
-            SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(previousMute);
-            SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(previousPatterns);
-        }
-        helper.succeed();
-    }
-
-    public static final class SoundCapture {
-        private boolean heard;
-
-        @SubscribeEvent
-        public void onSound(PlayLevelSoundEvent.AtPosition event) {
-            heard = true;
-        }
     }
 
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {

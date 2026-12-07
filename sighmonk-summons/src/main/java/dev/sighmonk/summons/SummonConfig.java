@@ -39,8 +39,6 @@ public final class SummonConfig {
     public static final ModConfigSpec.BooleanValue SHOW_HUD_INDICATOR;
     public static final ModConfigSpec.IntValue HUD_OFFSET_X;
     public static final ModConfigSpec.IntValue HUD_OFFSET_Y;
-    public static final ModConfigSpec.BooleanValue MUTE_SUMMON_IDLE_SOUNDS;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> MUTED_SUMMON_SOUND_PATTERNS;
 
     public static final ModConfigSpec.BooleanValue GLOW_ENABLED;    public static final ModConfigSpec.BooleanValue GLOW_PETS;
     public static final ModConfigSpec.ConfigValue<String> GLOW_COLOR_FOLLOW;
@@ -136,17 +134,6 @@ public final class SummonConfig {
         SHOW_HUD_INDICATOR = builder.define("show_hud_indicator", true);
         HUD_OFFSET_X = builder.defineInRange("hud_offset_x", 0, -200, 200);
         HUD_OFFSET_Y = builder.defineInRange("hud_offset_y", 0, -100, 100);
-        MUTE_SUMMON_IDLE_SOUNDS = builder.comment(
-                "Mute idle and ambient sounds from owned summons and pets. Attack, hurt and death sounds stay audible.",
-                "On a server the server value mutes them for every player; on a client-only install the",
-                "local client mutes its own summons. Sitting pets and owned mobs outside the order allowlist are included.")
-                .define("mute_summon_idle_sounds", true);
-        MUTED_SUMMON_SOUND_PATTERNS = builder.comment(
-                "Sound ids treated as idle. A * matches any text.",
-                "The defaults avoid minecraft:ambient.cave and keep combat sounds audible.")
-                .defineListAllowEmpty("muted_summon_sound_patterns",
-                        List.of("*.ambient", "*_ambient", "*idle*", "*.pant", "*.whine", "*.purr"),
-                        () -> "*.ambient", value -> value instanceof String);
         builder.pop();
 
         builder.comment(

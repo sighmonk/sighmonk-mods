@@ -1,11 +1,14 @@
 package dev.sighmonk.summons.client;
 
 import dev.sighmonk.summons.SighmonkSummons;
+import dev.sighmonk.summons.SummonClientConfig;
 import dev.sighmonk.summons.SummonSoundFilter;
+import dev.sighmonk.summons.mixin.AbstractSoundInstanceVolumeAccessor;
 import dev.sighmonk.summons.mixin.EntityBoundSoundInstanceAccessor;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.world.entity.Entity;
@@ -18,9 +21,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
 /**
- * Client fallback for idle sounds that never reach the server mixins: a client-only install,
- * a server without the mod, or a mod that plays directly on the client level. The synced
- * summon ids also cover sitting pets and owned mobs outside the order allowlist.
+ * Scales the sounds of the local player's summons by the roster volume slider. The synced
+ * summon ids cover sitting pets and owned mobs outside the order allowlist.
  */
 @EventBusSubscriber(modid = SighmonkSummons.MOD_ID, value = Dist.CLIENT)
 public final class SummonSoundEvents {
@@ -29,13 +31,27 @@ public final class SummonSoundEvents {
     @SubscribeEvent
     public static void onPlaySound(PlaySoundEvent event) {
         SoundInstance sound = event.getSound();
-        if (sound == null || !SummonSoundFilter.enabled()
-                || !SummonSoundFilter.isIdle(sound.getLocation())) {
+        if (sound == null || !SummonClientConfig.SPEC.isLoaded()) {
             return;
         }
-        if (isBoundToOwnedSummon(sound) || isNearestMobOwned(sound)) {
-            event.setSound(null);
+        SummonSoundFilter.Category category = SummonSoundFilter.categoryOf(sound.getLocation());
+        if (!SummonSoundFilter.scales(category) || !isFromOwnedSummon(sound)) {
+            return;
         }
+        float volume = SummonSoundFilter.volume();
+        if (volume <= 0.0F) {
+            event.setSound(null);
+            return;
+        }
+        if (volume >= 1.0F || !(sound instanceof AbstractSoundInstance instance)) {
+            return;
+        }
+        AbstractSoundInstanceVolumeAccessor accessor = (AbstractSoundInstanceVolumeAccessor) instance;
+        accessor.sighmonk$setVolume(accessor.sighmonk$getVolume() * volume);
+    }
+
+    private static boolean isFromOwnedSummon(SoundInstance sound) {
+        return isBoundToOwnedSummon(sound) || isNearestMobOwned(sound);
     }
 
     private static boolean isBoundToOwnedSummon(SoundInstance sound) {

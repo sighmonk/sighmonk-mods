@@ -39,6 +39,9 @@ public final class SummonRosterScreen extends Screen {
     private static final int SCROLLBAR_WIDTH = 4;
     private static final int SCROLLBAR_GAP = 6;
     private static final int CLOSE_SIZE = 14;
+    private static final int SETTINGS_BUTTON_WIDTH = 70;
+    private static final int SETTINGS_BUTTON_HEIGHT = 14;
+    private static final int SETTINGS_TOP = 9;
     private static final int PANEL_PADDING = 8;
     private static final int MODE_BUTTON_GAP = 4;
     private static final int MODE_BUTTON_HEIGHT = 16;
@@ -96,6 +99,7 @@ public final class SummonRosterScreen extends Screen {
                 Component.translatable("screen.sighmonk_summons.roster.hint"),
                 width / 2, height - 24, 0xAAAAAA);
         drawCloseButton(graphics, mouseX, mouseY);
+        drawSettingsButton(graphics, mouseX, mouseY);
 
         if (entries.isEmpty()) {
             graphics.drawCenteredString(font,
@@ -118,6 +122,12 @@ public final class SummonRosterScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isOverClose(mouseX, mouseY)) {
             onClose();
+            return true;
+        }
+        if (button == 0 && isOverSettings(mouseX, mouseY)) {
+            if (minecraft != null) {
+                minecraft.setScreen(new SummonSettingsScreen(this));
+            }
             return true;
         }
         if (listIsShown()) {
@@ -419,6 +429,28 @@ public final class SummonRosterScreen extends Screen {
         if (minecraft != null && minecraft.player != null && minecraft.player.connection != null) {
             minecraft.player.connection.send(new SummonRestoreModesPayload());
         }
+    }
+
+    private void drawSettingsButton(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = settingsLeft();
+        int y = SETTINGS_TOP;
+        graphics.fill(x, y, x + SETTINGS_BUTTON_WIDTH, y + SETTINGS_BUTTON_HEIGHT, 0x88000000);
+        if (isOverSettings(mouseX, mouseY)) {
+            graphics.fill(x, y, x + SETTINGS_BUTTON_WIDTH, y + SETTINGS_BUTTON_HEIGHT, 0x44FFFFFF);
+        }
+        graphics.drawCenteredString(font,
+                Component.translatable("screen.sighmonk_summons.roster.settings"),
+                x + SETTINGS_BUTTON_WIDTH / 2, y + 3, TEXT_COLOR);
+    }
+
+    private boolean isOverSettings(double mouseX, double mouseY) {
+        int x = settingsLeft();
+        return mouseX >= x && mouseX <= x + SETTINGS_BUTTON_WIDTH
+                && mouseY >= SETTINGS_TOP && mouseY <= SETTINGS_TOP + SETTINGS_BUTTON_HEIGHT;
+    }
+
+    private int settingsLeft() {
+        return MARGIN;
     }
 
     private void drawCloseButton(GuiGraphics graphics, int mouseX, int mouseY) {
