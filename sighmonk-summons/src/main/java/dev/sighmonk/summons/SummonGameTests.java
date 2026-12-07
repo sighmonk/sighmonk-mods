@@ -287,6 +287,26 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)
+    public static void rosterDetailReportsOwnedSummonOnly(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonManager.setOwner(summon, player);
+        SummonOrderService.invalidate(player);
+        SummonOrderData.read(summon).withRole(SummonRole.ATTACK).write(summon);
+
+        SummonDetailPayload detail = SummonRosterService.buildDetail(player, summon.getUUID());
+        helper.assertTrue(detail != null, "owned summon has no detail");
+        helper.assertTrue(detail.summonId().equals(summon.getUUID()), "detail is for another summon");
+        helper.assertTrue("attack".equals(detail.role()), "detail lost the role");
+        helper.assertTrue("iron".equals(detail.source()), "detail lost the source");
+        helper.assertTrue(detail.health() > 0.0F && detail.maxHealth() > 0.0F, "detail has no health");
+        helper.assertTrue(!detail.entityType().isEmpty(), "detail has no entity type");
+        helper.assertTrue(SummonRosterService.buildDetail(player, UUID.randomUUID()) == null,
+                "detail leaked a summon the player does not own");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
     public static void autoRolesClassifyMeleeAndRanged(GameTestHelper helper) {
         SummonedZombie melee = spawnSummon(helper, new BlockPos(1, 1, 1));
         SummonedSkeleton ranged = spawnSummon(helper, EntityRegistry.SUMMONED_SKELETON.get(),
