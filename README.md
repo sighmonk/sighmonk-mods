@@ -9,6 +9,7 @@ mod.
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.1.0   | Shared gameplay glue for the modpack.                         |
 | `sighmonk-summons` | `sighmonk_summons` | 0.10.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V and a roster on Alt+V. |
+| `sighmonk-spells`  | `sighmonk_spells`  | 0.1.0   | Iron's Spells custom spells: Castle and All for One.           |
 
 ## Requirements
 
@@ -16,6 +17,8 @@ mod.
 - `sighmonk-summons` needs Iron's Spellbooks, Iron's Lib, GeckoLib, Curios and
   Player Animation Lib at runtime. The modpack provides them; the build pins the
   exact jars it compiles against.
+- `sighmonk-spells` needs Iron's Spellbooks and its own build pins the same
+  runtime jars.
 
 ## Install
 
@@ -76,6 +79,7 @@ gradle.properties         shared Minecraft / NeoForge / Parchment versions,
 settings.gradle           module list
 sighmonk-core/            shared glue mod
 sighmonk-summons/         summon orders and the radial order wheel
+sighmonk-spells/          Castle and All for One spells
 scripts/launch-pack.ps1   launches the modpack with locally built jars
 ```
 
