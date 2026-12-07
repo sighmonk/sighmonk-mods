@@ -170,7 +170,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
                 continue;
             }
             int color = action.color();
-            float alpha = i == selection ? 0.72F : 0.24F;
+            float alpha = i == selection ? 0.85F : 0.42F;
             addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
                     red(color), green(color), blue(color), alpha);
         }
@@ -185,8 +185,16 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         Matrix4f matrix = graphics.pose().last().pose();
         for (int i = 0; i < actions.length; i++) {
             float start = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
+            WheelAction action = actions[i];
+            if (action.isCoolingDown() || action.isLocked()) {
+                addBand(consumer, matrix, centerX, centerY, start, start + step,
+                        OUTER_RADIUS, OUTER_RADIUS + RING_WIDTH, 0.45F, 0.45F, 0.45F, 0.6F);
+                continue;
+            }
+            int color = action.color();
             addBand(consumer, matrix, centerX, centerY, start, start + step,
-                    OUTER_RADIUS, OUTER_RADIUS + RING_WIDTH, 1.0F, 1.0F, 1.0F, 0.45F);
+                    OUTER_RADIUS, OUTER_RADIUS + RING_WIDTH,
+                    red(color), green(color), blue(color), i == selection ? 0.95F : 0.7F);
         }
         for (int i = 0; i < actions.length; i++) {
             float angle = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
@@ -228,7 +236,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             int labelWidth = Math.round(font.width(action.label()) * 0.75F);
             graphics.fill(labelX - labelWidth / 2 - 3, labelY - 6, labelX + labelWidth / 2 + 3,
                     labelY + 6, 0x88000000);
-            int color = disabled ? 0xFFAAAAAA : selected ? 0xFFFFFFFF : 0xFFEEEEEE;
+            int color = disabled ? 0xFFAAAAAA : labelColor(action.color(), selected);
             drawScaledCentered(graphics, font, action.label(), labelX, labelY - 4, 0.75F, color);
 
             if (action.isCoolingDown() && SummonConfig.SHOW_RECALL_COOLDOWN.get()) {
@@ -317,6 +325,18 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             float end = (float) (TWO_PI * (i + 1) / segments);
             addTriangle(consumer, matrix, centerX, centerY, start, end, radius, red, green, blue, alpha);
         }
+    }
+
+    /** Keeps the order colour on the label and makes the selected one clearly brighter. */
+    private static int labelColor(int color, boolean selected) {
+        float amount = selected ? 0.45F : 0.2F;
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        red = Math.round(red + (255 - red) * amount);
+        green = Math.round(green + (255 - green) * amount);
+        blue = Math.round(blue + (255 - blue) * amount);
+        return 0xFF000000 | (red << 16) | (green << 8) | blue;
     }
 
     private static float red(int color) {
