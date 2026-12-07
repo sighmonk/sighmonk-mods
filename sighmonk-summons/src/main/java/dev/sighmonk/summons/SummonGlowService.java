@@ -58,8 +58,8 @@ public final class SummonGlowService {
         PlayerTeam team = scoreboard.getPlayerTeam(teamName);
         if (team == null) {
             team = scoreboard.addPlayerTeam(teamName);
-            team.setColor(color(order));
         }
+        team.setColor(color(order));
         CompoundTag tag = mob.getPersistentData();
         if (!tag.contains(TEAM_KEY)) {
             PlayerTeam current = mob.getTeam();

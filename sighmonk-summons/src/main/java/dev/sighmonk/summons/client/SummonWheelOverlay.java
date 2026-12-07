@@ -3,7 +3,6 @@ package dev.sighmonk.summons.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.sighmonk.summons.SighmonkSummons;
-import dev.sighmonk.summons.SummonConfig;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -88,7 +87,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         active = false;
         WheelAction action = WheelAction.values()[selection];
         if (execute && minecraft.player != null && minecraft.player.connection != null
-                && !action.isCoolingDown() && !action.isLocked()) {
+                && !action.isLocked()) {
             if (action.isRoster()) {
                 SummonClientRoster.open();
             } else {
@@ -164,7 +163,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             float start = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
             float end = start + step;
             WheelAction action = actions[i];
-            if (action.isCoolingDown() || action.isLocked()) {
+            if (action.isLocked()) {
                 addTriangle(consumer, matrix, centerX, centerY, start, end, OUTER_RADIUS,
                         0.10F, 0.10F, 0.10F, 0.62F);
                 continue;
@@ -186,7 +185,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
         for (int i = 0; i < actions.length; i++) {
             float start = (float) (-Math.PI * 0.5D + (i - 0.5D) * step);
             WheelAction action = actions[i];
-            if (action.isCoolingDown() || action.isLocked()) {
+            if (action.isLocked()) {
                 addBand(consumer, matrix, centerX, centerY, start, start + step,
                         OUTER_RADIUS, OUTER_RADIUS + RING_WIDTH, 0.45F, 0.45F, 0.45F, 0.6F);
                 continue;
@@ -220,7 +219,7 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
             int iconX = (int) Math.round(centerX + Math.cos(angle) * ICON_RADIUS) - 8;
             int iconY = (int) Math.round(centerY + Math.sin(angle) * ICON_RADIUS) - 8;
             boolean selected = i == selection;
-            boolean disabled = action.isCoolingDown() || action.isLocked();
+            boolean disabled = action.isLocked();
 
             if (disabled) {
                 graphics.setColor(0.45F, 0.45F, 0.45F, 1.0F);
@@ -238,12 +237,6 @@ public final class SummonWheelOverlay implements LayeredDraw.Layer {
                     labelY + 6, 0x88000000);
             int color = disabled ? 0xFFAAAAAA : labelColor(action.color(), selected);
             drawScaledCentered(graphics, font, action.label(), labelX, labelY - 4, 0.75F, color);
-
-            if (action.isCoolingDown() && SummonConfig.SHOW_RECALL_COOLDOWN.get()) {
-                int seconds = (SummonClientState.recallReadyTicks() + 19) / 20;
-                Component cooldown = Component.literal(seconds + "s");
-                drawScaledCentered(graphics, font, cooldown, iconX + 8, iconY + 18, 0.75F, 0xFFCCCCCC);
-            }
         }
     }
 

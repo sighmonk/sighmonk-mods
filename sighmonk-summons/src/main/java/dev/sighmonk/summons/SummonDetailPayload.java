@@ -12,7 +12,6 @@ public record SummonDetailPayload(
         String name,
         String source,
         String order,
-        String role,
         String entityType,
         float health,
         float maxHealth,
@@ -38,7 +37,6 @@ public record SummonDetailPayload(
         buf.writeUtf(payload.name());
         buf.writeUtf(payload.source());
         buf.writeUtf(payload.order());
-        buf.writeUtf(payload.role());
         buf.writeUtf(payload.entityType());
         buf.writeFloat(payload.health());
         buf.writeFloat(payload.maxHealth());
@@ -51,7 +49,6 @@ public record SummonDetailPayload(
     private static SummonDetailPayload decode(FriendlyByteBuf buf) {
         return new SummonDetailPayload(
                 buf.readUUID(),
-                buf.readUtf(),
                 buf.readUtf(),
                 buf.readUtf(),
                 buf.readUtf(),

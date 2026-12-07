@@ -16,10 +16,10 @@ public final class SummonNetwork {
                 SummonRosterRequestPayload::handle);
         registrar.playToServer(SummonDetailRequestPayload.TYPE, SummonDetailRequestPayload.STREAM_CODEC,
                 SummonDetailRequestPayload::handle);
-        registrar.playToServer(SummonSetRolePayload.TYPE, SummonSetRolePayload.STREAM_CODEC,
-                SummonSetRolePayload::handle);
-        registrar.playToServer(SummonSetAllRolesPayload.TYPE, SummonSetAllRolesPayload.STREAM_CODEC,
-                SummonSetAllRolesPayload::handle);
+        registrar.playToServer(SummonSetOrderPayload.TYPE, SummonSetOrderPayload.STREAM_CODEC,
+                SummonSetOrderPayload::handle);
+        registrar.playToServer(SummonAutoAssignPayload.TYPE, SummonAutoAssignPayload.STREAM_CODEC,
+                SummonAutoAssignPayload::handle);
     }
 
     private SummonNetwork() {

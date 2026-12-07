@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SummonRosterPayload(List<Entry> entries) implements CustomPacketPayload {
-    public record Entry(UUID id, String name, String role, String source) {
+    public record Entry(UUID id, String name, String source, String order) {
     }
 
     public static final Type<SummonRosterPayload> TYPE = new Type<>(
@@ -30,8 +30,8 @@ public record SummonRosterPayload(List<Entry> entries) implements CustomPacketPa
         for (Entry entry : payload.entries) {
             buf.writeUUID(entry.id());
             buf.writeUtf(entry.name());
-            buf.writeUtf(entry.role());
             buf.writeUtf(entry.source());
+            buf.writeUtf(entry.order());
         }
     }
 

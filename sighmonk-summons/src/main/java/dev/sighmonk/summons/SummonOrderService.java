@@ -4,8 +4,10 @@ import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -97,6 +99,43 @@ public final class SummonOrderService {
                 .orElse(null);
     }
 
+    /**
+     * Prefers the closest threat no sibling summon is already fighting, so a group of aggressive
+     * summons spreads over a group of enemies instead of piling onto one.
+     */
+    public static @Nullable LivingEntity pickAggressiveTarget(Mob self, LivingEntity owner, double radius) {
+        double radiusSqr = radius * radius;
+        List<LivingEntity> candidates = self.level().getEntitiesOfClass(LivingEntity.class,
+                new AABB(self.blockPosition()).inflate(radius),
+                candidate -> SummonAllies.isValidTarget(candidate, self, owner, radiusSqr));
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        Set<UUID> claimed = new HashSet<>();
+        for (Mob sibling : ownedSummons(owner)) {
+            LivingEntity target = sibling.getTarget();
+            if (sibling != self && target != null && target.isAlive()) {
+                claimed.add(target.getUUID());
+            }
+        }
+        LivingEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        LivingEntity nearestUnclaimed = null;
+        double unclaimedDistance = Double.MAX_VALUE;
+        for (LivingEntity candidate : candidates) {
+            double distance = self.distanceToSqr(candidate);
+            if (distance < nearestDistance) {
+                nearest = candidate;
+                nearestDistance = distance;
+            }
+            if (!claimed.contains(candidate.getUUID()) && distance < unclaimedDistance) {
+                nearestUnclaimed = candidate;
+                unclaimedDistance = distance;
+            }
+        }
+        return nearestUnclaimed != null ? nearestUnclaimed : nearest;
+    }
+
     public static Vec3 guardSlot(Mob mob, LivingEntity owner, double radius, List<Mob> summons,
             @Nullable LivingEntity threat) {
         List<UUID> sorted = summons.stream().map(Entity::getUUID).sorted().toList();
@@ -143,7 +182,6 @@ public final class SummonOrderService {
             SummonOrderData data = SummonOrderData.read(mob);
             if (data.order() == SummonOrder.STAY) {
                 SummonOrderData.order(SummonOrder.STAY, BlockPos.containing(x, player.getY(), z), 0.0D)
-                        .withRole(data.role())
                         .write(mob);
             }
         }
@@ -155,11 +193,6 @@ public final class SummonOrderService {
         persistent.putLong(RECALL_READY, now + SummonConfig.RECALL_COOLDOWN_SECONDS.get() * 20L);
         invalidate(player);
         return new RecallResult(count, 0);
-    }
-
-    public static long recallReadyInTicks(ServerPlayer player) {
-        long remaining = player.getPersistentData().getLong(RECALL_READY) - player.level().getGameTime();
-        return Math.max(0L, remaining);
     }
 
     public static String activeOrder(ServerPlayer player) {

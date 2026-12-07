@@ -11,7 +11,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class SummonClientTicks {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        SummonClientState.tick();
         while (SummonClientEvents.ROSTER_KEY.consumeClick()) {
             if (dev.sighmonk.summons.SummonConfig.SMART_MODE_ENABLED.get()) {
                 SummonClientRoster.open();

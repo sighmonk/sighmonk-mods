@@ -27,8 +27,8 @@ public final class SummonRosterService {
                 .map(mob -> new SummonRosterPayload.Entry(
                         mob.getUUID(),
                         mob.getDisplayName().getString(),
-                        SummonOrderData.read(mob).role().id(),
-                        SummonSources.sourceLabel(mob)))
+                        SummonSources.sourceLabel(mob),
+                        SummonOrderData.read(mob).order().id()))
                 .toList();
         return new SummonRosterPayload(entries);
     }
@@ -57,7 +57,6 @@ public final class SummonRosterService {
                 target.getDisplayName().getString(),
                 SummonSources.sourceLabel(target),
                 data.order().id(),
-                data.role().id(),
                 typeId == null ? "" : typeId.toString(),
                 target.getHealth(),
                 target.getMaxHealth(),
@@ -67,9 +66,9 @@ public final class SummonRosterService {
                 hasAttackDamage);
     }
 
-    public static void setRole(ServerPlayer player, UUID summonId, String roleId) {
-        SummonRole role = SummonRole.byId(roleId).orElse(null);
-        if (role == null) {
+    public static void setOrder(ServerPlayer player, UUID summonId, String orderId) {
+        SummonOrder order = SummonOrder.byId(orderId).orElse(null);
+        if (order == null) {
             return;
         }
         Mob target = SummonOrderService.ownedSummons(player).stream()
@@ -79,34 +78,25 @@ public final class SummonRosterService {
         if (target == null) {
             return;
         }
-        SummonAutoRoles.markManual(target);
-        SummonOrderData.read(target).withRole(role).write(target);
-        if (SummonSmartMode.isActive(player)) {
-            SummonSmartMode.applyRole(player, target);
-        }
+        SummonOrderService.apply(List.of(target), mob -> SummonOrderData.forOrder(order, mob));
         send(player);
         SummonStateService.send(player);
     }
 
-    public static void setAllRoles(ServerPlayer player, String roleId) {
-        SummonRole role = SummonRole.byId(roleId).orElse(null);
-        if (role == null) {
+    public static void autoAssign(ServerPlayer player) {
+        SummonAutoAssign.Result result = SummonAutoAssign.assign(player);
+        if (result.total() == 0) {
+            if (player.connection != null) {
+                player.displayClientMessage(
+                        Component.translatable("message.sighmonk_summons.no_summons"), true);
+            }
             return;
-        }
-        List<Mob> summons = SummonOrderService.ownedSummons(player);
-        for (Mob mob : summons) {
-            SummonAutoRoles.markManual(mob);
-            SummonOrderData.read(mob).withRole(role).write(mob);
-        }
-        if (SummonSmartMode.isActive(player)) {
-            SummonSmartMode.applyAll(player);
         }
         send(player);
         SummonStateService.send(player);
         if (player.connection != null) {
-            player.displayClientMessage(Component.translatable("message.sighmonk_summons.roles_set",
-                    summons.size(),
-                    Component.translatable("screen.sighmonk_summons.roster." + role.id())), true);
+            player.displayClientMessage(Component.translatable("message.sighmonk_summons.modes_assigned",
+                    result.attack(), result.guard(), result.follow()), true);
         }
     }
 

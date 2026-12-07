@@ -58,28 +58,25 @@ public final class SummonCommands {
 
     private static int follow(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         return applyOrder(context, SummonConfig.ORDER_FOLLOW, SummonOrder.FOLLOW,
-                mob -> SummonOrderData.follow().withRole(SummonOrderData.read(mob).role()),
+                mob -> SummonOrderData.forOrder(SummonOrder.FOLLOW, mob),
                 "Summons follow you.");
     }
 
     private static int stay(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         return applyOrder(context, SummonConfig.ORDER_STAY, SummonOrder.STAY,
-                mob -> SummonOrderData.order(SummonOrder.STAY, mob.blockPosition(), 0.0D)
-                        .withRole(SummonOrderData.read(mob).role()),
+                mob -> SummonOrderData.forOrder(SummonOrder.STAY, mob),
                 "Summons stop and hold their position.");
     }
 
     private static int guard(CommandContext<CommandSourceStack> context, double radius) throws CommandSyntaxException {
         return applyOrder(context, SummonConfig.ORDER_GUARD, SummonOrder.GUARD,
-                mob -> SummonOrderData.order(SummonOrder.GUARD, null, radius)
-                        .withRole(SummonOrderData.read(mob).role()),
+                mob -> SummonOrderData.order(SummonOrder.GUARD, null, radius),
                 String.format(Locale.ROOT, "Summons guard you at %.1f blocks.", radius));
     }
 
     private static int aggressive(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         return applyOrder(context, SummonConfig.ORDER_AGGRESSIVE, SummonOrder.AGGRESSIVE,
-                mob -> SummonOrderData.order(SummonOrder.AGGRESSIVE, null, 0.0D)
-                        .withRole(SummonOrderData.read(mob).role()),
+                mob -> SummonOrderData.forOrder(SummonOrder.AGGRESSIVE, mob),
                 "Summons attack everything nearby.");
     }
 
@@ -117,13 +114,9 @@ public final class SummonCommands {
             return 0;
         }
         boolean active = desired != null ? desired : !SummonSmartMode.isActive(player);
-        if (active && (!requireUnlocked(source, player, SummonOrder.GUARD.id())
-                || !requireUnlocked(source, player, SummonOrder.AGGRESSIVE.id()))) {
-            return 0;
-        }
         SummonSmartMode.setActive(player, active);
         source.sendSuccess(() -> Component.literal(active
-                ? "Smart mode on: defenders guard, attackers roam."
+                ? "Smart mode on: every summon keeps its roster mode."
                 : "Smart mode off."), false);
         SummonStateService.send(player);
         return 1;
@@ -135,28 +128,16 @@ public final class SummonCommands {
         if (!access(source, player)) {
             return 0;
         }
-        if (!SummonAutoRoles.isEnabled()) {
-            return fail(source, "Automatic roles are disabled in the config.");
-        }
-        List<Mob> summons = SummonOrderService.ownedSummons(player);
-        if (summons.isEmpty()) {
+        if (SummonOrderService.ownedSummons(player).isEmpty()) {
             return fail(source, "You have no summons.");
         }
-        int changed = 0;
-        for (Mob mob : summons) {
-            SummonAutoRoles.clearManual(mob);
-            if (SummonAutoRoles.apply(mob)) {
-                changed++;
-            }
-        }
-        if (SummonSmartMode.isActive(player)) {
-            SummonSmartMode.applyAll(player);
-        }
+        SummonAutoAssign.Result result = SummonAutoAssign.assign(player);
         SummonRosterService.send(player);
         SummonStateService.send(player);
-        int reassigned = changed;
-        source.sendSuccess(() -> Component.literal("Reassigned " + reassigned + " summons automatically."), false);
-        return changed;
+        source.sendSuccess(() -> Component.literal("Assigned " + result.total() + " summons: "
+                + result.attack() + " attack, " + result.guard() + " guard, "
+                + result.follow() + " follow."), false);
+        return result.total();
     }
 
     private static int recall(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -227,10 +208,7 @@ public final class SummonCommands {
             StringBuilder line = new StringBuilder(" - ")
                     .append(mob.getDisplayName().getString())
                     .append(": ")
-                    .append(Component.translatable("screen.sighmonk_summons." + data.order().id()).getString())
-                    .append(" (")
-                    .append(data.role().id())
-                    .append(')');
+                    .append(Component.translatable("screen.sighmonk_summons." + data.order().id()).getString());
             if (data.anchor() != null) {
                 line.append(" @ ")
                         .append(data.anchor().getX()).append(' ')
