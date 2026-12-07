@@ -45,6 +45,11 @@ first compile.
 .\gradlew.bat :sighmonk-summons:runClient
 ```
 
+That run loads every module (`sighmonk_core`, `sighmonk_summons`, `sighmonk_spells`) at
+once, because the summons project registers the other source sets in its `mods` block.
+The other modules keep their own runs for isolated testing, e.g.
+`.\gradlew.bat :sighmonk-spells:runClient` loads only the spells mod.
+
 The first run downloads the Minecraft assets and the pinned dev mods. To skip the
 main menu, `runClientWorld` quick-plays the `New World` dev world (create it once
 in `sighmonk-summons/run/saves`):
