@@ -1,6 +1,9 @@
 package dev.sighmonk.summons;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -29,7 +32,25 @@ public final class SummonStateService {
                 SummonUnlocks.stored(player),
                 SummonUnlocks.lockedFor(player),
                 ControlItemCheck.canControl(player),
-                summons.stream().map(Mob::getUUID).toList());
+                ownedMobIds(player, summons));
+    }
+
+    /**
+     * Sound muting also covers sitting pets, horses and owned mobs outside the order
+     * allowlist, so the id set is wider than the roster.
+     */
+    private static List<UUID> ownedMobIds(ServerPlayer player, List<Mob> summons) {
+        Set<UUID> ids = new LinkedHashSet<>();
+        for (Mob mob : summons) {
+            ids.add(mob.getUUID());
+        }
+        double radius = SummonConfig.PET_SCAN_RADIUS.get();
+        for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class,
+                player.getBoundingBox().inflate(radius),
+                mob -> SummonSources.ownerOf(mob) == player)) {
+            ids.add(mob.getUUID());
+        }
+        return List.copyOf(ids);
     }
 
     private SummonStateService() {
