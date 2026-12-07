@@ -32,14 +32,6 @@ public final class SummonOrderEvents {
             SummonGoals.ensure(mob);
             if (SummonGoals.isControllable(mob)) {
                 SummonGlowService.refresh(mob);
-                if (SummonSources.ownerOf(mob) instanceof ServerPlayer owner) {
-                    if (SummonAutoRoles.apply(mob)) {
-                        SummonRosterService.send(owner);
-                    }
-                    if (SummonSmartMode.isActive(owner)) {
-                        SummonSmartMode.applyRole(owner, mob);
-                    }
-                }
             }
         }
     }

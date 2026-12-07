@@ -9,25 +9,26 @@ import org.jetbrains.annotations.Nullable;
 public record SummonOrderData(
         SummonOrder order,
         @Nullable BlockPos anchor,
-        double radius,
-        SummonRole role) {
+        double radius) {
 
     public static final String KEY = "sighmonk_summons";
     private static final String ORDER = "order";
     private static final String ANCHOR = "anchor";
     private static final String RADIUS = "radius";
-    private static final String ROLE = "role";
 
     public static SummonOrderData follow() {
-        return new SummonOrderData(SummonOrder.FOLLOW, null, 0.0D, SummonRole.DEFEND);
+        return new SummonOrderData(SummonOrder.FOLLOW, null, 0.0D);
     }
 
     public static SummonOrderData order(SummonOrder order, @Nullable BlockPos anchor, double radius) {
-        return new SummonOrderData(order, anchor, radius, SummonRole.DEFEND);
+        return new SummonOrderData(order, anchor, radius);
     }
 
-    public SummonOrderData withRole(SummonRole role) {
-        return new SummonOrderData(order, anchor, radius, role);
+    /** Builds the stored data for a mode picked outside the commands, e.g. from the roster. */
+    public static SummonOrderData forOrder(SummonOrder order, Entity entity) {
+        BlockPos anchor = order == SummonOrder.STAY ? entity.blockPosition() : null;
+        double radius = order == SummonOrder.GUARD ? SummonConfig.GUARD_RADIUS.get() : 0.0D;
+        return new SummonOrderData(order, anchor, radius);
     }
 
     public boolean hasOrder() {
@@ -35,7 +36,7 @@ public record SummonOrderData(
     }
 
     public boolean hasStoredData() {
-        return hasOrder() || role != SummonRole.DEFEND;
+        return hasOrder();
     }
 
     public static boolean hasStoredOrder(Entity entity) {
@@ -51,14 +52,13 @@ public record SummonOrderData(
         SummonOrder order = SummonOrder.byStoredId(tag.getString(ORDER));
         BlockPos anchor = tag.contains(ANCHOR, Tag.TAG_LONG) ? BlockPos.of(tag.getLong(ANCHOR)) : null;
         double radius = tag.getDouble(RADIUS);
-        SummonRole role = SummonRole.byId(tag.getString(ROLE)).orElse(SummonRole.DEFEND);
         if (order != SummonOrder.STAY) {
             anchor = null;
         }
         if (order != SummonOrder.GUARD) {
             radius = 0.0D;
         }
-        return new SummonOrderData(order, anchor, radius, role);
+        return new SummonOrderData(order, anchor, radius);
     }
 
     public void write(Entity entity) {
@@ -76,9 +76,6 @@ public record SummonOrderData(
         }
         if (radius > 0.0D) {
             tag.putDouble(RADIUS, radius);
-        }
-        if (role != SummonRole.DEFEND) {
-            tag.putString(ROLE, role.id());
         }
         root.put(KEY, tag);
     }

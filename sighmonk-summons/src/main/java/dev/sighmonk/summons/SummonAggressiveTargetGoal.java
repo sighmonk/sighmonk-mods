@@ -29,7 +29,7 @@ public final class SummonAggressiveTargetGoal extends Goal {
             return false;
         }
         double radius = SummonConfig.AGGRESSIVE_RADIUS.get();
-        target = SummonOrderService.nearestThreat(mob, mob, owner, radius);
+        target = SummonOrderService.pickAggressiveTarget(mob, owner, radius);
         return target != null && target != current;
     }
 

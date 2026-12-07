@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SummonStatePayload(
-        int recallReadyTicks,
         String activeOrder,
         int summonCount,
         boolean smartActive,
@@ -31,7 +30,6 @@ public record SummonStatePayload(
     }
 
     private static void encode(FriendlyByteBuf buf, SummonStatePayload payload) {
-        buf.writeVarInt(payload.recallReadyTicks);
         writeString(buf, payload.activeOrder);
         buf.writeVarInt(payload.summonCount);
         buf.writeBoolean(payload.smartActive);
@@ -45,7 +43,6 @@ public record SummonStatePayload(
     }
 
     private static SummonStatePayload decode(FriendlyByteBuf buf) {
-        int recallReadyTicks = buf.readVarInt();
         String activeOrder = readString(buf);
         int summonCount = buf.readVarInt();
         boolean smartActive = buf.readBoolean();
@@ -57,7 +54,7 @@ public record SummonStatePayload(
         for (int i = 0; i < idCount; i++) {
             summonIds.add(buf.readUUID());
         }
-        return new SummonStatePayload(recallReadyTicks, activeOrder, summonCount, smartActive,
+        return new SummonStatePayload(activeOrder, summonCount, smartActive,
                 unlocked, locked, hasControlItem, List.copyOf(summonIds));
     }
 

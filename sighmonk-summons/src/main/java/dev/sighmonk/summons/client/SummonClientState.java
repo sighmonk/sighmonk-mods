@@ -6,7 +6,6 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class SummonClientState {
-    private static int recallReadyTicks;
     private static String activeOrder = "follow";
     private static int summonCount;
     private static boolean smartActive;
@@ -16,7 +15,6 @@ public final class SummonClientState {
     private static Set<UUID> summonIds = Set.of();
 
     public static void update(SummonStatePayload payload) {
-        recallReadyTicks = Math.max(0, payload.recallReadyTicks());
         activeOrder = payload.activeOrder();
         summonCount = payload.summonCount();
         smartActive = payload.smartActive();
@@ -24,16 +22,6 @@ public final class SummonClientState {
         lockedOrders = payload.lockedOrders();
         hasControlItem = payload.hasControlItem();
         summonIds = Set.copyOf(payload.summonIds());
-    }
-
-    public static void tick() {
-        if (recallReadyTicks > 0) {
-            recallReadyTicks--;
-        }
-    }
-
-    public static int recallReadyTicks() {
-        return recallReadyTicks;
     }
 
     public static String activeOrder() {
