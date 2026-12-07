@@ -36,6 +36,26 @@ The jars land in `<module>/build/libs/<mod_id>-<version>.jar`. `sighmonk-summons
 downloads its pinned dev jars into `sighmonk-summons/libs/` (gitignored) on the
 first compile.
 
+## Run the development game
+
+```powershell
+.\gradlew.bat :sighmonk-summons:runClient
+```
+
+The first run downloads the Minecraft assets and the pinned dev mods. To skip the
+main menu, `runClientWorld` quick-plays the `New World` dev world (create it once
+in `sighmonk-summons/run/saves`):
+
+```powershell
+.\gradlew.bat :sighmonk-summons:runClientWorld
+```
+
+Run the GameTests without a client:
+
+```powershell
+.\gradlew.bat :sighmonk-summons:runGameTestServer
+```
+
 ## Releases
 
 `.github/workflows/release.yml` publishes a release on every push to `main`:
