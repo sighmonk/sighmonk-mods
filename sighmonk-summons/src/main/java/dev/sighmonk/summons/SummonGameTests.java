@@ -34,6 +34,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -664,6 +665,50 @@ public final class SummonGameTests {
             SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(previousPatterns);
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void ownedIdleSoundIsNotBroadcast(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
+        SummonManager.setOwner(summon, owner);
+        Mob wild = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 1, 5));
+
+        boolean previousMute = SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.get();
+        List<? extends String> previousPatterns = SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.get();
+        SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(true);
+        SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(List.of(
+                "*.ambient", "*_ambient", "*idle*", "*.pant", "*.whine", "*.purr"));
+        SoundCapture capture = new SoundCapture();
+        NeoForge.EVENT_BUS.register(capture);
+        try {
+            summon.playAmbientSound();
+            helper.assertFalse(capture.heard, "owned ambient was broadcast");
+            summon.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.0F, 1.0F);
+            helper.assertFalse(capture.heard, "owned idle playSound was broadcast");
+
+            capture.heard = false;
+            summon.playSound(SoundEvents.ZOMBIE_HURT, 1.0F, 1.0F);
+            helper.assertTrue(capture.heard, "owned hurt sound was muted");
+
+            capture.heard = false;
+            wild.playAmbientSound();
+            helper.assertTrue(capture.heard, "wild ambient was muted");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(capture);
+            SummonConfig.MUTE_SUMMON_IDLE_SOUNDS.set(previousMute);
+            SummonConfig.MUTED_SUMMON_SOUND_PATTERNS.set(previousPatterns);
+        }
+        helper.succeed();
+    }
+
+    public static final class SoundCapture {
+        private boolean heard;
+
+        @SubscribeEvent
+        public void onSound(PlayLevelSoundEvent.AtPosition event) {
+            heard = true;
+        }
     }
 
     private static SummonedZombie spawnSummon(GameTestHelper helper, BlockPos relativePos) {
