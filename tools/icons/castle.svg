@@ -1,34 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <rect width="32" height="32" fill="#3A2E15"/>
-  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#241C0C" stroke-width="2"/>
+  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#241C0C" stroke-width="1.5"/>
 
-  <!-- rook piece, top-left: crenellated top, tapered body, base, no door -->
-  <g stroke="#241C0C" stroke-width="1">
-    <rect x="2" y="4" width="14" height="3" fill="#E3C268"/>
-    <rect x="2" y="1" width="4" height="3" fill="#F4EAD4"/>
-    <rect x="8" y="1" width="4" height="3" fill="#F4EAD4"/>
-    <rect x="14" y="1" width="2" height="3" fill="#F4EAD4"/>
-    <rect x="4" y="7" width="10" height="9" fill="#F4EAD4"/>
-    <rect x="2" y="16" width="14" height="3" fill="#E3C268"/>
+  <!-- rook piece, top-left -->
+  <g stroke="#241C0C" stroke-width="0.9" stroke-linejoin="round">
+    <rect x="2.4" y="2" width="3.4" height="3.2" rx="0.6" fill="#E3C268"/>
+    <rect x="7.1" y="2" width="3.4" height="3.2" rx="0.6" fill="#E3C268"/>
+    <rect x="11.8" y="2" width="3.4" height="3.2" rx="0.6" fill="#E3C268"/>
+    <rect x="2.4" y="5" width="12.8" height="2.6" rx="0.6" fill="#E3C268"/>
+    <path d="M4.6 7.6 h8.4 l-0.9 7.2 h-6.6 Z" fill="#F4EAD4"/>
+    <rect x="2.4" y="14.6" width="12.8" height="3.4" rx="0.8" fill="#E3C268"/>
   </g>
 
   <!-- king piece with crown, bottom-right -->
-  <g stroke="#241C0C" stroke-width="1">
-    <rect x="18" y="28" width="12" height="3" fill="#E3C268"/>
-    <rect x="20" y="23" width="8" height="5" fill="#E3C268"/>
-    <rect x="19" y="21" width="10" height="2" fill="#E3C268"/>
-    <rect x="22" y="18" width="4" height="3" fill="#E3C268"/>
-    <rect x="20" y="15" width="8" height="3" fill="#F8EDC4"/>
-    <rect x="20" y="12" width="2" height="3" fill="#F8EDC4"/>
-    <rect x="23" y="11" width="2" height="4" fill="#F8EDC4"/>
-    <rect x="26" y="12" width="2" height="3" fill="#F8EDC4"/>
+  <g stroke="#241C0C" stroke-width="0.9" stroke-linejoin="round">
+    <rect x="18.2" y="26.6" width="11.4" height="3.4" rx="0.8" fill="#E3C268"/>
+    <path d="M20.6 26.6 l0.9-4.6 h6.8 l0.9 4.6 Z" fill="#E3C268"/>
+    <rect x="19.4" y="20.2" width="9" height="1.8" rx="0.5" fill="#E3C268"/>
+    <rect x="22.5" y="17.2" width="3" height="3" rx="0.5" fill="#E3C268"/>
+    <path d="M20.4 14.8 v-2.8 l1.8 1.8 1.4-2.6 1.4 2.6 1.8-1.8 v2.8 Z" fill="#F8EDC4"/>
+    <rect x="20.4" y="14.8" width="8" height="2.4" rx="0.5" fill="#F8EDC4"/>
   </g>
 
-  <!-- swap arrows: outwards along the diagonal, dark outline -->
-  <g fill="none" stroke-linecap="butt" stroke-linejoin="miter">
-    <path d="M 11 21 L 4 28 M 4 22 L 4 29 L 11 29" stroke="#241C0C" stroke-width="5"/>
-    <path d="M 22 10 L 29 3 M 29 9 L 29 2 L 22 2" stroke="#241C0C" stroke-width="5"/>
-    <path d="M 11 21 L 4 28 M 4 22 L 4 29 L 11 29" stroke="#F8EDC4" stroke-width="2"/>
-    <path d="M 22 10 L 29 3 M 29 9 L 29 2 L 22 2" stroke="#F8EDC4" stroke-width="2"/>
+  <!-- swap arrows: rook -> king (down-right) and king -> rook (up-left) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 4.4 20 L 12 27.6 M 12.2 21.4 L 12.2 27.8 L 5.8 27.8" stroke="#241C0C" stroke-width="4.6"/>
+    <path d="M 4.4 20 L 12 27.6 M 12.2 21.4 L 12.2 27.8 L 5.8 27.8" stroke="#F8EDC4" stroke-width="2"/>
+    <path d="M 27.6 10.4 L 20.6 3.4 M 20.4 9 L 20.4 3.2 L 26.2 3.2" stroke="#241C0C" stroke-width="4.6"/>
+    <path d="M 27.6 10.4 L 20.6 3.4 M 20.4 9 L 20.4 3.2 L 26.2 3.2" stroke="#F8EDC4" stroke-width="2"/>
   </g>
 </svg>
