@@ -93,7 +93,8 @@ public final class SummonConfig {
         builder.comment("Owned mobs other than Iron's summons that accept orders.").push("compat");
         CONTROLLABLE_PETS = builder.comment(
                 "Entity ids that may be controlled when an OwnableEntity is owned by the player.",
-                "A trailing :* matches a whole namespace.")
+                "A trailing :* matches a whole namespace. The vanilla wolf, cat and parrot ids",
+                "also match modded subclasses of those entities, such as improved wolves.")
                 .defineListAllowEmpty("controllable_pets",
                         List.of(
                                 "minecraft:wolf",
