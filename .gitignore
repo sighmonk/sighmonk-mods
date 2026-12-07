@@ -39,3 +39,6 @@ run/
 repo/
 !**/src/**/repo/
 libs/
+
+### Icon tooling ###
+node_modules/

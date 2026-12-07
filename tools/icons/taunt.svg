@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- evocation shield -->
+  <path d="M16 4.4 27 9.4 25.5 22 16 28.6 6.5 22 5 9.4Z"
+        fill="#E8C15A" stroke="#7A5A18" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M16 6.6 24.6 10.6 23.4 20.8 16 26 8.6 20.8 7.4 10.6Z"
+        fill="none" stroke="#F8EDC4" stroke-width="0.8" stroke-linejoin="round"/>
+  <!-- red spikes -->
+  <g fill="#C0392B" stroke="#7E2418" stroke-width="0.7" stroke-linejoin="round">
+    <polygon points="8.4,10.6 11,3.2 14,10.4"/>
+    <polygon points="13.2,9.4 16,1.4 18.8,9.4"/>
+    <polygon points="18,10.4 21,3.2 23.6,10.6"/>
+    <polygon points="5.6,14.2 1.2,16.6 5.6,19"/>
+    <polygon points="26.4,14.2 30.8,16.6 26.4,19"/>
+  </g>
+  <!-- boss -->
+  <circle cx="16" cy="16.6" r="3.6" fill="#A8792A" stroke="#7A5A18" stroke-width="0.8"/>
+  <circle cx="16" cy="16.6" r="1.5" fill="#F8EDC4"/>
+</svg>
