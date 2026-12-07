@@ -116,7 +116,7 @@ public final class SummonCommands {
         boolean active = desired != null ? desired : !SummonSmartMode.isActive(player);
         SummonSmartMode.setActive(player, active);
         source.sendSuccess(() -> Component.literal(active
-                ? "Smart mode on: every summon keeps its roster mode."
+                ? "Smart mode on: roster modes restored."
                 : "Smart mode off."), false);
         SummonStateService.send(player);
         return 1;

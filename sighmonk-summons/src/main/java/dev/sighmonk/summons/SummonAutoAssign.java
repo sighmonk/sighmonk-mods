@@ -64,8 +64,11 @@ public final class SummonAutoAssign {
             }
             modes.put(mob.getUUID(), mode);
         }
-        SummonOrderService.apply(summons, mob -> SummonOrderData.forOrder(
-                modes.getOrDefault(mob.getUUID(), SummonOrder.FOLLOW), mob));
+        SummonOrderService.apply(summons, mob -> {
+            SummonOrder mode = modes.getOrDefault(mob.getUUID(), SummonOrder.FOLLOW);
+            SummonRosterMemory.remember(mob, mode);
+            return SummonOrderData.forOrder(mode, mob);
+        });
         return new Result(attackers, guards, followers);
     }
 

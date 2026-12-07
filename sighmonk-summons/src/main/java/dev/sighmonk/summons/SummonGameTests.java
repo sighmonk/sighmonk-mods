@@ -49,7 +49,7 @@ public final class SummonGameTests {
     @GameTest(template = "empty", timeoutTicks = 140)
     public static void stayKeepsPosition(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
         SummonManager.setOwner(summon, owner);
         BlockPos anchor = summon.blockPosition();
         SummonOrderData.order(SummonOrder.STAY, anchor, 0.0D).write(summon);
@@ -81,15 +81,17 @@ public final class SummonGameTests {
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void aggressiveTargetsPassiveMob(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
         SummonManager.setOwner(summon, owner);
-        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 1, 3));
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 2));
         SummonOrderData.order(SummonOrder.AGGRESSIVE, null, 0.0D).write(summon);
 
         SummonAggressiveTargetGoal goal = new SummonAggressiveTargetGoal(summon);
         helper.assertTrue(goal.canUse(), "aggressive goal ignored a nearby passive mob");
         goal.start();
         helper.assertTrue(summon.getTarget() == cow, "aggressive goal did not focus the cow");
+        cow.discard();
+        summon.discard();
         helper.succeed();
     }
 
@@ -255,7 +257,7 @@ public final class SummonGameTests {
     public static void rosterSetOrderAppliesPerSummon(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
         SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
-        SummonedZombie second = spawnSummon(helper, new BlockPos(3, 1, 3));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
         SummonManager.setOwner(first, player);
         SummonManager.setOwner(second, player);
         SummonOrderService.invalidate(player);
@@ -272,6 +274,35 @@ public final class SummonGameTests {
                 "stay did not apply");
         helper.assertTrue(SummonOrderData.read(first).anchor() != null,
                 "stay lost its anchor");
+        first.discard();
+        second.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void smartModeRestoresRosterModes(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
+        SummonManager.setOwner(first, player);
+        SummonManager.setOwner(second, player);
+        SummonOrderService.invalidate(player);
+
+        SummonRosterService.setOrder(player, first.getUUID(), "guard");
+        SummonRosterService.setOrder(player, second.getUUID(), "aggressive");
+        SummonOrderService.apply(List.of(first, second),
+                mob -> SummonOrderData.forOrder(SummonOrder.FOLLOW, mob));
+        helper.assertTrue(SummonOrderData.read(first).order() == SummonOrder.FOLLOW,
+                "global order did not overwrite the roster mode");
+
+        SummonSmartMode.setActive(player, true);
+        helper.assertTrue(SummonOrderData.read(first).order() == SummonOrder.GUARD,
+                "smart mode did not restore the guard mode");
+        helper.assertTrue(SummonOrderData.read(second).order() == SummonOrder.AGGRESSIVE,
+                "smart mode did not restore the attack mode");
+        SummonSmartMode.setActive(player, false);
+        first.discard();
+        second.discard();
         helper.succeed();
     }
 
@@ -300,7 +331,7 @@ public final class SummonGameTests {
         ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
         SummonedZombie melee = spawnSummon(helper, new BlockPos(1, 1, 1));
         SummonedSkeleton ranged = spawnSummon(helper, EntityRegistry.SUMMONED_SKELETON.get(),
-                new BlockPos(3, 1, 3));
+                new BlockPos(1, 1, 2));
         SummonManager.setOwner(melee, player);
         SummonManager.setOwner(ranged, player);
         SummonOrderService.invalidate(player);
@@ -319,20 +350,22 @@ public final class SummonGameTests {
         SummonAutoAssign.assign(player);
         helper.assertTrue(SummonOrderData.read(melee).order() == first,
                 "auto assign is not stable");
+        melee.discard();
+        ranged.discard();
         helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void aggressiveSummonsSpreadTargets(GameTestHelper helper) {
         Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
-        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 2));
-        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 3));
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
         SummonManager.setOwner(first, owner);
         SummonManager.setOwner(second, owner);
         SummonOrderData.forOrder(SummonOrder.AGGRESSIVE, first).write(first);
         SummonOrderData.forOrder(SummonOrder.AGGRESSIVE, second).write(second);
-        Mob close = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 2));
-        Mob far = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 2));
+        Mob close = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 3));
+        Mob far = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 4));
         first.setTarget(null);
         second.setTarget(null);
         SummonOrderService.invalidate(owner);
@@ -342,13 +375,60 @@ public final class SummonGameTests {
         LivingEntity secondTarget = SummonOrderService.pickAggressiveTarget(second, owner, 16.0D);
         helper.assertTrue(firstTarget == close, "first summon did not take the closest enemy");
         helper.assertTrue(secondTarget == far, "second summon did not spread to the unclaimed enemy");
+        close.discard();
+        far.discard();
+        first.discard();
+        second.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void aggressiveReachesBeyondOldLeash(GameTestHelper helper) {
+        ServerPlayer owner = spawnPlayer(helper, new BlockPos(18, 1, 1));
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonManager.setOwner(summon, owner);
+        Mob enemy = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        SummonOrderService.invalidate(owner);
+
+        LivingEntity target = SummonOrderService.pickAggressiveTarget(summon, owner, 10.0D);
+        helper.assertTrue(target == enemy,
+                "aggressive summon ignored an enemy beyond the old owner leash");
+        enemy.discard();
+        summon.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void aggressiveRetargetsSharedTarget(GameTestHelper helper) {
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 1));
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
+        SummonManager.setOwner(first, owner);
+        SummonManager.setOwner(second, owner);
+        Mob shared = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 3));
+        Mob free = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 1, 2));
+        SummonOrderService.invalidate(owner);
+
+        first.setTarget(shared);
+        second.setTarget(shared);
+        LivingEntity replacement = SummonOrderService.retargetAggressive(second, owner, 16.0D, shared);
+        helper.assertTrue(replacement == free, "summon did not spread to a free enemy");
+
+        second.setTarget(free);
+        LivingEntity unchanged = SummonOrderService.retargetAggressive(second, owner, 16.0D, free);
+        helper.assertTrue(unchanged == null,
+                "summon switched targets without a shared or closer enemy");
+        shared.discard();
+        free.discard();
+        first.discard();
+        second.discard();
         helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void followFocusTakesOwnerTarget(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
-        Mob owner = spawnOwner(helper, new BlockPos(8, 1, 8));
+        Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
         Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 1, 4));
         SummonManager.setOwner(summon, owner);
         SummonOrderData.follow().write(summon);

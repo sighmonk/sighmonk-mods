@@ -78,7 +78,9 @@ public final class SummonConfig {
                 .define("follow_focus_enabled", true);
         FOLLOW_FOCUS_RADIUS = builder.defineInRange("follow_focus_radius", 24.0D, 4.0D, 64.0D);
         FOLLOW_FOCUS_TIMEOUT_SECONDS = builder.defineInRange("follow_focus_timeout_seconds", 8, 1, 120);
-        AGGRESSIVE_RADIUS = builder.defineInRange("aggressive_radius", 16.0D, 4.0D, 48.0D);
+        AGGRESSIVE_RADIUS = builder.comment(
+                "Radius around a summon for aggressive target search. The leash to the owner is twice this value.")
+                .defineInRange("aggressive_radius", 24.0D, 4.0D, 48.0D);
         AGGRESSIVE_TARGETS_PLAYERS = builder.comment(
                 "Allow aggressive summons to attack other players. Off by default.")
                 .define("aggressive_targets_players", false);

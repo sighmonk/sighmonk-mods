@@ -101,23 +101,18 @@ public final class SummonOrderService {
 
     /**
      * Prefers the closest threat no sibling summon is already fighting, so a group of aggressive
-     * summons spreads over a group of enemies instead of piling onto one.
+     * summons spreads over a group of enemies instead of piling onto one. The owner leash is twice
+     * {@code radius}, so a summon that chases an enemy does not snap back after a few blocks.
      */
     public static @Nullable LivingEntity pickAggressiveTarget(Mob self, LivingEntity owner, double radius) {
-        double radiusSqr = radius * radius;
+        double leashSqr = radius * radius * 4.0D;
         List<LivingEntity> candidates = self.level().getEntitiesOfClass(LivingEntity.class,
                 new AABB(self.blockPosition()).inflate(radius),
-                candidate -> SummonAllies.isValidTarget(candidate, self, owner, radiusSqr));
+                candidate -> SummonAllies.isValidTarget(candidate, self, owner, leashSqr));
         if (candidates.isEmpty()) {
             return null;
         }
-        Set<UUID> claimed = new HashSet<>();
-        for (Mob sibling : ownedSummons(owner)) {
-            LivingEntity target = sibling.getTarget();
-            if (sibling != self && target != null && target.isAlive()) {
-                claimed.add(target.getUUID());
-            }
-        }
+        Set<UUID> claimed = claimedTargets(owner, self);
         LivingEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         LivingEntity nearestUnclaimed = null;
@@ -134,6 +129,41 @@ public final class SummonOrderService {
             }
         }
         return nearestUnclaimed != null ? nearestUnclaimed : nearest;
+    }
+
+    /**
+     * Returns a target to switch to, or null to keep the current one. Spreads a group that shares
+     * one enemy and prefers a free enemy that is clearly closer; never jumps to a claimed target.
+     */
+    public static @Nullable LivingEntity retargetAggressive(Mob self, LivingEntity owner, double radius,
+            @Nullable LivingEntity current) {
+        LivingEntity preferred = pickAggressiveTarget(self, owner, radius);
+        if (preferred == null || preferred == current) {
+            return null;
+        }
+        Set<UUID> claimed = claimedTargets(owner, self);
+        if (claimed.contains(preferred.getUUID())) {
+            return null;
+        }
+        if (current != null && claimed.contains(current.getUUID())) {
+            return preferred;
+        }
+        if (current != null && self.distanceToSqr(preferred) + 16.0D < self.distanceToSqr(current)) {
+            return preferred;
+        }
+        return null;
+    }
+
+    /** Targets of the owner's other summons, keyed by UUID. */
+    private static Set<UUID> claimedTargets(LivingEntity owner, Mob self) {
+        Set<UUID> claimed = new HashSet<>();
+        for (Mob sibling : ownedSummons(owner)) {
+            LivingEntity target = sibling.getTarget();
+            if (sibling != self && target != null && target.isAlive()) {
+                claimed.add(target.getUUID());
+            }
+        }
+        return claimed;
     }
 
     public static Vec3 guardSlot(Mob mob, LivingEntity owner, double radius, List<Mob> summons,

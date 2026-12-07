@@ -6,9 +6,15 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Keeps an aggressive summon on its own target. The goal runs for the whole aggressive order,
+ * which both lets it rebalance targets every second and blocks the summon's own targeting goals
+ * from re-locking a single enemy.
+ */
 public final class SummonAggressiveTargetGoal extends Goal {
+    private static final int RETARGET_INTERVAL = 20;
     private final Mob mob;
-    private @Nullable LivingEntity target;
+    private int retargetIn;
 
     public SummonAggressiveTargetGoal(Mob mob) {
         this.mob = mob;
@@ -17,26 +23,60 @@ public final class SummonAggressiveTargetGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (SummonOrderData.read(mob).order() != SummonOrder.AGGRESSIVE) {
-            return false;
-        }
-        LivingEntity owner = SummonGoals.owner(mob);
-        if (owner == null) {
-            return false;
-        }
-        LivingEntity current = mob.getTarget();
-        if (current != null && current.isAlive() && !SummonAllies.isAlly(current, owner)) {
-            return false;
-        }
-        double radius = SummonConfig.AGGRESSIVE_RADIUS.get();
-        target = SummonOrderService.pickAggressiveTarget(mob, owner, radius);
-        return target != null && target != current;
+        return SummonOrderData.read(mob).order() == SummonOrder.AGGRESSIVE
+                && SummonGoals.owner(mob) != null;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return canUse();
     }
 
     @Override
     public void start() {
+        retargetIn = 0;
+        LivingEntity owner = SummonGoals.owner(mob);
+        if (owner == null) {
+            return;
+        }
+        LivingEntity target = SummonOrderService.pickAggressiveTarget(mob, owner,
+                SummonConfig.AGGRESSIVE_RADIUS.get());
         if (target != null) {
             mob.setTarget(target);
         }
+    }
+
+    @Override
+    public void tick() {
+        if (retargetIn-- > 0) {
+            return;
+        }
+        retargetIn = RETARGET_INTERVAL;
+        LivingEntity owner = SummonGoals.owner(mob);
+        if (owner == null) {
+            return;
+        }
+        double radius = SummonConfig.AGGRESSIVE_RADIUS.get();
+        LivingEntity current = validTarget(owner);
+        if (current == null) {
+            LivingEntity target = SummonOrderService.pickAggressiveTarget(mob, owner, radius);
+            if (target != null) {
+                mob.setTarget(target);
+            }
+            return;
+        }
+        LivingEntity replacement = SummonOrderService.retargetAggressive(mob, owner, radius, current);
+        if (replacement != null) {
+            mob.setTarget(replacement);
+        }
+    }
+
+    private @Nullable LivingEntity validTarget(LivingEntity owner) {
+        LivingEntity current = mob.getTarget();
+        if (current == null || !current.isAlive() || SummonAllies.isAlly(current, owner)) {
+            mob.setTarget(null);
+            return null;
+        }
+        return current;
     }
 }
