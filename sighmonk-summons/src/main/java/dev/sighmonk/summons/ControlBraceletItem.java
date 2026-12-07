@@ -17,5 +17,16 @@ public final class ControlBraceletItem extends Item {
             TooltipFlag flag) {
         tooltip.add(Component.translatable("item.sighmonk_summons.control_bracelet.desc")
                 .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.sighmonk_summons.control_bracelet.usage")
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.sighmonk_summons.control_bracelet.slot")
+                .withStyle(ChatFormatting.GRAY));
+        if (SummonConfig.REQUIRE_CONTROL_ITEM.get()) {
+            tooltip.add(Component.translatable("item.sighmonk_summons.control_bracelet.gate.on")
+                    .withStyle(ChatFormatting.YELLOW));
+        } else {
+            tooltip.add(Component.translatable("item.sighmonk_summons.control_bracelet.gate.off")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }
