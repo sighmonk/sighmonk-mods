@@ -15,6 +15,7 @@ public final class SighmonkSummons {
     public SighmonkSummons(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, SummonConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, SummonClientConfig.SPEC);
+        ModAttributes.register(modEventBus);
         ModItems.register(modEventBus);
         modEventBus.addListener(SummonNetwork::register);
         LOGGER.info("Sighmonk Summons loaded");
