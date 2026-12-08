@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "sighmonk_end:dragon_crystal_red",
+    "sighmonk_end:dragon_crystal_green",
+    "sighmonk_end:dragon_crystal_blue",
+    "sighmonk_end:dragon_crystal_purple"
+  ]
+}
