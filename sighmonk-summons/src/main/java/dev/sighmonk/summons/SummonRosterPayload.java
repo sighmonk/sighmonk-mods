@@ -9,7 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SummonRosterPayload(List<Entry> entries) implements CustomPacketPayload {
+public record SummonRosterPayload(List<Entry> entries, int activeSummons, int maxSummons)
+        implements CustomPacketPayload {
     public record Entry(UUID id, String name, String source, String order) {
     }
 
@@ -33,6 +34,8 @@ public record SummonRosterPayload(List<Entry> entries) implements CustomPacketPa
             buf.writeUtf(entry.source());
             buf.writeUtf(entry.order());
         }
+        buf.writeVarInt(payload.activeSummons);
+        buf.writeVarInt(payload.maxSummons);
     }
 
     private static SummonRosterPayload decode(FriendlyByteBuf buf) {
@@ -41,7 +44,7 @@ public record SummonRosterPayload(List<Entry> entries) implements CustomPacketPa
         for (int i = 0; i < size; i++) {
             entries.add(new Entry(buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readUtf()));
         }
-        return new SummonRosterPayload(List.copyOf(entries));
+        return new SummonRosterPayload(List.copyOf(entries), buf.readVarInt(), buf.readVarInt());
     }
 
     public static void handle(SummonRosterPayload payload, IPayloadContext context) {

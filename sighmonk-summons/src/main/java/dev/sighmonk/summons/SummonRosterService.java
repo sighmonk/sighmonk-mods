@@ -29,7 +29,7 @@ public final class SummonRosterService {
                         SummonSources.sourceLabel(mob),
                         SummonOrderData.read(mob).order().id()))
                 .toList();
-        return new SummonRosterPayload(entries);
+        return new SummonRosterPayload(entries, SummonLimit.activeFor(player), SummonLimit.maxFor(player));
     }
 
     public static void sendDetail(ServerPlayer player, UUID summonId) {
