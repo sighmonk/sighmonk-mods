@@ -31,9 +31,10 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: |
+            sighmonk-core/libs
             sighmonk-summons/libs
             sighmonk-spells/libs
-          key: dev-libs-${{ hashFiles('sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle') }}
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle') }}
 
       - run: ./gradlew build --console=plain
 
