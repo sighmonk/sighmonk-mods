@@ -20,6 +20,7 @@ public final class SummonClientEvents {
         dev.sighmonk.summons.SummonClientHooks.setStateHandler(SummonClientState::update);
         dev.sighmonk.summons.SummonClientHooks.setRosterHandler(SummonClientRoster::handle);
         dev.sighmonk.summons.SummonClientHooks.setDetailHandler(SummonClientRoster::handleDetail);
+        dev.sighmonk.summons.SummonClientHooks.setSettingsHandler(SummonClientSettings::handle);
     }
 
     public static final KeyMapping ORDERS_KEY = new KeyMapping(

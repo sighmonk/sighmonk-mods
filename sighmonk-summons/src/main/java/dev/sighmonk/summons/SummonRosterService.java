@@ -21,7 +21,7 @@ public final class SummonRosterService {
     }
 
     public static SummonRosterPayload build(ServerPlayer player) {
-        List<SummonRosterPayload.Entry> entries = SummonOrderService.ownedSummons(player).stream()
+        List<SummonRosterPayload.Entry> entries = SummonOrderService.rosterSummons(player).stream()
                 .limit(MAX_ENTRIES)
                 .map(mob -> new SummonRosterPayload.Entry(
                         mob.getUUID(),
@@ -41,7 +41,7 @@ public final class SummonRosterService {
 
     /** Returns null unless the summon is one of the player's own, so ownership stays enforced. */
     public static @Nullable SummonDetailPayload buildDetail(ServerPlayer player, UUID summonId) {
-        Mob target = SummonOrderService.ownedSummons(player).stream()
+        Mob target = SummonOrderService.rosterSummons(player).stream()
                 .filter(mob -> mob.getUUID().equals(summonId))
                 .findFirst()
                 .orElse(null);
@@ -70,7 +70,7 @@ public final class SummonRosterService {
         if (order == null) {
             return;
         }
-        Mob target = SummonOrderService.ownedSummons(player).stream()
+        Mob target = SummonOrderService.rosterSummons(player).stream()
                 .filter(mob -> mob.getUUID().equals(summonId))
                 .findFirst()
                 .orElse(null);
@@ -93,7 +93,7 @@ public final class SummonRosterService {
 
     public static void restoreModes(ServerPlayer player) {
         boolean changed = false;
-        for (Mob mob : SummonOrderService.ownedSummons(player)) {
+        for (Mob mob : SummonOrderService.rosterSummons(player)) {
             changed |= SummonRosterMemory.restore(mob);
         }
         if (!changed) {

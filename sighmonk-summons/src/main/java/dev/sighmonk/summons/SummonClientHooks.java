@@ -10,6 +10,8 @@ public final class SummonClientHooks {
     };
     private static Consumer<SummonDetailPayload> detailHandler = payload -> {
     };
+    private static Consumer<SummonSettingsPayload> settingsHandler = payload -> {
+    };
 
     public static void setStateHandler(Consumer<SummonStatePayload> handler) {
         stateHandler = handler;
@@ -23,6 +25,10 @@ public final class SummonClientHooks {
         detailHandler = handler;
     }
 
+    public static void setSettingsHandler(Consumer<SummonSettingsPayload> handler) {
+        settingsHandler = handler;
+    }
+
     public static void handleState(SummonStatePayload payload) {
         stateHandler.accept(payload);
     }
@@ -33,6 +39,10 @@ public final class SummonClientHooks {
 
     public static void handleDetail(SummonDetailPayload payload) {
         detailHandler.accept(payload);
+    }
+
+    public static void handleSettings(SummonSettingsPayload payload) {
+        settingsHandler.accept(payload);
     }
 
     private SummonClientHooks() {

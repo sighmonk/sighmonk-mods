@@ -12,6 +12,8 @@ public final class SummonNetwork {
                 SummonRosterPayload::handle);
         registrar.playToClient(SummonDetailPayload.TYPE, SummonDetailPayload.STREAM_CODEC,
                 SummonDetailPayload::handle);
+        registrar.playToClient(SummonSettingsPayload.TYPE, SummonSettingsPayload.STREAM_CODEC,
+                SummonSettingsPayload::handle);
         registrar.playToServer(SummonRosterRequestPayload.TYPE, SummonRosterRequestPayload.STREAM_CODEC,
                 SummonRosterRequestPayload::handle);
         registrar.playToServer(SummonDetailRequestPayload.TYPE, SummonDetailRequestPayload.STREAM_CODEC,
@@ -22,6 +24,10 @@ public final class SummonNetwork {
                 SummonAutoAssignPayload::handle);
         registrar.playToServer(SummonRestoreModesPayload.TYPE, SummonRestoreModesPayload.STREAM_CODEC,
                 SummonRestoreModesPayload::handle);
+        registrar.playToServer(SummonSettingsRequestPayload.TYPE, SummonSettingsRequestPayload.STREAM_CODEC,
+                SummonSettingsRequestPayload::handle);
+        registrar.playToServer(SummonSettingsUpdatePayload.TYPE, SummonSettingsUpdatePayload.STREAM_CODEC,
+                SummonSettingsUpdatePayload::handle);
     }
 
     private SummonNetwork() {
