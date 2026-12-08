@@ -12,10 +12,13 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalBlockEntity> {
@@ -74,10 +77,30 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
                 ? Math.max(1, level.getMaxBuildHeight() - blockEntity.getBlockPos().getY())
                 : 256;
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.5F, 0.5F);
-        BeaconRenderer.renderBeaconBeam(poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION,
-                partialTick, 1.0F, (long) time, 0, height, color, 0.2F, 0.25F);
+        // renderBeaconBeam centres the beam on X and Z itself.
+        poseStack.translate(0.0F, 0.5F, 0.0F);
+        BeaconRenderer.renderBeaconBeam(poseStack, DragonCrystalRenderTypes.beamBuffers(bufferSource),
+                BeaconRenderer.BEAM_LOCATION, partialTick, 1.0F, (long) time, 0, height, color, 0.2F, 0.25F);
         poseStack.popPose();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(DragonCrystalBlockEntity blockEntity) {
+        return true;
+    }
+
+    @Override
+    public boolean shouldRender(DragonCrystalBlockEntity blockEntity, Vec3 cameraPos) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).multiply(1.0D, 0.0D, 1.0D)
+                .closerThan(cameraPos.multiply(1.0D, 0.0D, 1.0D), getViewDistance());
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(DragonCrystalBlockEntity blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        Level level = blockEntity.getLevel();
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0D,
+                level != null ? level.getMaxBuildHeight() : pos.getY() + 256, pos.getZ() + 1.0D);
     }
 
     @Override

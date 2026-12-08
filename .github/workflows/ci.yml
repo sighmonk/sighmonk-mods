@@ -42,6 +42,7 @@ jobs:
           name: mod-jars
           path: |
             sighmonk-core/build/libs/*.jar
+            sighmonk-end/build/libs/*.jar
             sighmonk-summons/build/libs/*.jar
             sighmonk-spells/build/libs/*.jar
           if-no-files-found: error
