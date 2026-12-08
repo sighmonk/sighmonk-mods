@@ -28,7 +28,7 @@ public final class SummonSmartMode {
         if (!active) {
             return;
         }
-        for (Mob mob : SummonOrderService.ownedSummons(player)) {
+        for (Mob mob : SummonOrderService.rosterSummons(player)) {
             SummonRosterMemory.restore(mob);
         }
         SummonRosterService.send(player);

@@ -12,6 +12,7 @@ public final class SummonPlayerEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             SummonStateService.send(player);
+            SummonSettingsService.send(player);
         }
     }
 
@@ -29,6 +30,7 @@ public final class SummonPlayerEvents {
             SummonOrderService.invalidate(player);
             SummonThreatMemory.clear(player.getUUID());
             SummonStateService.send(player);
+            SummonSettingsService.send(player);
         }
     }
 
@@ -38,6 +40,7 @@ public final class SummonPlayerEvents {
             SummonOrderService.invalidate(player);
             SummonThreatMemory.clear(player.getUUID());
             SummonStateService.send(player);
+            SummonSettingsService.send(player);
         }
     }
 

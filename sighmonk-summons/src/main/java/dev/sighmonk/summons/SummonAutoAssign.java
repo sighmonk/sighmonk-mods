@@ -28,7 +28,7 @@ public final class SummonAutoAssign {
     }
 
     public static Result assign(ServerPlayer player) {
-        List<Mob> summons = new ArrayList<>(SummonOrderService.ownedSummons(player));
+        List<Mob> summons = new ArrayList<>(SummonOrderService.rosterSummons(player));
         if (summons.isEmpty()) {
             return new Result(0, 0, 0);
         }
