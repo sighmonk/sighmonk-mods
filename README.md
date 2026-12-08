@@ -8,12 +8,14 @@ mod.
 | Module             | Mod id             | Version | Purpose                                                       |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.1.0   | Shared gameplay glue for the modpack.                         |
+| `sighmonk-end`     | `sighmonk_end`     | 0.1.2   | Four placeable Dragon Crystal blocks with coloured beams for the reborn ritual. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.13.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V and per-player settings. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.1.0   | Iron's Spells custom spells: Castle and All for One.           |
 
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.268, Java 21.
+- `sighmonk-end` has no runtime dependencies beyond NeoForge.
 - `sighmonk-summons` needs Iron's Spellbooks, Iron's Lib, GeckoLib, Curios and
   Player Animation Lib at runtime. The modpack provides them; the build pins the
   exact jars it compiles against.
@@ -45,10 +47,11 @@ first compile.
 .\gradlew.bat :sighmonk-summons:runClient
 ```
 
-That run loads every module (`sighmonk_core`, `sighmonk_summons`, `sighmonk_spells`) at
-once, because the summons project registers the other source sets in its `mods` block.
-The other modules keep their own runs for isolated testing, e.g.
-`.\gradlew.bat :sighmonk-spells:runClient` loads only the spells mod.
+That run loads every module (`sighmonk_core`, `sighmonk_end`, `sighmonk_summons`,
+`sighmonk_spells`) at once, because the summons project registers the other source
+sets in its `mods` block. The other modules keep their own runs for isolated
+testing, e.g. `.\gradlew.bat :sighmonk-end:runClient` loads only the Dragon
+Crystals mod.
 
 The first run downloads the Minecraft assets and the pinned dev mods. To skip the
 main menu, `runClientWorld` quick-plays the `New World` dev world (create it once
@@ -83,6 +86,7 @@ gradle.properties         shared Minecraft / NeoForge / Parchment versions,
                           release_version for the GitHub release
 settings.gradle           module list
 sighmonk-core/            shared glue mod
+sighmonk-end/             Dragon Crystal blocks and beams
 sighmonk-summons/         summon orders and the radial order wheel
 sighmonk-spells/          Castle and All for One spells
 scripts/launch-pack.ps1   launches the modpack with locally built jars
