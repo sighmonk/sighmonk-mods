@@ -67,6 +67,7 @@ jobs:
             --title "v${{ steps.version.outputs.version }}" \
             --generate-notes \
             sighmonk-core/build/libs/*.jar \
+            sighmonk-end/build/libs/*.jar \
             sighmonk-summons/build/libs/*.jar \
             sighmonk-spells/build/libs/*.jar
 

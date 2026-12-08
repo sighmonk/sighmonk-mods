@@ -11,5 +11,6 @@ plugins {
 rootProject.name = 'sighmonk-mods'
 
 include 'sighmonk-core'
+include 'sighmonk-end'
 include 'sighmonk-summons'
 include 'sighmonk-spells'
