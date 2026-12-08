@@ -73,10 +73,9 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
         int height = level != null
                 ? Math.max(1, level.getMaxBuildHeight() - blockEntity.getBlockPos().getY())
                 : 256;
-        MultiBufferSource beamBuffer = renderType -> bufferSource.getBuffer(DragonCrystalRenderTypes.beam());
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        BeaconRenderer.renderBeaconBeam(poseStack, beamBuffer, DragonCrystalRenderTypes.BEAM_TEXTURE,
+        BeaconRenderer.renderBeaconBeam(poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION,
                 partialTick, 1.0F, (long) time, 0, height, color, 0.2F, 0.25F);
         poseStack.popPose();
     }
