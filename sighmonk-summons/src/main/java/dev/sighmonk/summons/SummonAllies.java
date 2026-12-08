@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -38,13 +39,17 @@ public final class SummonAllies {
             return false;
         }
         if (living instanceof Player player) {
-            if (!SummonConfig.AGGRESSIVE_TARGETS_PLAYERS.get()
+            if (!SummonPlayerSettings.pvp(owner)
                     || player.isCreative()
                     || player.isSpectator()
                     || player.isDeadOrDying()) {
                 return false;
             }
-        } else if (!(living instanceof Mob)) {
+        } else if (living instanceof Mob mob) {
+            if (!SummonPlayerSettings.attackPassiveMobs(owner) && !(mob instanceof Enemy)) {
+                return false;
+            }
+        } else {
             return false;
         }
         if (living.distanceToSqr(owner) > maxDistanceSqr) {

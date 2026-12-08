@@ -25,11 +25,13 @@ public final class SummonConfig {
     public static final ModConfigSpec.IntValue FOLLOW_FOCUS_TIMEOUT_SECONDS;
     public static final ModConfigSpec.DoubleValue AGGRESSIVE_RADIUS;
     public static final ModConfigSpec.BooleanValue AGGRESSIVE_TARGETS_PLAYERS;
+    public static final ModConfigSpec.BooleanValue ATTACK_PASSIVE_MOBS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> AGGRESSIVE_EXCLUDED_ENTITIES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CONTROLLABLE_PETS;
     public static final ModConfigSpec.BooleanValue CONTROL_ALL_OWNED_PETS;
+    public static final ModConfigSpec.BooleanValue INCLUDE_PETS_IN_ROSTER;
     public static final ModConfigSpec.DoubleValue PET_SCAN_RADIUS;
-    public static final ModConfigSpec.BooleanValue SUNSTRIKE_FRIENDLY_FIRE;
+    public static final ModConfigSpec.BooleanValue FRIENDLY_FIRE;
     public static final ModConfigSpec.IntValue RECALL_COOLDOWN_SECONDS;
     public static final ModConfigSpec.BooleanValue SMART_MODE_ENABLED;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> GATED_ORDERS;
@@ -80,8 +82,14 @@ public final class SummonConfig {
                 "Radius around a summon for aggressive target search. The leash to the owner is twice this value.")
                 .defineInRange("aggressive_radius", 24.0D, 4.0D, 48.0D);
         AGGRESSIVE_TARGETS_PLAYERS = builder.comment(
-                "Allow aggressive summons to attack other players. Off by default.")
+                "Default for new players: allow summons to attack other players. The PvP toggle",
+                "in the settings screen overrides this per player.")
                 .define("aggressive_targets_players", false);
+        ATTACK_PASSIVE_MOBS = builder.comment(
+                "Default for new players: also attack passive mobs. Off means only mobs that",
+                "implement the Enemy interface are attacked. The settings screen overrides this",
+                "per player.")
+                .define("attack_passive_mobs", false);
         AGGRESSIVE_EXCLUDED_ENTITIES = builder.comment(
                 "Entity ids aggressive summons never attack. A trailing :* matches a whole namespace.")
                 .defineListAllowEmpty("aggressive_excluded_entities", List.of(),
@@ -106,10 +114,17 @@ public final class SummonConfig {
         CONTROL_ALL_OWNED_PETS = builder.comment(
                 "Also control every owned OwnableEntity, including horses and modded pets not listed above.")
                 .define("control_all_owned_pets", false);
+        INCLUDE_PETS_IN_ROSTER = builder.comment(
+                "Default for new players: list owned pets in the roster. Off hides pets from the",
+                "roster, auto assign and restore, but does not block manual orders. The settings",
+                "screen overrides this per player.")
+                .define("include_pets_in_roster", true);
         PET_SCAN_RADIUS = builder.defineInRange("pet_scan_radius", 48.0D, 8.0D, 128.0D);
-        SUNSTRIKE_FRIENDLY_FIRE = builder.comment(
-                "Allow Mowzie's Sol Visage Sunstrike to damage the caster's own summons.")
-                .define("sunstrike_friendly_fire", false);
+        FRIENDLY_FIRE = builder.comment(
+                "Default for new players: allow summons and pets to damage their owner and each",
+                "other, including Mowzie's Sol Visage Sunstrike. Off blocks that damage. The",
+                "settings screen overrides this per player.")
+                .define("friendly_fire", false);
         builder.pop();
 
         builder.comment("Progression and the control item.").push("progression");
@@ -138,9 +153,11 @@ public final class SummonConfig {
 
         builder.comment(
                 "Outline owned summons with their order colour. Colours are vanilla chat colour names.",
-                "The follow order never glows; it is the default state.").push("glow");
-        GLOW_ENABLED = builder.define("glow_enabled", true);
-        GLOW_PETS = builder.comment("Also outline tamed pets and compat summons, not only Iron's summons.")
+                "The follow order never glows; it is the default state.",
+                "These values are defaults for new players; the settings screen stores per-player toggles.").push("glow");
+        GLOW_ENABLED = builder.comment("Default: outline Iron's summons.")
+                .define("glow_enabled", true);
+        GLOW_PETS = builder.comment("Default: outline tamed pets and compat summons.")
                 .define("glow_pets", true);
         GLOW_COLOR_FOLLOW = builder.define("glow_color_follow", "green");
         GLOW_COLOR_STAY = builder.define("glow_color_stay", "yellow");

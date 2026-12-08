@@ -78,6 +78,10 @@ public final class FollowTargetGoal extends Goal {
         if (SummonAllies.isAlly(recent, owner) || SummonAllies.isExcluded(recent)) {
             return null;
         }
+        if (recent instanceof net.minecraft.world.entity.player.Player
+                && !SummonPlayerSettings.pvp(owner)) {
+            return null;
+        }
         double radius = SummonConfig.FOLLOW_FOCUS_RADIUS.get();
         return recent.distanceToSqr(owner) <= radius * radius ? recent : null;
     }

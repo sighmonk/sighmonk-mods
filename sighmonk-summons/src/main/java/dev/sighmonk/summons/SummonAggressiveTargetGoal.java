@@ -81,7 +81,7 @@ public final class SummonAggressiveTargetGoal extends Goal {
 
     private @Nullable LivingEntity validTarget(LivingEntity owner) {
         LivingEntity current = mob.getTarget();
-        if (current == null || !current.isAlive() || SummonAllies.isAlly(current, owner)) {
+        if (!SummonAllies.isValidTarget(current, mob, owner, Double.MAX_VALUE)) {
             mob.setTarget(null);
             return null;
         }
