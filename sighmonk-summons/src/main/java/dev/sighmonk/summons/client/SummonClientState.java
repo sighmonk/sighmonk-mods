@@ -1,5 +1,6 @@
 package dev.sighmonk.summons.client;
 
+import dev.sighmonk.summons.SummonSettings;
 import dev.sighmonk.summons.SummonStatePayload;
 import java.util.List;
 import java.util.Set;
@@ -13,6 +14,7 @@ public final class SummonClientState {
     private static List<String> lockedOrders = List.of();
     private static boolean hasControlItem = true;
     private static Set<UUID> summonIds = Set.of();
+    private static SummonSettings settings = SummonSettings.defaults();
 
     public static void update(SummonStatePayload payload) {
         activeOrder = payload.activeOrder();
@@ -54,6 +56,14 @@ public final class SummonClientState {
 
     public static boolean isSummon(UUID id) {
         return summonIds.contains(id);
+    }
+
+    public static SummonSettings settings() {
+        return settings;
+    }
+
+    public static void setSettings(SummonSettings value) {
+        settings = value;
     }
 
     private SummonClientState() {

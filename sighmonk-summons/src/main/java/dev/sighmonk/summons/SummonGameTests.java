@@ -81,17 +81,29 @@ public final class SummonGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 60)
-    public static void aggressiveTargetsPassiveMob(GameTestHelper helper) {
+    public static void aggressiveTargetsPassiveMobOnlyWhenEnabled(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
         Mob owner = spawnOwner(helper, new BlockPos(2, 1, 2));
         SummonManager.setOwner(summon, owner);
         Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 2));
         SummonOrderData.order(SummonOrder.AGGRESSIVE, null, 0.0D).write(summon);
-
         SummonAggressiveTargetGoal goal = new SummonAggressiveTargetGoal(summon);
-        helper.assertTrue(goal.canUse(), "aggressive goal ignored a nearby passive mob");
-        goal.start();
-        helper.assertTrue(summon.getTarget() == cow, "aggressive goal did not focus the cow");
+
+        boolean previous = SummonConfig.ATTACK_PASSIVE_MOBS.get();
+        try {
+            SummonConfig.ATTACK_PASSIVE_MOBS.set(false);
+            helper.assertTrue(goal.canUse(), "aggressive goal did not activate");
+            goal.start();
+            helper.assertTrue(summon.getTarget() == null,
+                    "aggressive goal targeted a passive mob while the option was off");
+
+            SummonConfig.ATTACK_PASSIVE_MOBS.set(true);
+            goal.start();
+            helper.assertTrue(summon.getTarget() == cow,
+                    "aggressive goal did not focus the cow when the option was on");
+        } finally {
+            SummonConfig.ATTACK_PASSIVE_MOBS.set(previous);
+        }
         cow.discard();
         summon.discard();
         helper.succeed();
@@ -628,6 +640,60 @@ public final class SummonGameTests {
         } finally {
             SummonConfig.GLOW_ENABLED.set(previous);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void playerGlowSettingOverridesConfig(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        ServerPlayer owner = spawnPlayer(helper, new BlockPos(3, 1, 3));
+        SummonManager.setOwner(summon, owner);
+        SummonOrderData.order(SummonOrder.GUARD, null, 2.5D).write(summon);
+        SummonSettings defaults = SummonPlayerSettings.read(owner);
+
+        SummonPlayerSettings.write(owner, defaults.withGlowMobs(false));
+        SummonGlowService.refresh(summon, owner);
+        helper.assertTrue(summon.getTeam() == null, "player glow toggle off still assigned a team");
+        helper.assertFalse(summon.hasGlowingTag(), "player glow toggle off still set the outline");
+
+        SummonPlayerSettings.write(owner, defaults.withGlowMobs(true));
+        SummonGlowService.refresh(summon, owner);
+        helper.assertTrue(summon.getTeam() != null, "player glow toggle on did not assign a team");
+        helper.assertTrue(summon.hasGlowingTag(), "player glow toggle on did not set the outline");
+        summon.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void rosterFilterHidesPetsWhenDisabled(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        Mob pet = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 1, 2));
+
+        helper.assertTrue(SummonOrderService.filterRoster(List.of(summon, pet), true).contains(pet),
+                "roster filter hid pets while the option was on");
+        List<Mob> filtered = SummonOrderService.filterRoster(List.of(summon, pet), false);
+        helper.assertFalse(filtered.contains(pet), "roster filter kept a pet while the option was off");
+        helper.assertTrue(filtered.contains(summon), "roster filter dropped an Iron's summon");
+        pet.discard();
+        summon.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void pvpSettingControlsPlayerTargeting(GameTestHelper helper) {
+        SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
+        ServerPlayer owner = spawnPlayer(helper, new BlockPos(3, 1, 3));
+        ServerPlayer other = spawnPlayer(helper, new BlockPos(5, 1, 5));
+        SummonManager.setOwner(summon, owner);
+        SummonSettings defaults = SummonPlayerSettings.read(owner);
+
+        SummonPlayerSettings.write(owner, defaults.withPvp(false));
+        helper.assertFalse(SummonAllies.isValidTarget(other, summon, owner, Double.MAX_VALUE),
+                "PvP off still allowed a player target");
+        SummonPlayerSettings.write(owner, defaults.withPvp(true));
+        helper.assertTrue(SummonAllies.isValidTarget(other, summon, owner, Double.MAX_VALUE),
+                "PvP on did not allow a player target");
+        summon.discard();
         helper.succeed();
     }
 

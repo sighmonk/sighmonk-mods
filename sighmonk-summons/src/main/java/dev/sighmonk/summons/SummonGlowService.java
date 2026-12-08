@@ -3,9 +3,11 @@ package dev.sighmonk.summons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Outlines owned summons with a scoreboard team colour that matches their order. The team the
@@ -18,12 +20,16 @@ public final class SummonGlowService {
     private static final String PREV_GLOW = "sighmonk_glow_prev_glow";
 
     public static void refresh(Mob mob) {
+        refresh(mob, SummonSources.ownerOf(mob));
+    }
+
+    static void refresh(Mob mob, @Nullable LivingEntity owner) {
         if (mob.level().isClientSide()) {
             return;
         }
         SummonOrderData data = SummonOrderData.read(mob);
-        if (!SummonConfig.GLOW_ENABLED.get() || SummonSources.isSitting(mob)
-                || data.order() == SummonOrder.FOLLOW || !shouldGlow(mob)) {
+        if (SummonSources.isSitting(mob) || data.order() == SummonOrder.FOLLOW
+                || !shouldGlow(mob, owner)) {
             clear(mob);
             return;
         }
@@ -72,8 +78,9 @@ public final class SummonGlowService {
         mob.setGlowingTag(true);
     }
 
-    private static boolean shouldGlow(Mob mob) {
-        return SummonConfig.GLOW_PETS.get() || SummonSources.IRONS.equals(SummonSources.sourceLabel(mob));
+    private static boolean shouldGlow(Mob mob, @Nullable LivingEntity owner) {
+        boolean summon = SummonSources.IRONS.equals(SummonSources.sourceLabel(mob));
+        return summon ? SummonPlayerSettings.glowMobs(owner) : SummonPlayerSettings.glowPets(owner);
     }
 
     private static String teamName(SummonOrder order) {

@@ -8,6 +8,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +34,9 @@ public final class SummonOrderEvents {
             if (SummonGoals.isControllable(mob)) {
                 SummonGlowService.refresh(mob);
                 if (SummonSources.ownerOf(mob) instanceof ServerPlayer owner
-                        && SummonSmartMode.isActive(owner)) {
+                        && SummonSmartMode.isActive(owner)
+                        && (SummonPlayerSettings.includePetsInRoster(owner)
+                                || SummonSources.IRONS.equals(SummonSources.sourceLabel(mob)))) {
                     SummonRosterMemory.restore(mob);
                 }
             }
@@ -111,8 +114,13 @@ public final class SummonOrderEvents {
         if (owner == null) {
             return false;
         }
-        if (proposed instanceof Player player && (!SummonConfig.AGGRESSIVE_TARGETS_PLAYERS.get()
+        if (proposed instanceof Player player && (!SummonPlayerSettings.pvp(owner)
                 || player.isCreative() || player.isSpectator())) {
+            return false;
+        }
+        if (!SummonPlayerSettings.attackPassiveMobs(owner)
+                && proposed instanceof Mob target
+                && !(target instanceof Enemy)) {
             return false;
         }
         if (SummonAllies.isAlly(proposed, owner) || SummonAllies.isExcluded(proposed)) {

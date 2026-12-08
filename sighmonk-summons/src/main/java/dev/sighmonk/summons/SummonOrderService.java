@@ -74,6 +74,20 @@ public final class SummonOrderService {
         return summons;
     }
 
+    /** Owned summons shown in the roster, honouring the per-player pets-in-roster toggle. */
+    public static List<Mob> rosterSummons(ServerPlayer player) {
+        return filterRoster(ownedSummons(player), SummonPlayerSettings.includePetsInRoster(player));
+    }
+
+    static List<Mob> filterRoster(List<Mob> summons, boolean includePets) {
+        if (includePets) {
+            return summons;
+        }
+        return summons.stream()
+                .filter(mob -> SummonSources.IRONS.equals(SummonSources.sourceLabel(mob)))
+                .toList();
+    }
+
     public static void invalidate(LivingEntity player) {
         CACHE.remove(player.getUUID());
     }
