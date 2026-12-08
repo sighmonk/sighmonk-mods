@@ -25,9 +25,10 @@ public final class SummonClientRoster {
     public static void handle(SummonRosterPayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen instanceof SummonRosterScreen screen) {
-            screen.setEntries(payload.entries());
+            screen.setEntries(payload.entries(), payload.activeSummons(), payload.maxSummons());
         } else if (requested) {
-            minecraft.setScreen(new SummonRosterScreen(payload.entries()));
+            minecraft.setScreen(new SummonRosterScreen(payload.entries(), payload.activeSummons(),
+                    payload.maxSummons()));
         }
         requested = false;
     }

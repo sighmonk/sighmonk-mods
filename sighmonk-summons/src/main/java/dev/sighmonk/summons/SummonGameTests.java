@@ -1,6 +1,7 @@
 package dev.sighmonk.summons;
 
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
+import io.redspace.ironsspellbooks.api.events.SpellSummonEvent;
 import io.redspace.ironsspellbooks.entity.mobs.SummonedSkeleton;
 import io.redspace.ironsspellbooks.entity.mobs.SummonedZombie;
 import io.redspace.ironsspellbooks.registries.EntityRegistry;
@@ -715,6 +716,96 @@ public final class SummonGameTests {
                 == SummonSoundFilter.Category.HURT, "zombie death is not damage");
         helper.assertTrue(SummonSoundFilter.categoryOf(ResourceLocation.parse("minecraft:ambient.cave"))
                 == SummonSoundFilter.Category.OTHER, "cave ambience is not other");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void maxSummonsAttributeDefaultsToThree(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        helper.assertTrue(ModAttributes.MAX_SUMMONS.isBound(), "max_summons attribute is not registered");
+        helper.assertTrue(SummonLimit.maxFor(player) == 3, "max_summons does not default to 3");
+        helper.assertTrue(player.getAttributeValue(ModAttributes.MAX_SUMMONS) == 3.0D,
+                "player does not carry the max_summons attribute");
+
+        player.getAttribute(ModAttributes.MAX_SUMMONS).setBaseValue(4.0D);
+        helper.assertTrue(SummonLimit.maxFor(player) == 4, "attribute changes do not raise the cap");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void thirdSummonRefusedAtCap(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        player.getAttribute(ModAttributes.MAX_SUMMONS).setBaseValue(2.0D);
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
+        SummonManager.setOwner(first, player);
+        SummonManager.setOwner(second, player);
+        SummonOrderService.invalidate(player);
+        helper.assertTrue(SummonLimit.activeFor(player) == 2, "cap did not see the two summons");
+
+        SummonedZombie third = EntityRegistry.SUMMONED_ZOMBIE.get().create(helper.getLevel());
+        if (third == null) {
+            throw new IllegalStateException("Could not create the third summon");
+        }
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 3));
+        third.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+        SummonManager.setOwner(third, player);
+        NeoForge.EVENT_BUS.post(new SpellSummonEvent<>(player, third,
+                ResourceLocation.parse("irons_spellbooks:summon_vex"), 1));
+        helper.getLevel().addFreshEntity(third);
+
+        helper.assertTrue(helper.getLevel().getEntity(third.getUUID()) == null,
+                "third summon was added above the cap");
+        helper.assertFalse(SummonManager.getSummons(player).contains(third.getUUID()),
+                "refused summon stayed registered with the owner");
+        helper.assertTrue(SummonLimit.activeFor(player) == 2, "refused summon counted toward the cap");
+        String message = SummonLimit.refusalMessage(2, 2).getString();
+        helper.assertTrue(message.contains("2/2"), "refusal message does not name the cap: " + message);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void petsNeverCountTowardSummonCap(GameTestHelper helper) {
+        ServerPlayer player = spawnPlayer(helper, new BlockPos(2, 1, 2));
+        player.getAttribute(ModAttributes.MAX_SUMMONS).setBaseValue(2.0D);
+        SummonedZombie first = spawnSummon(helper, new BlockPos(1, 1, 1));
+        SummonedZombie second = spawnSummon(helper, new BlockPos(1, 1, 2));
+        SummonManager.setOwner(first, player);
+        SummonManager.setOwner(second, player);
+
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(3, 1, 1));
+        wolf.setTame(true, false);
+        wolf.setOwnerUUID(player.getUUID());
+        SummonManager.setOwner(wolf, player);
+        Mob familiar = spawnCompatMob(helper, "alshanex_familiars:mage_pet", new BlockPos(3, 1, 2));
+        if (familiar != null) {
+            SummonManager.setOwner(familiar, player);
+        }
+        Mob minion = spawnCompatMob(helper, "born_in_chaos_v1:controlled_baby_skeleton",
+                new BlockPos(3, 1, 3));
+        if (minion != null) {
+            SummonManager.setOwner(minion, player);
+        }
+
+        boolean previous = SummonConfig.CONTROL_ALL_OWNED_PETS.get();
+        SummonConfig.CONTROL_ALL_OWNED_PETS.set(true);
+        try {
+            helper.assertTrue(SummonLimit.activeFor(player) == 2,
+                    "pets counted toward the summon cap");
+            helper.assertFalse(SummonLimit.allowNewSummon(player, null),
+                    "the cap stopped seeing the two Iron's summons");
+        } finally {
+            SummonConfig.CONTROL_ALL_OWNED_PETS.set(previous);
+        }
+        helper.assertFalse(SummonLimit.isIronSummon(wolf), "tamed wolf counted as an Iron's summon");
+        if (familiar != null) {
+            helper.assertFalse(SummonLimit.isIronSummon(familiar),
+                    "Alshanex familiar counted as an Iron's summon");
+        }
+        if (minion != null) {
+            helper.assertFalse(SummonLimit.isIronSummon(minion),
+                    "Born in Chaos minion counted as an Iron's summon");
+        }
         helper.succeed();
     }
 

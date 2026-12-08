@@ -63,6 +63,8 @@ public final class SummonRosterScreen extends Screen {
     private static final String[] COUNT_LETTERS = {"F", "A", "S", "G"};
 
     private List<SummonRosterPayload.Entry> entries = List.of();
+    private int activeSummons;
+    private int maxSummons;
     private @Nullable UUID selectedId;
     private @Nullable SummonDetailPayload detail;
     private int scroll;
@@ -72,13 +74,17 @@ public final class SummonRosterScreen extends Screen {
         super(Component.translatable("screen.sighmonk_summons.roster.title"));
     }
 
-    public SummonRosterScreen(List<SummonRosterPayload.Entry> entries) {
+    public SummonRosterScreen(List<SummonRosterPayload.Entry> entries, int activeSummons, int maxSummons) {
         this();
         this.entries = entries;
+        this.activeSummons = activeSummons;
+        this.maxSummons = maxSummons;
     }
 
-    public void setEntries(List<SummonRosterPayload.Entry> entries) {
+    public void setEntries(List<SummonRosterPayload.Entry> entries, int activeSummons, int maxSummons) {
         this.entries = entries;
+        this.activeSummons = activeSummons;
+        this.maxSummons = maxSummons;
         this.scroll = Mth.clamp(scroll, 0, maxScroll());
         if (selectedId != null && findEntry(selectedId) == null) {
             clearSelection();
@@ -374,9 +380,9 @@ public final class SummonRosterScreen extends Screen {
             graphics.drawString(font, text, x, y, order.color(), false);
             x += font.width(text) + 8;
         }
-        String total = Component.translatable("screen.sighmonk_summons.roster.total").getString()
-                + ": " + entries.size();
-        graphics.drawString(font, total, x, y, TEXT_COLOR, false);
+        String capacity = Component.translatable(
+                "screen.sighmonk_summons.roster.capacity", activeSummons, maxSummons).getString();
+        graphics.drawString(font, capacity, x, y, TEXT_COLOR, false);
     }
 
     private void drawHeaderButtons(GuiGraphics graphics, int mouseX, int mouseY) {

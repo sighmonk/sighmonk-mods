@@ -37,6 +37,7 @@ public final class SummonConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> GATED_ORDERS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DEFAULT_UNLOCKED_ORDERS;
     public static final ModConfigSpec.BooleanValue REQUIRE_CONTROL_ITEM;
+    public static final ModConfigSpec.BooleanValue ENFORCE_MAX_SUMMONS;
 
     public static final ModConfigSpec.BooleanValue SHOW_HUD_INDICATOR;
     public static final ModConfigSpec.IntValue HUD_OFFSET_X;
@@ -143,6 +144,11 @@ public final class SummonConfig {
         REQUIRE_CONTROL_ITEM = builder.comment(
                 "Require the control bracelet in the inventory or a Curios slot to command summons.")
                 .define("require_control_item", false);
+        ENFORCE_MAX_SUMMONS = builder.comment(
+                "Refuse new Iron's summons beyond the player's sighmonk_summons:max_summons attribute.",
+                "Existing summons are never removed. Set to false to disable the cap without",
+                "touching the attribute or Pufferfish Skills.")
+                .define("enforce_max_summons", true);
         builder.pop();
 
         builder.comment("Client-side HUD options.").push("client");
