@@ -7,7 +7,7 @@ mod.
 
 | Module             | Mod id             | Version | Purpose                                                       |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
-| `sighmonk-core`    | `sighmonk_core`    | 0.1.0   | Shared gameplay glue for the modpack.                         |
+| `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
 | `sighmonk-end`     | `sighmonk_end`     | 0.1.2   | Four placeable Dragon Crystal blocks with coloured beams for the reborn ritual. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.13.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V and per-player settings. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.1.0   | Iron's Spells custom spells: Castle and All for One.           |
@@ -16,6 +16,9 @@ mod.
 
 - Minecraft 1.21.1, NeoForge 21.1.268, Java 21.
 - `sighmonk-end` has no runtime dependencies beyond NeoForge.
+- `sighmonk-core` treats Pufferfish's Skills and Curios as optional: the
+  `/sighmonk` commands report a missing mod instead of crashing. See
+  [sighmonk-core/README.md](./sighmonk-core/README.md).
 - `sighmonk-summons` needs Iron's Spellbooks, Iron's Lib, GeckoLib, Curios and
   Player Animation Lib at runtime. The modpack provides them; the build pins the
   exact jars it compiles against.
