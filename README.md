@@ -11,6 +11,7 @@ mod.
 | `sighmonk-end`     | `sighmonk_end`     | 0.1.6   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with full-height coloured beams, coloured particles, epic rarity and a per-colour hint. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
+| `sighmonk-bosses`  | `sighmonk_bosses`  | 0.1.0   | Four placeholder apocalypse bosses (melee, ranger, mage, summoner) with GeckoLib models, animations and spawn eggs. |
 
 ## Requirements
 
@@ -25,6 +26,8 @@ mod.
 - `sighmonk-spells` needs Iron's Spellbooks and its own build pins the same
   runtime jars. Pufferfish's Skills is optional; when it is installed the mod
   also registers the `sighmonk:spell_upgrade` reward (see below).
+- `sighmonk-bosses` needs GeckoLib 4.9.6 or newer at runtime; the build pins the
+  exact jar it compiles against.
 
 ## Install
 
@@ -163,6 +166,7 @@ sighmonk-core/            shared glue mod
 sighmonk-end/             Dragon Crystal blocks and beams
 sighmonk-summons/         summon orders and the radial order wheel
 sighmonk-spells/          Iron's Spells custom spells and spell upgrade rewards
+sighmonk-bosses/          placeholder apocalypse bosses, models and animations
 scripts/launch-pack.ps1   launches the modpack with locally built jars
 ```
 
