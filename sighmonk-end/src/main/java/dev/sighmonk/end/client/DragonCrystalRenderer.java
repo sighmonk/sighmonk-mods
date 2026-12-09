@@ -77,7 +77,8 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
                 ? Math.max(1, level.getMaxBuildHeight() - blockEntity.getBlockPos().getY())
                 : 256;
         poseStack.pushPose();
-        // renderBeaconBeam centres the beam on X and Z itself.
+        // renderBeaconBeam applies the (0.5, 0, 0.5) XZ centring itself; adding it
+        // here again puts the beam on the block corner instead of the centre.
         poseStack.translate(0.0F, 0.5F, 0.0F);
         BeaconRenderer.renderBeaconBeam(poseStack, DragonCrystalRenderTypes.beamBuffers(bufferSource),
                 BeaconRenderer.BEAM_LOCATION, partialTick, 1.0F, (long) time, 0, height, color, 0.2F, 0.25F);
