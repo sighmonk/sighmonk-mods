@@ -55,7 +55,7 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         poseStack.pushPose();
         poseStack.translate(0.5F, -0.05F, 0.5F);
-        poseStack.scale(0.45F, 0.45F, 0.45F);
+        poseStack.scale(0.6F, 0.6F, 0.6F);
         poseStack.scale(2.0F, 2.0F, 2.0F);
         poseStack.translate(0.0F, -0.5F, 0.0F);
         base.render(poseStack, consumer, packedLight, packedOverlay, color);
@@ -73,15 +73,21 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
         cube.render(poseStack, consumer, packedLight, packedOverlay, color);
         poseStack.popPose();
 
-        int height = level != null
-                ? Math.max(1, level.getMaxBuildHeight() - blockEntity.getBlockPos().getY())
-                : 256;
+        int y = blockEntity.getBlockPos().getY();
+        int upHeight = level != null ? Math.max(1, level.getMaxBuildHeight() - y) : 256;
+        int downHeight = level != null ? Math.max(0, y - level.getMinBuildHeight()) : 0;
+        MultiBufferSource beams = DragonCrystalRenderTypes.beamBuffers(bufferSource);
+
         poseStack.pushPose();
         // renderBeaconBeam applies the (0.5, 0, 0.5) XZ centring itself; adding it
         // here again puts the beam on the block corner instead of the centre.
         poseStack.translate(0.0F, 0.5F, 0.0F);
-        BeaconRenderer.renderBeaconBeam(poseStack, DragonCrystalRenderTypes.beamBuffers(bufferSource),
-                BeaconRenderer.BEAM_LOCATION, partialTick, 1.0F, (long) time, 0, height, color, 0.2F, 0.25F);
+        BeaconRenderer.renderBeaconBeam(poseStack, beams, BeaconRenderer.BEAM_LOCATION,
+                partialTick, 1.0F, (long) time, 0, upHeight, color, 0.2F, 0.25F);
+        if (downHeight > 0) {
+            BeaconRenderer.renderBeaconBeam(poseStack, beams, BeaconRenderer.BEAM_LOCATION,
+                    partialTick, 1.0F, (long) time, -downHeight, downHeight, color, 0.2F, 0.25F);
+        }
         poseStack.popPose();
     }
 
@@ -100,8 +106,9 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
     public AABB getRenderBoundingBox(DragonCrystalBlockEntity blockEntity) {
         BlockPos pos = blockEntity.getBlockPos();
         Level level = blockEntity.getLevel();
-        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0D,
-                level != null ? level.getMaxBuildHeight() : pos.getY() + 256, pos.getZ() + 1.0D);
+        double minY = level != null ? level.getMinBuildHeight() : pos.getY() - 256;
+        double maxY = level != null ? level.getMaxBuildHeight() : pos.getY() + 256;
+        return new AABB(pos.getX(), minY, pos.getZ(), pos.getX() + 1.0D, maxY, pos.getZ() + 1.0D);
     }
 
     @Override
