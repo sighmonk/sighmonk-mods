@@ -117,7 +117,7 @@ BOOKS = (
             "ribbon": "#c9a24a",
         },
         "emblem": "diamond", "bands": 2, "clasp": True, "corners": False,
-        "ribbon": False, "spine_caps": True,
+        "ribbon": False, "spine_caps": True, "badge": False,
     },
     {
         "id": "artillery_grimoire",
@@ -129,7 +129,7 @@ BOOKS = (
             "ribbon": "#b8452c",
         },
         "emblem": "flame", "bands": 2, "clasp": False, "corners": False,
-        "ribbon": False, "spine_caps": True,
+        "ribbon": False, "spine_caps": True, "badge": False,
     },
     {
         "id": "juggernaut_grimoire",
@@ -141,7 +141,7 @@ BOOKS = (
             "ribbon": "#7d2a2a",
         },
         "emblem": "cross", "bands": 3, "clasp": True, "corners": True,
-        "ribbon": False, "spine_caps": True,
+        "ribbon": False, "spine_caps": True, "badge": False,
     },
     {
         "id": "skirmisher_grimoire",
@@ -153,7 +153,7 @@ BOOKS = (
             "ribbon": "#e8d9a8",
         },
         "emblem": "wing", "bands": 2, "clasp": False, "corners": True,
-        "ribbon": True, "spine_caps": False,
+        "ribbon": True, "spine_caps": False, "badge": False,
     },
     {
         "id": "gunner_grimoire",
@@ -165,7 +165,7 @@ BOOKS = (
             "ribbon": "#a33f24",
         },
         "emblem": "crosshair", "bands": 3, "clasp": True, "corners": False,
-        "ribbon": False, "spine_caps": True,
+        "ribbon": False, "spine_caps": True, "badge": False,
     },
     {
         "id": "marksman_grimoire",
@@ -177,7 +177,7 @@ BOOKS = (
             "ribbon": "#b7cf7a",
         },
         "emblem": "leaf", "bands": 2, "clasp": False, "corners": False,
-        "ribbon": True, "spine_caps": False,
+        "ribbon": True, "spine_caps": False, "badge": False,
     },
     {
         "id": "spellslinger_grimoire",
@@ -189,7 +189,7 @@ BOOKS = (
             "ribbon": "#b47ad8",
         },
         "emblem": "star", "bands": 2, "clasp": True, "corners": False,
-        "ribbon": False, "spine_caps": True,
+        "ribbon": False, "spine_caps": True, "badge": True,
     },
     {
         "id": "archmage_grimoire",
@@ -201,7 +201,7 @@ BOOKS = (
             "ribbon": "#d8b85a",
         },
         "emblem": "eye", "bands": 4, "clasp": True, "corners": True,
-        "ribbon": True, "spine_caps": True,
+        "ribbon": True, "spine_caps": True, "badge": True,
     },
 )
 
@@ -382,6 +382,10 @@ def book_elements(book: dict) -> list[dict]:
     if book["clasp"]:
         elements.append(element("clasp", [5.7, 2.6, 11.4], [6.1, 4.4, 13.0], "metal"))
         elements.append(element("clasp_gem", [5.55, 3.2, 12.0], [5.7, 3.8, 12.4], "gem"))
+
+    if book["badge"]:
+        elements.append(element("badge", [5.7, 5.0, 4.2], [6.0, 5.8, 5.8], "metal"))
+        elements.append(element("badge_gem", [5.55, 5.2, 4.6], [5.7, 5.6, 5.4], "gem"))
 
     if book["corners"]:
         elements.append(element("corner_low", [5.7, 0, 3], [6.0, 0.7, 3.8], "metal"))
