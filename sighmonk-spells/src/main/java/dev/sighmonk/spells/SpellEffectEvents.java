@@ -6,6 +6,8 @@ import dev.sighmonk.spells.spell.PiercingVolleySpell;
 import dev.sighmonk.spells.spell.SteadyAimSpell;
 import dev.sighmonk.spells.spell.TauntSpell;
 import dev.sighmonk.spells.spell.TauntTracker;
+import dev.sighmonk.spells.spell.TrueShotSpell;
+import dev.sighmonk.spells.spell.UnendingPowderSpell;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -71,6 +73,10 @@ public final class SpellEffectEvents {
             SteadyAimSpell.clear(entity);
         } else if (effect == SighmonkSpells.PIERCING_VOLLEY_EFFECT.get()) {
             PiercingVolleySpell.clear(entity);
+        } else if (effect == SighmonkSpells.UNENDING_POWDER_EFFECT.get()) {
+            UnendingPowderSpell.clear(entity);
+        } else if (effect == SighmonkSpells.TRUE_SHOT_EFFECT.get()) {
+            TrueShotSpell.clear(entity);
         } else {
             return;
         }
