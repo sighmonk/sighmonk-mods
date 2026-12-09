@@ -1,6 +1,9 @@
 package dev.sighmonk.spells;
 
 import dev.sighmonk.spells.spell.AllForOneSpell;
+import dev.sighmonk.spells.spell.MarksmansFocusSpell;
+import dev.sighmonk.spells.spell.PiercingVolleySpell;
+import dev.sighmonk.spells.spell.SteadyAimSpell;
 import dev.sighmonk.spells.spell.TauntSpell;
 import dev.sighmonk.spells.spell.TauntTracker;
 import net.minecraft.core.Holder;
@@ -62,6 +65,12 @@ public final class SpellEffectEvents {
             if (entity instanceof Mob mob) {
                 TauntTracker.remove(mob);
             }
+        } else if (effect == SighmonkSpells.MARKSMANS_FOCUS_EFFECT.get()) {
+            MarksmansFocusSpell.clear(entity);
+        } else if (effect == SighmonkSpells.STEADY_AIM_EFFECT.get()) {
+            SteadyAimSpell.clear(entity);
+        } else if (effect == SighmonkSpells.PIERCING_VOLLEY_EFFECT.get()) {
+            PiercingVolleySpell.clear(entity);
         } else {
             return;
         }
