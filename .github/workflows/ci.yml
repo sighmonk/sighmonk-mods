@@ -35,7 +35,7 @@ jobs:
             sighmonk-summons/libs
             sighmonk-spells/libs
             sighmonk-gear/libs
-          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle') }}
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle', 'sighmonk-bosses/build.gradle') }}
 
       - run: ./gradlew build --console=plain
 

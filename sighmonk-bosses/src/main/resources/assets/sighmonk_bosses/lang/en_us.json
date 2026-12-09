@@ -1,0 +1,10 @@
+{
+  "entity.sighmonk_bosses.green_boss": "Green Boss",
+  "entity.sighmonk_bosses.blue_boss": "Blue Boss",
+  "entity.sighmonk_bosses.red_boss": "Red Boss",
+  "entity.sighmonk_bosses.purple_boss": "Purple Boss",
+  "item.sighmonk_bosses.green_boss_spawn_egg": "Green Boss Spawn Egg",
+  "item.sighmonk_bosses.blue_boss_spawn_egg": "Blue Boss Spawn Egg",
+  "item.sighmonk_bosses.red_boss_spawn_egg": "Red Boss Spawn Egg",
+  "item.sighmonk_bosses.purple_boss_spawn_egg": "Purple Boss Spawn Egg"
+}

@@ -32,7 +32,7 @@ jobs:
             sighmonk-summons/libs
             sighmonk-spells/libs
             sighmonk-gear/libs
-          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle') }}
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle', 'sighmonk-bosses/build.gradle') }}
 
       - name: Read release version
         id: version
@@ -72,7 +72,8 @@ jobs:
             sighmonk-end/build/libs/*.jar \
             sighmonk-summons/build/libs/*.jar \
             sighmonk-spells/build/libs/*.jar \
-            sighmonk-gear/build/libs/*.jar
+            sighmonk-gear/build/libs/*.jar \
+            sighmonk-bosses/build/libs/*.jar
 
       - name: Already released
         if: steps.check.outputs.exists == 'true'
