@@ -2,6 +2,7 @@ package dev.sighmonk.spells.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.sighmonk.spells.unlock.SpellUnlocks;
 import dev.sighmonk.spells.upgrade.SpellUpgrades;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.world.entity.Entity;
@@ -13,11 +14,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Applies the player's per-spell modifiers to Iron's Spells power and cast time. Mobs and summons
- * are not players, so their spells stay on the base values.
+ * Applies the player's per-spell modifiers to Iron's Spells power and cast time, and marks the
+ * spells configured in {@code gated_spells} as requiring learning. Mobs and summons are not
+ * players, so their spells stay on the base values.
  */
 @Mixin(AbstractSpell.class)
 public abstract class AbstractSpellMixin {
+    @Inject(method = "requiresLearning", at = @At("RETURN"), cancellable = true)
+    private void sighmonk$requiresLearning(CallbackInfoReturnable<Boolean> callback) {
+        if (!callback.getReturnValue()
+                && SpellUnlocks.isGated(((AbstractSpell) (Object) this).getSpellResource())) {
+            callback.setReturnValue(true);
+        }
+    }
+
     @Inject(method = "getSpellPower(ILnet/minecraft/world/entity/Entity;)F", at = @At("RETURN"), cancellable = true)
     private void sighmonk$spellPower(int level, Entity caster, CallbackInfoReturnable<Float> callback) {
         if (caster instanceof Player player) {

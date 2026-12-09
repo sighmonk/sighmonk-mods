@@ -10,7 +10,7 @@ mod.
 | `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
 | `sighmonk-end`     | `sighmonk_end`     | 0.1.6   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with full-height coloured beams, coloured particles, epic rarity and a per-colour hint. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
-| `sighmonk-spells`  | `sighmonk_spells`  | 0.6.0   | Iron's Spells custom spells plus per-player, per-spell skill upgrades. |
+| `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
 
 ## Requirements
 
@@ -106,6 +106,40 @@ the file and the offending key; they are never skipped silently. `level`, `range
 or respeccing removes exactly that reward's modifiers. The values are stored in a player attachment
 that is synced to the owner and copied on death, so scroll, spell wheel and inscription table
 tooltips show the modified numbers and a relog or death keeps them.
+
+## Spell unlock rewards
+
+`sighmonk-spells` can require a spell to be learned per player, exactly like the eldritch school.
+List it in the common config and unlock it from a skill node:
+
+```toml
+gated_spells = ["irons_spellbooks:fireball"]
+```
+
+```json
+{
+  "type": "sighmonk:spell_unlock",
+  "data": {
+    "spell": "irons_spellbooks:fireball"
+  }
+}
+```
+
+A locked spell cannot be cast from a scroll, spellbook, staff or magic sword, and the Scroll Forge
+refuses to craft it, because the mod marks it as requiring learning and Iron's Spells already
+enforces that everywhere. Unlocks are per player and per spell: the player attachment records which
+reward granted which spell, so a respec forgets only the spells whose nodes were lost and re-picking
+a node restores access without a second unlock. The learned set is rebuilt from Pufferfish's saved
+tree state on login, so a node removed while the player was offline is honoured too.
+
+Loot is not filtered. A scroll or spellbook of a gated spell still drops but stays inert until the
+player unlocks the spell; gating `allow_looting` would make the spell unobtainable from loot
+entirely, which the pack does not need.
+
+`/learnSpell learn <id>` still works for admins. `/sighmonk-spells unlocks list [player]`,
+`/sighmonk-spells unlocks grant <player> <spell>` and `/sighmonk-spells unlocks revoke <player> <spell>`
+exist for debugging and migrations; a manual revoke of a spell that a taken node still grants is
+re-applied on the next reward update.
 
 ## Releases
 
