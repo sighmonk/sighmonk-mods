@@ -11,9 +11,20 @@
   "spell.sighmonk_spells.steady_aim.guide": "Steady a firearm for 20 seconds: tighter spread, faster fire and reloads, and no in-air accuracy penalty.",
   "spell.sighmonk_spells.piercing_volley": "Piercing Volley",
   "spell.sighmonk_spells.piercing_volley.guide": "For 10 seconds your arrows and other projectiles hit harder, scaling with level and spell power.",
+  "spell.sighmonk_spells.quick_hands": "Quick Hands",
+  "spell.sighmonk_spells.quick_hands.guide": "For 6 seconds every firearm reload finishes on the next tick. Ammo is still consumed.",
+  "spell.sighmonk_spells.quick_hands.effect": "Reloads finish on the next tick",
+  "spell.sighmonk_spells.unending_powder": "Unending Powder",
+  "spell.sighmonk_spells.unending_powder.guide": "For 8 seconds your shots do not consume ammunition and cycle 15% faster.",
+  "spell.sighmonk_spells.unending_powder.effect": "Shots do not consume ammunition",
+  "spell.sighmonk_spells.true_shot": "True Shot",
+  "spell.sighmonk_spells.true_shot.guide": "For 6 seconds draw speed doubles and arrows fly 20% faster. A short, sharper counterpart to Marksman's Focus.",
   "effect.sighmonk_spells.all_for_one": "All for One",
   "effect.sighmonk_spells.taunt": "Taunt",
   "effect.sighmonk_spells.marksmans_focus": "Marksman's Focus",
   "effect.sighmonk_spells.steady_aim": "Steady Aim",
-  "effect.sighmonk_spells.piercing_volley": "Piercing Volley"
+  "effect.sighmonk_spells.piercing_volley": "Piercing Volley",
+  "effect.sighmonk_spells.quick_hands": "Quick Hands",
+  "effect.sighmonk_spells.unending_powder": "Unending Powder",
+  "effect.sighmonk_spells.true_shot": "True Shot"
 }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" fill="#2B1A12"/>
+  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#180D08" stroke-width="1.5"/>
+
+  <!-- flame -->
+  <path d="M23.4 22.6q7.2-6.6 2.8-13.4-1.6 4.2-4.4 5.2 1.2-5.4-2.4-9.4.4 6.4-3.2 9.2-3.6 2.8-1.2 6.4 1.6 2.4 3.6 2.6z"
+        fill="#E07A3A" stroke="#7E3A16" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M23 20.8q4.2-4.4 1.6-9-1.2 3-3 3.8.8-3.8-1.6-6.6 0 4.6-2.4 6.4-2 1.8-.6 3.8 1 1.4 2.2 1.6z"
+        fill="#F2C14E"/>
+
+  <!-- bullet -->
+  <rect x="7.4" y="13.4" width="8" height="14" rx="3.4" fill="#E3C268" stroke="#7A5A18" stroke-width="0.9"/>
+  <path d="M7.8 17.2h7.2" stroke="#F8EDC4" stroke-width="1.5"/>
+  <path d="M9.8 13.4 11.4 9.4l1.6 4z" fill="#F8EDC4"/>
+</svg>
