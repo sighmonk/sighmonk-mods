@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "sighmonk_gear:item/juggernaut_grimoire_model",
+    "textures": {
+      "0": "sighmonk_gear:item/juggernaut_grimoire",
+      "particle": "sighmonk_gear:item/juggernaut_grimoire"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "sighmonk_gear:item/juggernaut_grimoire_icon"
+      }
+    }
+  }
+}

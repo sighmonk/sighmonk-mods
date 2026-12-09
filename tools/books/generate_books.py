@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""Generate the eight signature spellbook item models and 64x64 textures.
+
+The books are plain 3D item models: the Curios belt view uses
+io.redspace.ironsspellbooks.render.SpellBookCurioRenderer, which renders the
+item model with ItemDisplayContext.FIXED. Keeping the geometry inside Iron's
+belt envelope (x 6..10, y 0..7, z 3..13) preserves that renderer's transform.
+
+Run from anywhere:
+    python tools/books/generate_books.py
+    python tools/books/generate_books.py --check
+    python tools/books/generate_books.py --preview preview.png
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import struct
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "sighmonk-gear" / "src" / "main" / "resources" / "assets" / "sighmonk_gear"
+MODELS = ASSETS / "models" / "item"
+TEXTURES = ASSETS / "textures" / "item"
+
+TEXTURE_SIZE = 64
+FACES = ("north", "south", "east", "west", "up", "down")
+
+# Fixed atlas layout. Each region is sized for the face it serves; metal, gem
+# and ribbon are shared by every small accessory cube.
+REGIONS = {
+    "cover_front": (0, 0, 10, 7),
+    "cover_back": (12, 0, 10, 7),
+    "cover_short": (24, 0, 1, 7),
+    "cover_long": (26, 0, 1, 10),
+    "spine_top": (38, 0, 2, 10),
+    "spine_side": (42, 0, 10, 1),
+    "spine_end": (54, 0, 2, 1),
+    "pages_main": (0, 10, 8, 5),
+    "pages_short": (10, 10, 2, 5),
+    "pages_long": (14, 10, 2, 8),
+    "metal": (18, 10, 8, 8),
+    "gem": (28, 10, 4, 4),
+    "ribbon": (34, 10, 4, 4),
+}
+
+# 7x5 emblem bitmaps. g = gem, l = gem highlight, d = gem shadow, m = metal.
+EMBLEMS = {
+    "diamond": (
+        "...l...",
+        "..lgl..",
+        ".lgggd.",
+        "..dgd..",
+        "...d...",
+    ),
+    "flame": (
+        "...l...",
+        "..lgl..",
+        ".lgggl.",
+        ".lgddl.",
+        "..ddd..",
+    ),
+    "cross": (
+        "...l...",
+        "...g...",
+        "lgggggl",
+        "...d...",
+        "...d...",
+    ),
+    "wing": (
+        ".l...l.",
+        "lgl.lgl",
+        "lgglggl",
+        ".dg.gd.",
+        "..d.d..",
+    ),
+    "crosshair": (
+        ".l.l.l.",
+        "..lgl..",
+        "llgggll",
+        "..dgd..",
+        ".d.d.d.",
+    ),
+    "leaf": (
+        "...l...",
+        "..lgl..",
+        ".lgggd.",
+        "..dgd..",
+        "...d...",
+    ),
+    "star": (
+        "...l...",
+        ".l.g.l.",
+        "..lgl..",
+        ".d.g.d.",
+        "...d...",
+    ),
+    "eye": (
+        "..lll..",
+        ".lgggl.",
+        "lgdgdgl",
+        ".lgggl.",
+        "..ddd..",
+    ),
+}
+
+BOOKS = (
+    {
+        "id": "fighter_grimoire",
+        "palette": {
+            "leather": "#5a1f22", "leather_light": "#7d3033", "leather_dark": "#361013",
+            "metal": "#7d7d84", "metal_light": "#bcbcc6", "metal_dark": "#46464d",
+            "pages": "#d8c9a3", "pages_line": "#b7a579",
+            "gem": "#c23446", "gem_light": "#f06a7a", "gem_dark": "#741824",
+            "ribbon": "#c9a24a",
+        },
+        "emblem": "diamond", "bands": 2, "clasp": True, "corners": False,
+        "ribbon": False, "spine_caps": True, "badge": False,
+    },
+    {
+        "id": "artillery_grimoire",
+        "palette": {
+            "leather": "#2c2a2b", "leather_light": "#494547", "leather_dark": "#171516",
+            "metal": "#a9773a", "metal_light": "#d8a75e", "metal_dark": "#6a4720",
+            "pages": "#d6c29a", "pages_line": "#b39f75",
+            "gem": "#d9662a", "gem_light": "#f7a45a", "gem_dark": "#823312",
+            "ribbon": "#b8452c",
+        },
+        "emblem": "flame", "bands": 2, "clasp": False, "corners": False,
+        "ribbon": False, "spine_caps": True, "badge": False,
+    },
+    {
+        "id": "juggernaut_grimoire",
+        "palette": {
+            "leather": "#4a1719", "leather_light": "#6d2528", "leather_dark": "#2a0b0d",
+            "metal": "#5c5f66", "metal_light": "#8f939c", "metal_dark": "#34363b",
+            "pages": "#cfc0a0", "pages_line": "#a99876",
+            "gem": "#8f2230", "gem_light": "#c34a56", "gem_dark": "#4e0f17",
+            "ribbon": "#7d2a2a",
+        },
+        "emblem": "cross", "bands": 3, "clasp": True, "corners": True,
+        "ribbon": False, "spine_caps": True, "badge": False,
+    },
+    {
+        "id": "skirmisher_grimoire",
+        "palette": {
+            "leather": "#a97b4a", "leather_light": "#cf9f66", "leather_dark": "#704e2b",
+            "metal": "#b08b3f", "metal_light": "#e3c46c", "metal_dark": "#755c25",
+            "pages": "#eadcb9", "pages_line": "#c9b98d",
+            "gem": "#d1a83e", "gem_light": "#f4db7d", "gem_dark": "#8a6a1d",
+            "ribbon": "#e8d9a8",
+        },
+        "emblem": "wing", "bands": 2, "clasp": False, "corners": True,
+        "ribbon": True, "spine_caps": False, "badge": False,
+    },
+    {
+        "id": "gunner_grimoire",
+        "palette": {
+            "leather": "#3a3732", "leather_light": "#57534c", "leather_dark": "#211f1c",
+            "metal": "#9a7a43", "metal_light": "#d1ab62", "metal_dark": "#5f4a24",
+            "pages": "#d9c79f", "pages_line": "#b5a277",
+            "gem": "#d97a2e", "gem_light": "#ffb35b", "gem_dark": "#7e3c10",
+            "ribbon": "#a33f24",
+        },
+        "emblem": "crosshair", "bands": 3, "clasp": True, "corners": False,
+        "ribbon": False, "spine_caps": True, "badge": False,
+    },
+    {
+        "id": "marksman_grimoire",
+        "palette": {
+            "leather": "#35502f", "leather_light": "#507848", "leather_dark": "#1e2f1a",
+            "metal": "#7e6a3a", "metal_light": "#b09655", "metal_dark": "#4e401f",
+            "pages": "#ded1ac", "pages_line": "#b9aa7f",
+            "gem": "#6f9e3f", "gem_light": "#a8d66a", "gem_dark": "#3d5f1d",
+            "ribbon": "#b7cf7a",
+        },
+        "emblem": "leaf", "bands": 2, "clasp": False, "corners": False,
+        "ribbon": True, "spine_caps": False, "badge": False,
+    },
+    {
+        "id": "spellslinger_grimoire",
+        "palette": {
+            "leather": "#2d2a52", "leather_light": "#49447a", "leather_dark": "#181631",
+            "metal": "#8b8fa3", "metal_light": "#c7cbe0", "metal_dark": "#505468",
+            "pages": "#d7cbe6", "pages_line": "#b5a6ca",
+            "gem": "#8d4fc4", "gem_light": "#c08ff0", "gem_dark": "#4f2675",
+            "ribbon": "#b47ad8",
+        },
+        "emblem": "star", "bands": 2, "clasp": True, "corners": False,
+        "ribbon": False, "spine_caps": True, "badge": True,
+    },
+    {
+        "id": "archmage_grimoire",
+        "palette": {
+            "leather": "#241d3e", "leather_light": "#3e3564", "leather_dark": "#120e21",
+            "metal": "#b08d3f", "metal_light": "#e7c96f", "metal_dark": "#715823",
+            "pages": "#d8cde4", "pages_line": "#b3a6c6",
+            "gem": "#3fb8b0", "gem_light": "#82e8df", "gem_dark": "#1b6b66",
+            "ribbon": "#d8b85a",
+        },
+        "emblem": "eye", "bands": 4, "clasp": True, "corners": True,
+        "ribbon": True, "spine_caps": True, "badge": True,
+    },
+)
+
+
+class Canvas:
+    def __init__(self, width: int, height: int):
+        self.width = width
+        self.height = height
+        self.pixels = [[(0, 0, 0, 0)] * width for _ in range(height)]
+
+    def pixel(self, x: int, y: int, color: str) -> None:
+        if 0 <= x < self.width and 0 <= y < self.height:
+            self.pixels[y][x] = hex_to_rgba(color)
+
+    def rect(self, x: int, y: int, w: int, h: int, color: str) -> None:
+        rgba = hex_to_rgba(color)
+        for py in range(y, y + h):
+            for px in range(x, x + w):
+                if 0 <= px < self.width and 0 <= py < self.height:
+                    self.pixels[py][px] = rgba
+
+    def border(self, x: int, y: int, w: int, h: int, color: str) -> None:
+        self.rect(x, y, w, 1, color)
+        self.rect(x, y + h - 1, w, 1, color)
+        self.rect(x, y, 1, h, color)
+        self.rect(x + w - 1, y, 1, h, color)
+
+    def region(self, name: str) -> tuple[int, int, int, int]:
+        return REGIONS[name]
+
+
+def hex_to_rgba(value: str) -> tuple[int, int, int, int]:
+    value = value.lstrip("#")
+    return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16), 255)
+
+
+def panel(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict, emblem: str | None) -> None:
+    canvas.rect(x, y, w, h, palette["leather"])
+    canvas.border(x, y, w, h, palette["leather_dark"])
+    if w > 2 and h > 2:
+        canvas.rect(x + 1, y + 1, w - 2, 1, palette["leather_light"])
+        canvas.rect(x + 1, y + 1, 1, h - 2, palette["leather_light"])
+        canvas.rect(x + 2, y + 2, w - 4, 1, palette["leather_dark"])
+    if emblem:
+        draw_emblem(canvas, x + (w - 7) // 2, y + (h - 5) // 2, palette, emblem)
+
+
+def draw_emblem(canvas: Canvas, x: int, y: int, palette: dict, emblem: str) -> None:
+    colors = {
+        "g": palette["gem"],
+        "l": palette["gem_light"],
+        "d": palette["gem_dark"],
+        "m": palette["metal_light"],
+    }
+    for row_index, row in enumerate(EMBLEMS[emblem]):
+        for column_index, symbol in enumerate(row):
+            if symbol in colors:
+                canvas.pixel(x + column_index, y + row_index, colors[symbol])
+
+
+def paint_pages(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict, lines: bool) -> None:
+    canvas.rect(x, y, w, h, palette["pages"])
+    canvas.border(x, y, w, h, palette["pages_line"])
+    if lines:
+        for py in range(y + 2, y + h - 2, 2):
+            canvas.rect(x + 1, py, w - 2, 1, palette["pages_line"])
+
+
+def paint_metal(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict) -> None:
+    canvas.rect(x, y, w, h, palette["metal"])
+    canvas.border(x, y, w, h, palette["metal_dark"])
+    canvas.rect(x + 1, y + 1, w - 2, 1, palette["metal_light"])
+    canvas.rect(x + 1, y + 1, 1, h - 2, palette["metal_light"])
+    if w >= 4 and h >= 4:
+        canvas.pixel(x + w // 2, y + h // 2, palette["metal_dark"])
+
+
+def paint_gem(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict) -> None:
+    canvas.rect(x, y, w, h, palette["gem"])
+    canvas.border(x, y, w, h, palette["gem_dark"])
+    canvas.rect(x + 1, y + 1, max(1, w - 3), 1, palette["gem_light"])
+
+
+def paint_ribbon(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict) -> None:
+    canvas.rect(x, y, w, h, palette["ribbon"])
+    canvas.border(x, y, w, h, palette["leather_dark"])
+
+
+def paint_texture(book: dict) -> Canvas:
+    palette = book["palette"]
+    canvas = Canvas(TEXTURE_SIZE, TEXTURE_SIZE)
+
+    panel(canvas, *REGIONS["cover_front"], palette, book["emblem"])
+    panel(canvas, *REGIONS["cover_back"], palette, book["emblem"])
+
+    canvas.rect(*REGIONS["cover_short"], palette["leather"])
+    canvas.border(*REGIONS["cover_short"], palette["leather_dark"])
+
+    canvas.rect(*REGIONS["cover_long"], palette["leather"])
+    canvas.border(*REGIONS["cover_long"], palette["leather_dark"])
+
+    x, y, w, h = REGIONS["spine_top"]
+    canvas.rect(x, y, w, h, palette["leather"])
+    canvas.border(x, y, w, h, palette["leather_dark"])
+    band_positions = {2: (2, 7), 3: (1, 4, 7), 4: (1, 3, 6, 8)}[book["bands"]]
+    for position in band_positions:
+        canvas.rect(x, y + position, w, 1, palette["metal_light"])
+        canvas.rect(x, y + position + 1, w, 1, palette["metal_dark"])
+
+    canvas.rect(*REGIONS["spine_side"], palette["leather"])
+    canvas.border(*REGIONS["spine_side"], palette["leather_dark"])
+    canvas.rect(*REGIONS["spine_end"], palette["leather_dark"])
+
+    paint_pages(canvas, *REGIONS["pages_main"], palette, lines=True)
+    paint_pages(canvas, *REGIONS["pages_short"], palette, lines=False)
+    paint_pages(canvas, *REGIONS["pages_long"], palette, lines=False)
+
+    paint_metal(canvas, *REGIONS["metal"], palette)
+    paint_gem(canvas, *REGIONS["gem"], palette)
+    paint_ribbon(canvas, *REGIONS["ribbon"], palette)
+
+    return canvas
+
+
+def face_region(material: str, face: str) -> str:
+    if material in ("cover_front", "cover_back"):
+        if face in ("west", "east"):
+            return "cover_front" if material == "cover_front" else "cover_back"
+        if face in ("north", "south"):
+            return "cover_short"
+        return "cover_long"
+    if material == "spine":
+        if face in ("west", "east"):
+            return "spine_side"
+        if face in ("north", "south"):
+            return "spine_end"
+        return "spine_top"
+    if material == "pages":
+        if face in ("west", "east"):
+            return "pages_main"
+        if face in ("north", "south"):
+            return "pages_short"
+        return "pages_long"
+    return material
+
+
+def element(name: str, start: list[float], end: list[float], material: str) -> dict:
+    faces = {}
+    for face in FACES:
+        region = face_region(material, face)
+        x, y, w, h = REGIONS[region]
+        faces[face] = {"uv": [x, y, x + w, y + h], "texture": "#0"}
+    return {
+        "name": name,
+        "from": start,
+        "to": end,
+        "faces": faces,
+    }
+
+
+def book_elements(book: dict) -> list[dict]:
+    elements = [
+        element("back_cover", [9, 0, 3], [10, 7, 13], "cover_back"),
+        element("front_cover", [6, 0, 3], [7, 7, 13], "cover_front"),
+        element("spine", [7, 6, 3], [9, 7, 13], "spine"),
+        element("pages", [7, 1, 4], [9, 6, 12], "pages"),
+    ]
+
+    band_positions = {2: (4.0, 10.0), 3: (4.0, 7.5, 11.0), 4: (3.5, 6.0, 8.5, 11.5)}[book["bands"]]
+    for index, position in enumerate(band_positions):
+        elements.append(element(
+            f"spine_band_{index}", [7, 7, position], [9, 7.4, position + 0.8], "metal"))
+
+    if book["spine_caps"]:
+        elements.append(element("spine_cap_bottom", [7, 7, 3], [9, 7.3, 3.6], "metal"))
+        elements.append(element("spine_cap_top", [7, 7, 12.4], [9, 7.3, 13], "metal"))
+
+    if book["clasp"]:
+        elements.append(element("clasp", [5.7, 2.6, 11.4], [6.1, 4.4, 13.0], "metal"))
+        elements.append(element("clasp_gem", [5.55, 3.2, 12.0], [5.7, 3.8, 12.4], "gem"))
+
+    if book["badge"]:
+        elements.append(element("badge", [5.7, 5.0, 4.2], [6.0, 5.8, 5.8], "metal"))
+        elements.append(element("badge_gem", [5.55, 5.2, 4.6], [5.7, 5.6, 5.4], "gem"))
+
+    if book["corners"]:
+        elements.append(element("corner_low", [5.7, 0, 3], [6.0, 0.7, 3.8], "metal"))
+        elements.append(element("corner_high", [5.7, 6.3, 12.2], [6.0, 7, 13], "metal"))
+        elements.append(element("corner_back_low", [10, 0, 3], [10.3, 0.7, 3.8], "metal"))
+        elements.append(element("corner_back_high", [10, 6.3, 12.2], [10.3, 7, 13], "metal"))
+
+    if book["ribbon"]:
+        elements.append(element("ribbon", [7.5, -1.0, 12.0], [8.5, 0, 13.0], "ribbon"))
+
+    return elements
+
+
+def book_base_model(book: dict) -> dict:
+    return {
+        "credit": "Generated by tools/books/generate_books.py",
+        "texture_size": [TEXTURE_SIZE, TEXTURE_SIZE],
+        "elements": book_elements(book),
+        "display": {
+            "ground": {
+                "rotation": [-90, 0, 0],
+                "translation": [0, 0, -4],
+                "scale": [0.5, 0.5, 0.5],
+            },
+            "thirdperson_righthand": {
+                "rotation": [90, 180, 0],
+                "translation": [0, -2, 2],
+                "scale": [0.625, 0.625, 0.625],
+            },
+            "thirdperson_lefthand": {
+                "rotation": [90, 180, 0],
+                "translation": [0, -2, 2],
+                "scale": [0.625, 0.625, 0.625],
+            },
+            "firstperson_righthand": {
+                "rotation": [-137, 10, 90],
+                "translation": [-4.25, 2, -3.75],
+                "scale": [0.625, 0.625, 0.625],
+            },
+            "firstperson_lefthand": {
+                "rotation": [-137, 10, -90],
+                "translation": [4.25, 2, -3.25],
+                "scale": [0.625, 0.625, 0.625],
+            },
+            "head": {
+                "rotation": [0, 0, -90],
+                "translation": [4, 8.5, 0],
+                "scale": [0.625, 0.625, 0.625],
+            },
+        },
+        "gui_light": "front",
+    }
+
+
+def book_item_model(book: dict) -> dict:
+    return {
+        "parent": "minecraft:item/handheld",
+        "loader": "neoforge:separate_transforms",
+        "base": {
+            "parent": f"sighmonk_gear:item/{book['id']}_model",
+            "textures": {
+                "0": f"sighmonk_gear:item/{book['id']}",
+                "particle": f"sighmonk_gear:item/{book['id']}",
+            },
+        },
+        "perspectives": {
+            "gui": {
+                "parent": "minecraft:item/generated",
+                "textures": {
+                    "layer0": f"sighmonk_gear:item/{book['id']}_icon",
+                },
+            },
+        },
+    }
+
+
+def paint_icon(book: dict) -> Canvas:
+    palette = book["palette"]
+    canvas = Canvas(16, 16)
+
+    # Cover, spine and page block, centred and readable at 16 px.
+    canvas.rect(3, 2, 10, 12, palette["leather_dark"])
+    canvas.rect(4, 3, 8, 10, palette["leather"])
+    canvas.rect(4, 3, 1, 10, palette["leather_light"])
+    canvas.rect(11, 3, 2, 10, palette["pages"])
+    canvas.rect(11, 3, 2, 1, palette["pages_line"])
+    canvas.rect(11, 7, 2, 1, palette["pages_line"])
+    canvas.rect(11, 11, 2, 1, palette["pages_line"])
+
+    # Metal clasp or corner hint.
+    if book["clasp"]:
+        canvas.rect(10, 6, 3, 3, palette["metal_dark"])
+        canvas.rect(10, 6, 3, 1, palette["metal_light"])
+        canvas.pixel(11, 7, palette["gem"])
+    elif book["corners"]:
+        canvas.pixel(4, 3, palette["metal_light"])
+        canvas.pixel(11, 11, palette["metal_light"])
+
+    emblem = EMBLEMS[book["emblem"]]
+    emblem_x = 4 + (7 - len(emblem[0])) // 2
+    emblem_y = 3 + (10 - len(emblem)) // 2
+    colors = {
+        "g": palette["gem"],
+        "l": palette["gem_light"],
+        "d": palette["gem_dark"],
+        "m": palette["metal_light"],
+    }
+    for row_index, row in enumerate(emblem):
+        for column_index, symbol in enumerate(row):
+            if symbol in colors:
+                canvas.pixel(emblem_x + column_index, emblem_y + row_index, colors[symbol])
+
+    return canvas
+
+
+
+def write_png(path: Path, canvas: Canvas, scale: int = 1) -> None:
+    width = canvas.width * scale
+    height = canvas.height * scale
+    rows = []
+    for y in range(canvas.height):
+        row = bytearray()
+        for x in range(canvas.width):
+            pixel = canvas.pixels[y][x]
+            for _ in range(scale):
+                row.extend(pixel)
+        for _ in range(scale):
+            rows.append(bytes(row))
+    raw = b"".join(b"\x00" + row for row in rows)
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as handle:
+        handle.write(b"\x89PNG\r\n\x1a\n")
+        handle.write(chunk(b"IHDR", header))
+        handle.write(chunk(b"IDAT", zlib.compress(raw, 9)))
+        handle.write(chunk(b"IEND", b""))
+
+
+def validate() -> list[str]:
+    problems = []
+    models: dict[str, dict] = {}
+    for book in BOOKS:
+        base = book_base_model(book)
+        models[book["id"]] = base
+        wrapper = book_item_model(book)
+
+        if wrapper["base"]["parent"] != f"sighmonk_gear:item/{book['id']}_model":
+            problems.append(f"{book['id']}: bad base model reference")
+        if wrapper["perspectives"]["gui"]["textures"]["layer0"] != \
+                f"sighmonk_gear:item/{book['id']}_icon":
+            problems.append(f"{book['id']}: bad GUI icon reference")
+
+        for item in base["elements"]:
+            start, end = item["from"], item["to"]
+            if not all(a < b for a, b in zip(start, end)):
+                problems.append(f"{book['id']}: element {item['name']} has non-positive size")
+            for face, data in item["faces"].items():
+                u1, v1, u2, v2 = data["uv"]
+                if not (0 <= u1 < u2 <= TEXTURE_SIZE and 0 <= v1 < v2 <= TEXTURE_SIZE):
+                    problems.append(
+                        f"{book['id']}: {item['name']}.{face} UV out of bounds {data['uv']}")
+                if data["texture"] != "#0":
+                    problems.append(f"{book['id']}: {item['name']}.{face} bad texture key")
+
+    if len(models) != len(BOOKS):
+        problems.append("duplicate book ids")
+
+    regions = list(REGIONS.values())
+    for index, first in enumerate(regions):
+        x1, y1, w1, h1 = first
+        for second in regions[index + 1:]:
+            x2, y2, w2, h2 = second
+            if x1 < x2 + w2 and x2 < x1 + w1 and y1 < y2 + h2 and y2 < y1 + h1:
+                problems.append(f"atlas regions overlap: {first} and {second}")
+
+    for book in BOOKS:
+        for name in (f"{book['id']}.png", f"{book['id']}_icon.png"):
+            if not (TEXTURES / name).exists():
+                problems.append(f"missing texture {name}")
+
+    return problems
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="validate without writing")
+    parser.add_argument("--preview", type=Path, help="write an upscaled contact sheet")
+    args = parser.parse_args()
+
+    if not args.check:
+        MODELS.mkdir(parents=True, exist_ok=True)
+        TEXTURES.mkdir(parents=True, exist_ok=True)
+        for book in BOOKS:
+            base_path = MODELS / f"{book['id']}_model.json"
+            item_path = MODELS / f"{book['id']}.json"
+            base_path.write_text(json.dumps(book_base_model(book), indent=2) + "\n", encoding="utf-8")
+            item_path.write_text(json.dumps(book_item_model(book), indent=2) + "\n", encoding="utf-8")
+            write_png(TEXTURES / f"{book['id']}.png", paint_texture(book))
+            write_png(TEXTURES / f"{book['id']}_icon.png", paint_icon(book))
+            print(f"wrote {item_path.relative_to(ROOT)}, base model and textures")
+
+
+    if args.preview:
+        sheet = Canvas(TEXTURE_SIZE * 4, TEXTURE_SIZE * 2)
+        for index, book in enumerate(BOOKS):
+            texture = paint_texture(book)
+            offset_x = (index % 4) * TEXTURE_SIZE
+            offset_y = (index // 4) * TEXTURE_SIZE
+            for y in range(TEXTURE_SIZE):
+                for x in range(TEXTURE_SIZE):
+                    sheet.pixels[offset_y + y][offset_x + x] = texture.pixels[y][x]
+        write_png(args.preview, sheet, scale=4)
+        print(f"wrote preview {args.preview}")
+
+    problems = validate()
+    if problems:
+        for problem in problems:
+            print(f"FAIL: {problem}")
+        raise SystemExit(1)
+    print(f"OK: {len(BOOKS)} books, {len(REGIONS)} atlas regions")
+
+
+if __name__ == "__main__":
+    main()
