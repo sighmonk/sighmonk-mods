@@ -1,0 +1,19 @@
+{
+  "item.sighmonk_gear.fighter_grimoire": "Fighter's Grimoire",
+  "item.sighmonk_gear.artillery_grimoire": "Artillery Grimoire",
+  "item.sighmonk_gear.juggernaut_grimoire": "Juggernaut's Grimoire",
+  "item.sighmonk_gear.skirmisher_grimoire": "Skirmisher's Grimoire",
+  "item.sighmonk_gear.gunner_grimoire": "Gunner's Grimoire",
+  "item.sighmonk_gear.marksman_grimoire": "Marksman's Grimoire",
+  "item.sighmonk_gear.spellslinger_grimoire": "Spellslinger's Grimoire",
+  "item.sighmonk_gear.archmage_grimoire": "Archmage's Grimoire",
+
+  "tooltip.sighmonk_gear.fighter_grimoire.flavour": "Blood answers blood.",
+  "tooltip.sighmonk_gear.artillery_grimoire.flavour": "Loud enough to wake the dead.",
+  "tooltip.sighmonk_gear.juggernaut_grimoire.flavour": "Heavy pages for heavy hands.",
+  "tooltip.sighmonk_gear.skirmisher_grimoire.flavour": "Light feet, lighter spells.",
+  "tooltip.sighmonk_gear.gunner_grimoire.flavour": "Powder, lead, and a little lightning.",
+  "tooltip.sighmonk_gear.marksman_grimoire.flavour": "The hunt reads its own book.",
+  "tooltip.sighmonk_gear.spellslinger_grimoire.flavour": "Every page a spell, every spell a round.",
+  "tooltip.sighmonk_gear.archmage_grimoire.flavour": "The last page is always the same: yours."
+}
