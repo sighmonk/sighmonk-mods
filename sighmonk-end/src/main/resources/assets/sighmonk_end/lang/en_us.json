@@ -7,5 +7,8 @@
   "item.sighmonk_end.dragon_crystal_green": "Green Dragon Crystal",
   "item.sighmonk_end.dragon_crystal_blue": "Blue Dragon Crystal",
   "item.sighmonk_end.dragon_crystal_purple": "Purple Dragon Crystal",
-  "item.sighmonk_end.dragon_crystal.desc": "Seems like it is used for summoning, rebirth or revival."
+  "item.sighmonk_end.dragon_crystal_red.desc": "Seems like it is used for resurrection...",
+  "item.sighmonk_end.dragon_crystal_green.desc": "Seems like it is used for summoning...",
+  "item.sighmonk_end.dragon_crystal_blue.desc": "Seems like it is used for rebirth...",
+  "item.sighmonk_end.dragon_crystal_purple.desc": "Seems like it is used for revival..."
 }
