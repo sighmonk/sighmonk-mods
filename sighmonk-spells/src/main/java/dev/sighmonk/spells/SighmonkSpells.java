@@ -14,6 +14,8 @@ import dev.sighmonk.spells.spell.SteadyAimSpell;
 import dev.sighmonk.spells.spell.TauntSpell;
 import dev.sighmonk.spells.spell.TrueShotSpell;
 import dev.sighmonk.spells.spell.UnendingPowderSpell;
+import dev.sighmonk.spells.upgrade.SpellUpgradeReward;
+import dev.sighmonk.spells.upgrade.SpellUpgrades;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -76,8 +78,13 @@ public final class SighmonkSpells {
     public SighmonkSpells(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
         SPELLS.register(modEventBus);
         EFFECTS.register(modEventBus);
+        SpellUpgrades.register(modEventBus);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,
                 SighmonkSpellsConfig.SPEC);
+        if (ModList.get().isLoaded("puffish_skills")) {
+            SpellUpgradeReward.register();
+            LOGGER.info("Spell upgrade skill rewards enabled");
+        }
         if (ModList.get().isLoaded("irons_artifice")) {
             NeoForge.EVENT_BUS.register(IronsArtificeCompat.class);
             LOGGER.info("Iron's Arms 'n Artifice compatibility enabled");
