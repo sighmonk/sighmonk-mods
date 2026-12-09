@@ -9,13 +9,16 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 
 public class DragonCrystalItem extends BlockItem {
-    public DragonCrystalItem(Block block, Properties properties) {
+    private final String descriptionKey;
+
+    public DragonCrystalItem(Block block, DragonCrystalColor color, Properties properties) {
         super(block, properties);
+        this.descriptionKey = "item." + SighmonkEnd.MOD_ID + "." + color.itemId() + ".desc";
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.sighmonk_end.dragon_crystal.desc")
+        tooltip.add(Component.translatable(descriptionKey)
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         super.appendHoverText(stack, context, tooltip, flag);
     }
