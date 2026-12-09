@@ -2,9 +2,13 @@ package dev.sighmonk.spells;
 
 import com.mojang.logging.LogUtils;
 import dev.sighmonk.spells.effect.AllForOneEffect;
+import dev.sighmonk.spells.effect.RangedBuffEffect;
 import dev.sighmonk.spells.effect.TauntEffect;
 import dev.sighmonk.spells.spell.AllForOneSpell;
 import dev.sighmonk.spells.spell.CastleSpell;
+import dev.sighmonk.spells.spell.MarksmansFocusSpell;
+import dev.sighmonk.spells.spell.PiercingVolleySpell;
+import dev.sighmonk.spells.spell.SteadyAimSpell;
 import dev.sighmonk.spells.spell.TauntSpell;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
@@ -36,6 +40,20 @@ public final class SighmonkSpells {
             EFFECTS.register("all_for_one", AllForOneEffect::new);
     public static final DeferredHolder<MobEffect, TauntEffect> TAUNT_EFFECT =
             EFFECTS.register("taunt", TauntEffect::new);
+
+    public static final DeferredHolder<MobEffect, RangedBuffEffect> MARKSMANS_FOCUS_EFFECT =
+            EFFECTS.register("marksmans_focus", () -> new RangedBuffEffect(0x9BCB5A));
+    public static final DeferredHolder<MobEffect, RangedBuffEffect> STEADY_AIM_EFFECT =
+            EFFECTS.register("steady_aim", () -> new RangedBuffEffect(0xE0B65A));
+    public static final DeferredHolder<MobEffect, RangedBuffEffect> PIERCING_VOLLEY_EFFECT =
+            EFFECTS.register("piercing_volley", () -> new RangedBuffEffect(0x7FB2D9));
+
+    public static final DeferredHolder<AbstractSpell, MarksmansFocusSpell> MARKSMANS_FOCUS =
+            SPELLS.register("marksmans_focus", MarksmansFocusSpell::new);
+    public static final DeferredHolder<AbstractSpell, SteadyAimSpell> STEADY_AIM =
+            SPELLS.register("steady_aim", SteadyAimSpell::new);
+    public static final DeferredHolder<AbstractSpell, PiercingVolleySpell> PIERCING_VOLLEY =
+            SPELLS.register("piercing_volley", PiercingVolleySpell::new);
 
     public SighmonkSpells(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
         SPELLS.register(modEventBus);

@@ -32,6 +32,21 @@ def devLibs = [
                 name  : 'irons_lib-1.21.1-2.4.0.jar',
                 url   : 'https://mediafilez.forgecdn.net/files/9687/938/irons_lib-1.21.1-2.4.0.jar',
                 sha512: '48d6996d935be45c6da1013a493559fcc781d994662e4d51b8bf2086ae77e80f92831b885c5f413fd2640bad15b32abd935af327daabc9e8497dae1ec12027ed'
+        ],
+        [
+                name  : 'irons_artifice-1.21.1-1.2.0.jar',
+                url   : 'https://cdn.modrinth.com/data/yOy4oSzi/versions/ulTMIOdu/irons_artifice-1.21.1-1.2.0.jar',
+                sha512: 'f46bb3a07f7f3c7aeca7e288d526b4b69062f82503b1e008438338a6122d3ef5270b72ff5a964e992d3a079d5ee6366887e0dc890c933fe92af23d556804057f'
+        ],
+        [
+                name  : 'ApothicAttributes-1.21.1-2.11.0.jar',
+                url   : 'https://cdn.modrinth.com/data/DGaH8Rh0/versions/64fZbLnj/ApothicAttributes-1.21.1-2.11.0.jar',
+                sha512: '568580e68016161151fc0254fb0da949b42cf285fa2bf7c3aec1cd320405c430483e9eb990aaddef537bfac4aa4beb21db82fbff9249131e05b15063b6839611'
+        ],
+        [
+                name  : 'Placebo-1.21.1-9.9.4.jar',
+                url   : 'https://cdn.modrinth.com/data/tCkE8p2N/versions/B5zbSVlT/Placebo-1.21.1-9.9.4.jar',
+                sha512: '4f3a9c5974132f3638c262c56b0c2886df2bc58027c961aa11d06d0ae2e608b63f24f949b2f8c240989e2a1bfe303fd237c5f2d49269453ad6c2ff1f85f2c648'
         ]
 ]
 

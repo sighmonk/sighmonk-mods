@@ -19,3 +19,17 @@ Non-negotiables:
   `.\gradlew.bat :<module>:build`.
 - Prefer solving a gameplay tweak in `C:\Github\sighmonk-modpack` (config or
   Pufferfish Skills data) over writing Java here.
+
+## Icons and textures
+
+- Author every icon as a clean, flat SVG in `tools/icons/`; no gradients or
+  filters. Spell icons use a `32x32` viewBox, mob-effect icons `18x18`.
+- Rasterise with `cd tools/icons; npm run render`. `pixelate.mjs` renders the
+  SVG at 8x, area-averages each pixel block, snaps the result to a 16-colour
+  median-cut palette and hard-alpha thresholds it, so the output is real
+  pixel art rather than a blurry downscale.
+- Output paths: spell icons to
+  `sighmonk-spells/src/main/resources/assets/sighmonk_spells/textures/gui/spell_icons/<spell_id>.png`,
+  effect icons to `.../textures/mob_effect/<effect_id>.png`.
+- Keep the palette small and the silhouette readable at 16 px; do not ship
+  smooth vector renders or anti-aliased edges.
