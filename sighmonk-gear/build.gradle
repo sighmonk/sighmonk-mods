@@ -91,7 +91,7 @@ tasks.register('downloadDevLibs') {
     }
 }
 
-['compileJava', 'runClient', 'runServer', 'runData'].each { taskName ->
+['compileJava', 'runClient', 'runClientWorld', 'runServer', 'runData'].each { taskName ->
     tasks.matching { it.name == taskName }.configureEach {
         dependsOn 'downloadDevLibs'
     }
