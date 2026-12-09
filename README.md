@@ -10,7 +10,7 @@ mod.
 | `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
 | `sighmonk-end`     | `sighmonk_end`     | 0.1.4   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with coloured beams that span the full column. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
-| `sighmonk-spells`  | `sighmonk_spells`  | 0.1.0   | Iron's Spells custom spells: Castle and All for One.           |
+| `sighmonk-spells`  | `sighmonk_spells`  | 0.6.0   | Iron's Spells custom spells plus per-player, per-spell skill upgrades. |
 
 ## Requirements
 
@@ -23,7 +23,8 @@ mod.
   Player Animation Lib at runtime. The modpack provides them; the build pins the
   exact jars it compiles against.
 - `sighmonk-spells` needs Iron's Spellbooks and its own build pins the same
-  runtime jars.
+  runtime jars. Pufferfish's Skills is optional; when it is installed the mod
+  also registers the `sighmonk:spell_upgrade` reward (see below).
 
 ## Install
 
@@ -70,6 +71,42 @@ Run the GameTests without a client:
 .\gradlew.bat :sighmonk-summons:runGameTestServer
 ```
 
+## Spell upgrade rewards
+
+`sighmonk-spells` registers the Pufferfish Skills reward `sighmonk:spell_upgrade`. One node
+improves one spell for the player who unlocked it; other players, mobs and summons keep the base
+values.
+
+```json
+{
+  "type": "sighmonk:spell_upgrade",
+  "data": {
+    "spell": "irons_spellbooks:burning_dash",
+    "stat": "cooldown",
+    "value": -0.15,
+    "operation": "multiply_total"
+  }
+}
+```
+
+| `stat`      | `addition` unit | Clamp                                      |
+| ----------- | --------------- | ------------------------------------------ |
+| `cooldown`  | seconds         | at least 5 ticks                           |
+| `cast_time` | seconds         | at least 1 tick for a non-instant cast     |
+| `mana`      | mana points     | at least 0                                 |
+| `power`     | power points    | at least 0                                 |
+
+`operation` is either `addition` or `multiply_total`. Additions are summed first, then every
+`multiply_total` is applied, so the result is `(base + additions) * (1 + each value)`. The value is
+multiplied by the number of unlocked ranks: a two-rank node with `-0.15` gives `-30%`.
+
+Unknown spells, stats or operations fail the Pufferfish Skills config load with an error that names
+the file and the offending key; they are never skipped silently. `level`, `range`, `radius` and
+`duration` are rejected because Iron's Spells only exposes them as spell constants. Locking a node
+or respeccing removes exactly that reward's modifiers. The values are stored in a player attachment
+that is synced to the owner and copied on death, so scroll, spell wheel and inscription table
+tooltips show the modified numbers and a relog or death keeps them.
+
 ## Releases
 
 `.github/workflows/release.yml` publishes a release on every push to `main`:
@@ -91,7 +128,7 @@ settings.gradle           module list
 sighmonk-core/            shared glue mod
 sighmonk-end/             Dragon Crystal blocks and beams
 sighmonk-summons/         summon orders and the radial order wheel
-sighmonk-spells/          Castle and All for One spells
+sighmonk-spells/          Iron's Spells custom spells and spell upgrade rewards
 scripts/launch-pack.ps1   launches the modpack with locally built jars
 ```
 
