@@ -8,7 +8,7 @@ mod.
 | Module             | Mod id             | Version | Purpose                                                       |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
-| `sighmonk-end`     | `sighmonk_end`     | 0.1.3   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with coloured beams for the reborn ritual. |
+| `sighmonk-end`     | `sighmonk_end`     | 0.1.4   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with coloured beams that span the full column. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.1.0   | Iron's Spells custom spells: Castle and All for One.           |
 
