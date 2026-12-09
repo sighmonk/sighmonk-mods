@@ -17,7 +17,7 @@ public final class ModItems {
 
     private static DeferredItem<DragonCrystalItem> register(DragonCrystalColor color,
             DeferredBlock<DragonCrystalBlock> block) {
-        return ITEMS.register(color.itemId(), () -> new DragonCrystalItem(block.get(),
+        return ITEMS.register(color.itemId(), () -> new DragonCrystalItem(block.get(), color,
                 new Item.Properties().rarity(Rarity.EPIC)));
     }
 
