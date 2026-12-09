@@ -1,0 +1,144 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = mod_id
+
+def devLibs = [
+        [
+                name  : 'geckolib-neoforge-1.21.1-4.9.6.jar',
+                url   : 'https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar',
+                sha512: '71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33'
+        ]
+]
+
+def sha512 = { File file ->
+    def digest = java.security.MessageDigest.getInstance('SHA-512')
+    file.withInputStream { stream ->
+        byte[] buffer = new byte[8192]
+        int read
+        while ((read = stream.read(buffer)) > 0) {
+            digest.update(buffer, 0, read)
+        }
+    }
+    digest.digest().collect { String.format('%02x', it) }.join()
+}
+
+def downloadPinned = { List libs, File targetDir ->
+    targetDir.mkdirs()
+    libs.each { lib ->
+        def target = new File(targetDir, lib.name)
+        if (target.exists() && sha512(target) == lib.sha512) {
+            return
+        }
+        logger.lifecycle("Downloading ${lib.name}")
+        def partial = new File(targetDir, lib.name + '.part')
+        new URI(lib.url).toURL().withInputStream { input ->
+            partial.withOutputStream { output -> output << input }
+        }
+        if (sha512(partial) != lib.sha512) {
+            partial.delete()
+            throw new GradleException("Checksum mismatch for ${lib.name}")
+        }
+        java.nio.file.Files.move(partial.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
+tasks.register('downloadDevLibs') {
+    description = 'Downloads pinned dev-time mod jars into libs/.'
+    outputs.dir(layout.projectDirectory.dir('libs'))
+    doLast {
+        downloadPinned(devLibs, file('libs'))
+    }
+}
+
+['compileJava', 'runClient', 'runServer', 'runGameTestServer', 'runData'].each { taskName ->
+    tasks.matching { it.name == taskName }.configureEach {
+        dependsOn 'downloadDevLibs'
+    }
+}
+
+dependencies {
+    compileOnly files(devLibs.collect { "libs/${it.name}" })
+    runtimeOnly files(devLibs.collect { "libs/${it.name}" })
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            server()
+            gameDirectory.set(layout.projectDirectory.dir('run/gametest'))
+            systemProperty 'neoforge.gameTestServer', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument '--nogui'
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+    exclude('src/generated/**/.cache')
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+tasks.register('cleanGameTestWorld') {
+    description = 'Resets the GameTest world so repeated test runs start clean.'
+    doLast {
+        delete layout.projectDirectory.dir('run/gametest/world').asFile
+        def gameDir = layout.projectDirectory.dir('run/gametest').asFile
+        gameDir.mkdirs()
+        new File(gameDir, 'eula.txt').text = 'eula=true\n'
+    }
+}
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    dependsOn 'cleanGameTestWorld'
+}
