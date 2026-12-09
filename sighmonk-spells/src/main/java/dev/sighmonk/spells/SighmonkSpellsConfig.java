@@ -1,5 +1,7 @@
 package dev.sighmonk.spells;
 
+import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Common config for the spells module. */
@@ -13,6 +15,13 @@ public final class SighmonkSpellsConfig {
     public static final ModConfigSpec.IntValue ALL_FOR_ONE_MAX_ABSORBED = BUILDER
             .comment("Hard cap on how many summons All for One can absorb in one cast.")
             .defineInRange("all_for_one.max_absorbed", 10, 1, 64);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> GATED_SPELLS = BUILDER
+            .comment("Spells every player must learn before casting or crafting, wherever the scroll or",
+                    "spellbook came from. Pufferfish Skills grants them with the sighmonk:spell_unlock reward.",
+                    "Loot is not filtered: a scroll of a locked spell still drops, but stays inert until unlocked.")
+            .defineListAllowEmpty("gated_spells", List.of(), () -> "irons_spellbooks:fireball",
+                    value -> value instanceof String string && ResourceLocation.tryParse(string) != null);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
