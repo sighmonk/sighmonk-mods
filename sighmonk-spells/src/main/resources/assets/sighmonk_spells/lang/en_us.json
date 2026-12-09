@@ -5,6 +5,15 @@
   "spell.sighmonk_spells.all_for_one.guide": "Consume your other summons to give one vessel half of their health and attack, and make it grow, for 30 seconds.",
   "spell.sighmonk_spells.taunt": "Taunt",
   "spell.sighmonk_spells.taunt.guide": "Your summons grow, gain health and return half of the damage they take for 15 seconds, while nearby enemies are forced to attack them.",
+  "spell.sighmonk_spells.marksmans_focus": "Marksman's Focus",
+  "spell.sighmonk_spells.marksmans_focus.guide": "Sharpen your aim for 20 seconds: more arrow damage and velocity and faster bow draw, both scaling with level and spell power.",
+  "spell.sighmonk_spells.steady_aim": "Steady Aim",
+  "spell.sighmonk_spells.steady_aim.guide": "Steady a firearm for 20 seconds: tighter spread, faster fire and reloads, and no in-air accuracy penalty.",
+  "spell.sighmonk_spells.piercing_volley": "Piercing Volley",
+  "spell.sighmonk_spells.piercing_volley.guide": "For 10 seconds your arrows and other projectiles hit harder, scaling with level and spell power.",
   "effect.sighmonk_spells.all_for_one": "All for One",
-  "effect.sighmonk_spells.taunt": "Taunt"
+  "effect.sighmonk_spells.taunt": "Taunt",
+  "effect.sighmonk_spells.marksmans_focus": "Marksman's Focus",
+  "effect.sighmonk_spells.steady_aim": "Steady Aim",
+  "effect.sighmonk_spells.piercing_volley": "Piercing Volley"
 }

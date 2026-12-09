@@ -1,28 +1,25 @@
-import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pixelate } from './pixelate.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const textures = join(here, '..', '..', 'sighmonk-spells', 'src', 'main', 'resources',
   'assets', 'sighmonk_spells', 'textures');
 
-// Source icons are 32 units wide (18 for the effect icons); resvg renders them at the
-// exact texture size so the shapes stay crisp at Minecraft's GUI scale.
+// Spell icons are 32x32; mob-effect icons are 18x18.
 const jobs = [
-  { src: 'castle.svg', out: 'gui/spell_icons/castle.png', size: 32 },
-  { src: 'all_for_one.svg', out: 'gui/spell_icons/all_for_one.png', size: 32 },
-  { src: 'taunt.svg', out: 'gui/spell_icons/taunt.png', size: 32 },
-  { src: 'all_for_one-effect.svg', out: 'mob_effect/all_for_one.png', size: 18 },
-  { src: 'taunt-effect.svg', out: 'mob_effect/taunt.png', size: 18 },
+  { src: 'marksmans_focus.svg', out: 'gui/spell_icons/marksmans_focus.png', size: 32 },
+  { src: 'steady_aim.svg', out: 'gui/spell_icons/steady_aim.png', size: 32 },
+  { src: 'piercing_volley.svg', out: 'gui/spell_icons/piercing_volley.png', size: 32 },
+  { src: 'marksmans_focus-effect.svg', out: 'mob_effect/marksmans_focus.png', size: 18 },
+  { src: 'steady_aim-effect.svg', out: 'mob_effect/steady_aim.png', size: 18 },
+  { src: 'piercing_volley-effect.svg', out: 'mob_effect/piercing_volley.png', size: 18 },
 ];
 
 for (const job of jobs) {
   const svg = readFileSync(join(here, job.src), 'utf8');
-  const resvg = new Resvg(svg, {
-    fitTo: { mode: 'width', value: job.size },
-    background: 'rgba(0, 0, 0, 0)',
-  });
-  writeFileSync(join(textures, job.out), resvg.render().asPng());
+  writeFileSync(join(textures, job.out), pixelate(svg, job.size));
   console.log(`${job.src} -> ${job.out} (${job.size}px)`);
 }
+
