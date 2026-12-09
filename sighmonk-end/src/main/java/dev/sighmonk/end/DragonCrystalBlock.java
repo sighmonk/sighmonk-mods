@@ -3,7 +3,10 @@ package dev.sighmonk.end;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -63,5 +66,16 @@ public class DragonCrystalBlock extends BaseEntityBlock {
         return !canSurvive(state, level, pos)
                 ? Blocks.AIR.defaultBlockState()
                 : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        double x = pos.getX() + 0.2D + random.nextDouble() * 0.6D;
+        double y = pos.getY() + 0.3D + random.nextDouble() * 0.5D;
+        double z = pos.getZ() + 0.2D + random.nextDouble() * 0.6D;
+        level.addParticle(color.dust(), x, y, z, 0.0D, 0.01D + random.nextDouble() * 0.02D, 0.0D);
+        if (random.nextInt(6) == 0) {
+            level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0D, 0.01D, 0.0D);
+        }
     }
 }

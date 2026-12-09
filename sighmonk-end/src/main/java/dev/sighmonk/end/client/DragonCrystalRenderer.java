@@ -74,20 +74,14 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
         poseStack.popPose();
 
         int y = blockEntity.getBlockPos().getY();
-        int upHeight = level != null ? Math.max(1, level.getMaxBuildHeight() - y) : 256;
-        int downHeight = level != null ? Math.max(0, y - level.getMinBuildHeight()) : 0;
-        MultiBufferSource beams = DragonCrystalRenderTypes.beamBuffers(bufferSource);
+        int minY = level != null ? level.getMinBuildHeight() : y - 256;
+        int maxY = level != null ? level.getMaxBuildHeight() : y + 256;
 
         poseStack.pushPose();
-        // renderBeaconBeam applies the (0.5, 0, 0.5) XZ centring itself; adding it
-        // here again puts the beam on the block corner instead of the centre.
-        poseStack.translate(0.0F, 0.5F, 0.0F);
-        BeaconRenderer.renderBeaconBeam(poseStack, beams, BeaconRenderer.BEAM_LOCATION,
-                partialTick, 1.0F, (long) time, 0, upHeight, color, 0.2F, 0.25F);
-        if (downHeight > 0) {
-            BeaconRenderer.renderBeaconBeam(poseStack, beams, BeaconRenderer.BEAM_LOCATION,
-                    partialTick, 1.0F, (long) time, -downHeight, downHeight, color, 0.2F, 0.25F);
-        }
+        // One beam covers the whole column. renderBeaconBeam centres it on X and Z
+        // itself and takes a negative offset for the part below the block.
+        BeaconRenderer.renderBeaconBeam(poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION,
+                partialTick, 1.0F, (long) time, minY - y, maxY - minY, color, 0.2F, 0.25F);
         poseStack.popPose();
     }
 
