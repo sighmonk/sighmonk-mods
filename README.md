@@ -8,7 +8,7 @@ mod.
 | Module             | Mod id             | Version | Purpose                                                       |
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
-| `sighmonk-end`     | `sighmonk_end`     | 0.1.5   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with full-height coloured beams, coloured particles and an epic rarity. |
+| `sighmonk-end`     | `sighmonk_end`     | 0.1.6   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with full-height coloured beams, coloured particles, epic rarity and a per-colour hint. |
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.6.0   | Iron's Spells custom spells plus per-player, per-spell skill upgrades. |
 
