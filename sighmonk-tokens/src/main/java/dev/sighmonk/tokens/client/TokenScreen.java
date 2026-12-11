@@ -117,17 +117,25 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
         }
         CategoryRow row = rows.get(selected);
         int amount = slider.amount();
-        int max = Math.min(menu.heldCount(), row.pointsLeft());
+        int max = maxFor(row);
         if (amount < 1 || amount > max) {
             return;
         }
         PacketDistributor.sendToServer(new AllocatePointsPayload(row.id(), amount));
     }
 
+    private int maxFor(CategoryRow row) {
+        int room = row.room();
+        if (room < 0) {
+            return Math.max(1, menu.heldCount());
+        }
+        return Math.max(1, Math.min(menu.heldCount(), room));
+    }
+
     private boolean isSelectable(int index) {
         List<CategoryRow> rows = menu.rows();
         return index >= 0 && index < rows.size()
-                && menu.heldCount() > 0 && rows.get(index).pointsLeft() > 0;
+                && menu.heldCount() > 0 && rows.get(index).room() != 0;
     }
 
     private int firstSelectable() {
@@ -145,13 +153,16 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
         if (selected < 0 || selected >= rows.size()) {
             return 1;
         }
-        return Math.max(1, Math.min(menu.heldCount(), rows.get(selected).pointsLeft()));
+        return Math.max(1, maxFor(rows.get(selected)));
     }
 
     private Component rowLabel(CategoryRow row) {
         Component name = categoryName(row.id());
-        if (row.pointsLeft() <= 0) {
+        if (row.room() == 0) {
             return Component.translatable("screen.sighmonk_tokens.row.full", name);
+        }
+        if (row.room() > 0 && row.pointsLeft() <= 0) {
+            return Component.translatable("screen.sighmonk_tokens.row.room", name, row.room());
         }
         return Component.translatable("screen.sighmonk_tokens.row", name, row.pointsLeft());
     }

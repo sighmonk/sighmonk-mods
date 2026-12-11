@@ -15,8 +15,25 @@ public final class TokenCategories {
     public static List<CategoryRow> rows(ServerPlayer player) {
         return SkillsAPI.streamCategories()
                 .filter(category -> isEligible(player, category.getId()))
-                .map(category -> new CategoryRow(category.getId(), category.getPointsLeft(player)))
+                .map(category -> new CategoryRow(
+                        category.getId(),
+                        category.getPointsLeft(player),
+                        room(player, category)))
                 .toList();
+    }
+
+    /**
+     * How many more points still fit under the category limit, or -1 when the limit is
+     * unknown. This is not {@link Category#getPointsLeft}: that answers "points I can still
+     * spend", which is zero for a player who spent their starting point but has the rest of
+     * the tree left to buy.
+     */
+    public static int room(ServerPlayer player, Category category) {
+        int limit = TokenLimits.limit(category.getId());
+        if (limit < 0) {
+            return -1;
+        }
+        return Math.max(0, limit - category.getPointsTotal(player));
     }
 
     public static boolean isEligible(Player player, ResourceLocation id) {
@@ -46,31 +63,47 @@ public final class TokenCategories {
         return stack.is(ModItems.SKILL_TOKEN.get()) ? stack.getCount() : 0;
     }
 
-    public static boolean allocate(ServerPlayer player, InteractionHand hand, ResourceLocation categoryId,
-                                   int amount) {
+    /** Adds as many points as the tree still has room for and returns how many were spent. */
+    public static int allocate(ServerPlayer player, InteractionHand hand, ResourceLocation categoryId,
+                               int amount) {
         if (hand == null || amount < 1) {
-            return false;
+            return 0;
         }
         if (!isEligible(player, categoryId)) {
-            return false;
+            return 0;
         }
         Category category = SkillsAPI.getCategory(categoryId).orElse(null);
-        if (category == null || amount > category.getPointsLeft(player)) {
-            return false;
+        if (category == null) {
+            return 0;
         }
         ItemStack stack = player.getItemInHand(hand);
         if (!stack.is(ModItems.SKILL_TOKEN.get())) {
-            return false;
+            return 0;
         }
         boolean creative = player.isCreative();
-        if (!creative && stack.getCount() < amount) {
-            return false;
+        int available = creative ? amount : Math.min(amount, stack.getCount());
+        int room = room(player, category);
+        int absorbed = room < 0 ? available : Math.min(available, room);
+        if (absorbed < 1 || !absorbs(category, player)) {
+            return 0;
         }
-        category.addPoints(player, SighmonkTokens.POINTS_SOURCE, amount);
+        category.addPoints(player, SighmonkTokens.POINTS_SOURCE, absorbed);
         if (!creative) {
-            stack.shrink(amount);
+            stack.shrink(absorbed);
         }
-        return true;
+        return absorbed;
+    }
+
+    /**
+     * Last check before points are handed out: a silent point that does not raise
+     * {@link Category#getPointsLeft} means the tree is at its limit.
+     */
+    private static boolean absorbs(Category category, ServerPlayer player) {
+        int before = category.getPointsLeft(player);
+        category.addPointsSilently(player, SighmonkTokens.POINTS_SOURCE, 1);
+        int after = category.getPointsLeft(player);
+        category.addPointsSilently(player, SighmonkTokens.POINTS_SOURCE, -1);
+        return after > before;
     }
 
     private TokenCategories() {
