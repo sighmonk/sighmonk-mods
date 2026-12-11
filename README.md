@@ -12,7 +12,7 @@ mod.
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
 | `sighmonk-bosses`  | `sighmonk_bosses`  | 0.1.0   | Four placeholder apocalypse bosses (melee, ranger, mage, summoner) with GeckoLib models, animations and spawn eggs. |
-| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.1.0   | `skill_token` item that spends Pufferfish Skills points into one eligible tree through a menu. |
+| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.1.2   | `skill_token` item that spends Pufferfish Skills points into one eligible tree through a menu. |
 
 ## Requirements
 
