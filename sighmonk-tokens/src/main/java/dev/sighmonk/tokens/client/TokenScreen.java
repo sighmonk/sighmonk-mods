@@ -24,6 +24,7 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
     private static final int ROWS_PER_COLUMN = 7;
     private static final int SLIDER_WIDTH = 160;
     private static final int CONFIRM_WIDTH = 88;
+    private static final int CLOSE_SIZE = 16;
 
     private int selected;
     private AmountSlider slider;
@@ -70,15 +71,36 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
                 .build();
         confirm.active = selected >= 0;
         addRenderableWidget(confirm);
+
+        addRenderableWidget(Button.builder(
+                        Component.translatable("screen.sighmonk_tokens.close"), b -> onClose())
+                .bounds(leftPos + imageWidth - CLOSE_SIZE - 6, topPos + 6, CLOSE_SIZE, CLOSE_SIZE)
+                .build());
     }
 
-    /** Called after the server refreshed the rows; keeps the open screen truthful. */
-    public void applyData(List<CategoryRow> rows, int heldCount) {
-        menu.applyData(rows, heldCount);
-        if (!isSelectable(selected)) {
-            selected = firstSelectable();
+    /** Closes the screen once the server confirmed the allocation. */
+    public void completeAllocation() {
+        onClose();
+    }
+
+    /**
+     * {@link AbstractContainerScreen#mouseDragged} consumes every drag and never forwards it,
+     * so the slider has to see the event before the menu does.
+     */
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (slider != null && slider.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
+            return true;
         }
-        rebuildWidgets();
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (slider != null) {
+            slider.mouseReleased(mouseX, mouseY, button);
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -99,6 +121,9 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
         if (menu.rows().isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable("screen.sighmonk_tokens.empty"),
                     imageWidth / 2, imageHeight / 2 - 10, 0xAAAAAA);
+        } else {
+            graphics.drawString(font, Component.translatable("screen.sighmonk_tokens.amount.hint"),
+                    20, imageHeight - 44, 0xD0D0D0, false);
         }
     }
 
@@ -135,8 +160,7 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
     private boolean isSelectable(int index) {
         List<CategoryRow> rows = menu.rows();
         return index >= 0 && index < rows.size()
-                && menu.heldCount() > 0 && rows.get(index).room() != 0;
-    }
+                && menu.heldCount() > 0 && rows.get(index).room() != 0;    }
 
     private int firstSelectable() {
         List<CategoryRow> rows = menu.rows();
@@ -158,13 +182,14 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
 
     private Component rowLabel(CategoryRow row) {
         Component name = categoryName(row.id());
-        if (row.room() == 0) {
+        if (row.isFull()) {
             return Component.translatable("screen.sighmonk_tokens.row.full", name);
         }
-        if (row.room() > 0 && row.pointsLeft() <= 0) {
-            return Component.translatable("screen.sighmonk_tokens.row.room", name, row.room());
+        int cap = row.cap();
+        if (cap < 0) {
+            return Component.translatable("screen.sighmonk_tokens.row.unknown", name, row.pointsLeft());
         }
-        return Component.translatable("screen.sighmonk_tokens.row", name, row.pointsLeft());
+        return Component.translatable("screen.sighmonk_tokens.row", name, row.pointsLeft(), cap);
     }
 
     private static Component categoryName(ResourceLocation id) {
