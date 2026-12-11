@@ -46,7 +46,7 @@ public final class TokenMenu extends AbstractContainerMenu {
         int size = buf.readVarInt();
         List<CategoryRow> rows = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            rows.add(new CategoryRow(buf.readResourceLocation(), buf.readVarInt()));
+            rows.add(new CategoryRow(buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt()));
         }
         return new TokenMenu(containerId, inventory, null, rows, held);
     }
@@ -67,7 +67,7 @@ public final class TokenMenu extends AbstractContainerMenu {
 
     /** Re-checks everything server side and refreshes the open screen on success. */
     boolean allocate(ServerPlayer player, ResourceLocation categoryId, int amount) {
-        if (!TokenCategories.allocate(player, hand, categoryId, amount)) {
+        if (TokenCategories.allocate(player, hand, categoryId, amount) < 1) {
             return false;
         }
         List<CategoryRow> updated = new ArrayList<>(TokenCategories.rows(player));
@@ -82,6 +82,7 @@ public final class TokenMenu extends AbstractContainerMenu {
         for (CategoryRow row : rows) {
             buf.writeResourceLocation(row.id());
             buf.writeVarInt(row.pointsLeft());
+            buf.writeVarInt(row.room());
         }
     }
 

@@ -7,6 +7,7 @@
   "screen.sighmonk_tokens.amount": "Spend %s / %s",
   "screen.sighmonk_tokens.confirm": "Allocate",
   "screen.sighmonk_tokens.row": "%s (%s left)",
+  "screen.sighmonk_tokens.row.room": "%s (%s room)",
   "screen.sighmonk_tokens.row.full": "%s (full)",
 
   "sighmonk_tokens.category.puffish_skills.base": "Adventurer",

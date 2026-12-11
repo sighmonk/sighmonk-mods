@@ -29,6 +29,7 @@ public record PointsUpdatedPayload(List<CategoryRow> rows, int heldCount)
         for (CategoryRow row : payload.rows) {
             buf.writeResourceLocation(row.id());
             buf.writeVarInt(row.pointsLeft());
+            buf.writeVarInt(row.room());
         }
     }
 
@@ -37,7 +38,7 @@ public record PointsUpdatedPayload(List<CategoryRow> rows, int heldCount)
         int size = buf.readVarInt();
         List<CategoryRow> rows = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            rows.add(new CategoryRow(buf.readResourceLocation(), buf.readVarInt()));
+            rows.add(new CategoryRow(buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt()));
         }
         return new PointsUpdatedPayload(List.copyOf(rows), held);
     }
