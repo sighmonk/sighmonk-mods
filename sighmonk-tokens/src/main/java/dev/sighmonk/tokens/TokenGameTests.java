@@ -37,6 +37,17 @@ public final class TokenGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void rowsShowHeldOfCap(GameTestHelper helper) {
+        CategoryRow row = new CategoryRow(id("melee"), 5, 4);
+        helper.assertTrue(row.cap() == 9, "cap is not held plus room");
+        helper.assertTrue(!row.isFull(), "a row with room is reported full");
+        helper.assertTrue(new CategoryRow(id("melee"), 0, 0).isFull(), "a row without room is not full");
+        helper.assertTrue(new CategoryRow(id("melee"), 3, -1).cap() == -1,
+                "an unknown limit does not report -1");
+        helper.succeed();
+    }
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath("puffish_skills", path);
     }

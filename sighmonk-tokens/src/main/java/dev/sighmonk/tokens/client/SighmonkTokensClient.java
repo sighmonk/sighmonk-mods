@@ -21,7 +21,7 @@ public final class SighmonkTokensClient {
     public static void clientSetup(FMLClientSetupEvent event) {
         TokenClientHooks.setUpdateHandler(payload -> {
             if (Minecraft.getInstance().screen instanceof TokenScreen screen) {
-                screen.applyData(payload.rows(), payload.heldCount());
+                screen.completeAllocation();
             }
         });
     }
