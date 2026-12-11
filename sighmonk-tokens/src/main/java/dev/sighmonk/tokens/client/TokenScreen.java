@@ -58,6 +58,7 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
     private double scroll;
     private AmountSlider slider;
     private Button confirm;
+    private boolean sliderPressed;
 
     public TokenScreen(TokenMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -77,7 +78,9 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
         int bottom = topPos + imageHeight - 30;
         slider = new AmountSlider(leftPos + 20, bottom, SLIDER_WIDTH, ROW_HEIGHT, maxAmount());
         slider.active = selected >= 0;
-        addRenderableWidget(slider);
+        // Render-only: a slider in `children` receives every left-button release, and
+        // AbstractSliderButton.onRelease plays the click sound wherever the cursor is.
+        addRenderableOnly(slider);
 
         confirm = Button.builder(Component.translatable("screen.sighmonk_tokens.confirm"), b -> confirm())
                 .bounds(leftPos + imageWidth - 20 - CONFIRM_WIDTH, bottom, CONFIRM_WIDTH, ROW_HEIGHT)
@@ -165,6 +168,10 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
             }
             return true;
         }
+        if (slider != null && slider.active && slider.isMouseOver(mouseX, mouseY)) {
+            sliderPressed = true;
+            return slider.mouseClicked(mouseX, mouseY, button);
+        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -177,19 +184,25 @@ public final class TokenScreen extends AbstractContainerScreen<TokenMenu> {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    /** {@link AbstractContainerScreen#mouseDragged} consumes every drag and never forwards it. */
+    /**
+     * {@link AbstractContainerScreen#mouseDragged} consumes every drag and never forwards it,
+     * so the slider gets the drags that started on it.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (slider != null && slider.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
-            return true;
+        if (sliderPressed && slider != null) {
+            return slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (slider != null) {
+        boolean pressed = sliderPressed;
+        sliderPressed = false;
+        if (pressed && slider != null) {
             slider.mouseReleased(mouseX, mouseY, button);
+            return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
     }
