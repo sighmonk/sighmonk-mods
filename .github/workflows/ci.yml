@@ -35,7 +35,8 @@ jobs:
             sighmonk-summons/libs
             sighmonk-spells/libs
             sighmonk-gear/libs
-          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle', 'sighmonk-bosses/build.gradle') }}
+            sighmonk-tokens/libs
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle', 'sighmonk-bosses/build.gradle', 'sighmonk-tokens/build.gradle') }}
 
       - run: ./gradlew build --console=plain
 
@@ -48,4 +49,5 @@ jobs:
             sighmonk-summons/build/libs/*.jar
             sighmonk-spells/build/libs/*.jar
             sighmonk-gear/build/libs/*.jar
+            sighmonk-tokens/build/libs/*.jar
           if-no-files-found: error
