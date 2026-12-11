@@ -12,6 +12,7 @@ mod.
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
 | `sighmonk-bosses`  | `sighmonk_bosses`  | 0.1.0   | Four placeholder apocalypse bosses (melee, ranger, mage, summoner) with GeckoLib models, animations and spawn eggs. |
+| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.1.0   | `skill_token` item that spends Pufferfish Skills points into one eligible tree through a menu. |
 
 ## Requirements
 
@@ -28,6 +29,11 @@ mod.
   also registers the `sighmonk:spell_upgrade` reward (see below).
 - `sighmonk-bosses` needs GeckoLib 4.9.6 or newer at runtime; the build pins the
   exact jar it compiles against.
+- `sighmonk-tokens` needs Pufferfish's Skills 0.19.2 or newer at runtime; the
+  build pins the exact jar it compiles against. Its menu reads
+  `config/sighmonk_tokens.json` for `always_listed` and `hidden` category ids and
+  the `tag_templates` that gate class and subclass rows (`%s` is the category
+  path, defaulting to `sighmonk_class_%s` and `sighmonk_tree_%s`).
 
 ## Install
 
@@ -44,9 +50,9 @@ in the instance's `mods/` folder.
 ./gradlew build
 ```
 
-The jars land in `<module>/build/libs/<mod_id>-<version>.jar`. `sighmonk-summons`
-downloads its pinned dev jars into `sighmonk-summons/libs/` (gitignored) on the
-first compile.
+The jars land in `<module>/build/libs/<mod_id>-<version>.jar`. Modules with
+pinned runtime dependencies download their dev jars into `<module>/libs/`
+(gitignored) on the first compile.
 
 ## Run the development game
 
@@ -167,6 +173,7 @@ sighmonk-end/             Dragon Crystal blocks and beams
 sighmonk-summons/         summon orders and the radial order wheel
 sighmonk-spells/          Iron's Spells custom spells and spell upgrade rewards
 sighmonk-bosses/          placeholder apocalypse bosses, models and animations
+sighmonk-tokens/          skill token item and its allocation menu
 scripts/launch-pack.ps1   launches the modpack with locally built jars
 ```
 
