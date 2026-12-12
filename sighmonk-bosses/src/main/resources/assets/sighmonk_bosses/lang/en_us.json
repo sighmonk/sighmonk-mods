@@ -32,6 +32,7 @@
   "message.sighmonk_bosses.ritual_complete": "The Ender Dragon Reborn answers the ritual.",
   "message.sighmonk_bosses.ritual_interrupted": "The ritual is interrupted. The exit portal reopens.",
   "message.sighmonk_bosses.ritual_failed": "The ritual failed. The exit portal reopens.",
+  "message.sighmonk_bosses.boss_defeated": "The Ender Dragon Reborn falls. The exit portal reopens.",
   "message.sighmonk_bosses.crystal_broken": "A ritual crystal shattered. The ritual is interrupted.",
   "message.sighmonk_bosses.color.red": "red",
   "message.sighmonk_bosses.color.green": "green",
