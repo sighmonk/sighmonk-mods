@@ -3,19 +3,23 @@ package dev.sighmonk.bosses;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @GameTestHolder(SighmonkBosses.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -57,6 +61,25 @@ public final class BossGameTests {
             }
 
             helper.assertTrue(resource(texturePath) != null, "missing texture " + texturePath);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void spawnEggsHaveItemModels(GameTestHelper helper) {
+        List<DeferredItem<DeferredSpawnEggItem>> eggs = List.of(
+                ModEntities.GREEN_BOSS_SPAWN_EGG,
+                ModEntities.BLUE_BOSS_SPAWN_EGG,
+                ModEntities.RED_BOSS_SPAWN_EGG,
+                ModEntities.PURPLE_BOSS_SPAWN_EGG);
+        for (DeferredItem<DeferredSpawnEggItem> egg : eggs) {
+            String id = BuiltInRegistries.ITEM.getKey(egg.get()).getPath();
+            String modelPath = "models/item/" + id + ".json";
+            JsonObject model = readJson(helper, modelPath);
+            JsonElement parent = model.get("parent");
+            helper.assertTrue(parent != null
+                            && parent.getAsString().equals("minecraft:item/template_spawn_egg"),
+                    modelPath + " does not use minecraft:item/template_spawn_egg");
         }
         helper.succeed();
     }

@@ -36,7 +36,9 @@ hit, a ranged attack or a summon. The colour in the id matches the pack's map
 | `sighmonk_bosses:purple_boss_spawn_egg` | Purple Boss |
 
 The eggs are COMMON and live in the Spawn Eggs creative tab. The pack never drops
-them; they are admin tools.
+them; they are admin tools. Each egg ships its own `models/item` entry parented to
+`minecraft:item/template_spawn_egg`, so it renders with the vanilla egg shape
+tinted with the boss's two spawn-egg colours.
 
 ## Dragon Crystals and the ritual
 
