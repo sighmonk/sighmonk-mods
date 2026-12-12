@@ -75,7 +75,8 @@ jobs:
             sighmonk-spells/build/libs/*.jar \
             sighmonk-gear/build/libs/*.jar \
             sighmonk-bosses/build/libs/*.jar \
-            sighmonk-tokens/build/libs/*.jar
+            sighmonk-tokens/build/libs/*.jar \
+            sighmonk-advancements/build/libs/*.jar
 
       - name: Already released
         if: steps.check.outputs.exists == 'true'

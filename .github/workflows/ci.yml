@@ -50,4 +50,5 @@ jobs:
             sighmonk-spells/build/libs/*.jar
             sighmonk-gear/build/libs/*.jar
             sighmonk-tokens/build/libs/*.jar
+            sighmonk-advancements/build/libs/*.jar
           if-no-files-found: error

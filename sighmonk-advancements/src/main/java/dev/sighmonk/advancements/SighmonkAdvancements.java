@@ -1,0 +1,22 @@
+package dev.sighmonk.advancements;
+
+import com.mojang.logging.LogUtils;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+@Mod(SighmonkAdvancements.MOD_ID)
+public final class SighmonkAdvancements {
+    public static final String MOD_ID = "sighmonk_advancements";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public SighmonkAdvancements(IEventBus modEventBus, ModContainer modContainer) {
+        AdvancementConfig.load();
+        modEventBus.addListener(AdvancementNetwork::register);
+        NeoForge.EVENT_BUS.addListener(AdvancementChatHandler::onAdvancementEarned);
+        NeoForge.EVENT_BUS.addListener(AdvancementCommand::register);
+        LOGGER.info("Sighmonk Advancements loaded");
+    }
+}
