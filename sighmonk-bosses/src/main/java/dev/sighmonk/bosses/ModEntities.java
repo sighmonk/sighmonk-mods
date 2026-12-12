@@ -5,6 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -16,6 +17,12 @@ public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, SighmonkBosses.MOD_ID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SighmonkBosses.MOD_ID);
+
+    /**
+     * Spawn eggs are admin tools that the pack never drops, so they stay COMMON in
+     * {@code docs/item-tiers.md}; the explicit rarity keeps them in the audit.
+     */
+    private static final Rarity SPAWN_EGG_RARITY = Rarity.COMMON;
 
     public static final DeferredHolder<EntityType<?>, EntityType<GreenBoss>> GREEN_BOSS =
             register("green_boss", GreenBoss::new, 1.4F, 3.2F);
@@ -48,7 +55,7 @@ public final class ModEntities {
             DeferredHolder<EntityType<?>, ? extends EntityType<? extends Monster>> type,
             int background, int highlight) {
         return ITEMS.register(name, () -> new DeferredSpawnEggItem(type, background, highlight,
-                new Item.Properties()));
+                new Item.Properties().rarity(SPAWN_EGG_RARITY)));
     }
 
     public static void register(IEventBus modEventBus) {
