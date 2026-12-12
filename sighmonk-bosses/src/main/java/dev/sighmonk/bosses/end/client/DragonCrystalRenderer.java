@@ -12,8 +12,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EnderDragonRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -76,12 +78,43 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
         int y = blockEntity.getBlockPos().getY();
         int minY = level != null ? level.getMinBuildHeight() : y - 256;
         int maxY = level != null ? level.getMaxBuildHeight() : y + 256;
+        float crystalY = 1.15F + 0.6F * bob;
+        BlockPos beamTarget = blockEntity.getBeamTarget();
+
+        if (beamTarget != null) {
+            renderBeam(poseStack, bufferSource, partialTick, time, blockEntity.getBlockPos(), beamTarget,
+                    crystalY, color, packedLight);
+            return;
+        }
 
         poseStack.pushPose();
         // One beam covers the whole column. renderBeaconBeam centres it on X and Z
         // itself and takes a negative offset for the part below the block.
         BeaconRenderer.renderBeaconBeam(poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION,
                 partialTick, 1.0F, (long) time, minY - y, maxY - minY, color, 0.2F, 0.25F);
+        poseStack.popPose();
+    }
+
+    /**
+     * The vanilla end crystal beam, from the crystal to the block it points at.
+     *
+     * <p>{@link EnderDragonRenderer#renderCrystalBeams} is reused unchanged - same geometry, same
+     * scrolling texture - but it writes fixed white and black vertices and has no colour argument.
+     * {@link TintedSource} therefore scales the shade of every vertex with the crystal colour, which
+     * tints the beam without touching the vanilla geometry.</p>
+     *
+     * <p>Vanilla draws the beam from {@code target + (0, 2, 0)} to the crystal centre, so the pose
+     * is moved to the target and the crystal is passed two blocks lower.</p>
+     */
+    private static void renderBeam(PoseStack poseStack, MultiBufferSource bufferSource, float partialTick,
+            float time, BlockPos pos, BlockPos target, float crystalY, int color, int packedLight) {
+        float dx = (float) (target.getX() - pos.getX());
+        float dy = (float) (target.getY() + 0.5D - (pos.getY() + crystalY) + 2.0D);
+        float dz = (float) (target.getZ() - pos.getZ());
+        poseStack.pushPose();
+        poseStack.translate(dx, dy, dz);
+        EnderDragonRenderer.renderCrystalBeams(-dx, -dy, -dz, partialTick, (int) time, poseStack,
+                new TintedSource(bufferSource, color), packedLight);
         poseStack.popPose();
     }
 
@@ -108,5 +141,68 @@ public class DragonCrystalRenderer implements BlockEntityRenderer<DragonCrystalB
     @Override
     public int getViewDistance() {
         return 256;
+    }
+
+    private record TintedSource(MultiBufferSource delegate, int color) implements MultiBufferSource {
+        @Override
+        public VertexConsumer getBuffer(RenderType type) {
+            return new TintedConsumer(delegate.getBuffer(type), color);
+        }
+    }
+
+    private static final class TintedConsumer implements VertexConsumer {
+        private final VertexConsumer delegate;
+        private final int color;
+
+        private TintedConsumer(VertexConsumer delegate, int color) {
+            this.delegate = delegate;
+            this.color = color;
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            delegate.addVertex(x, y, z);
+            return this;
+        }
+
+        /**
+         * Vanilla passes white for the outer ring and black for the inner one. Scaling the crystal
+         * colour by that brightness keeps the beam shape and only replaces the white.
+         */
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            int tint = color;
+            float shade = (red + green + blue) / 765.0F;
+            delegate.setColor(
+                    Math.round(FastColor.ARGB32.red(tint) * shade),
+                    Math.round(FastColor.ARGB32.green(tint) * shade),
+                    Math.round(FastColor.ARGB32.blue(tint) * shade),
+                    255);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            delegate.setUv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            delegate.setUv1(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            delegate.setUv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
+            delegate.setNormal(normalX, normalY, normalZ);
+            return this;
+        }
     }
 }
