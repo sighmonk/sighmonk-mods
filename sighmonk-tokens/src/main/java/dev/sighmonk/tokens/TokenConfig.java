@@ -30,6 +30,7 @@ public final class TokenConfig {
 
     private static final TokenConfig DEFAULTS = new TokenConfig(
             Set.of(id("base")),
+            Set.of(),
             Set.of(id("dragon")),
             List.of("sighmonk_class_%s", "sighmonk_tree_%s"));
 
@@ -37,17 +38,24 @@ public final class TokenConfig {
 
     private final Set<ResourceLocation> alwaysListed;
     private final Set<ResourceLocation> hidden;
+    private final Set<ResourceLocation> dragonTokenListed;
     private final List<String> tagTemplates;
 
     private TokenConfig(Set<ResourceLocation> alwaysListed, Set<ResourceLocation> hidden,
-                        List<String> tagTemplates) {
+                        Set<ResourceLocation> dragonTokenListed, List<String> tagTemplates) {
         this.alwaysListed = alwaysListed;
         this.hidden = hidden;
+        this.dragonTokenListed = dragonTokenListed;
         this.tagTemplates = tagTemplates;
     }
 
     public static TokenConfig get() {
         return loaded;
+    }
+
+    /** The shipped rule table, used when the config file is missing and by the gametests. */
+    static TokenConfig defaults() {
+        return DEFAULTS;
     }
 
     public static void load() {
@@ -68,6 +76,11 @@ public final class TokenConfig {
         return hidden;
     }
 
+    /** Categories only a dragon token may reach; a skill token is refused for every one of them. */
+    public Set<ResourceLocation> dragonTokenListed() {
+        return dragonTokenListed;
+    }
+
     public List<String> tagTemplates() {
         return tagTemplates;
     }
@@ -83,6 +96,7 @@ public final class TokenConfig {
             return new TokenConfig(
                     readIds(json, "always_listed", DEFAULTS.alwaysListed),
                     readIds(json, "hidden", DEFAULTS.hidden),
+                    readIds(json, "dragon_token_listed", DEFAULTS.dragonTokenListed),
                     readStrings(json, "tag_templates", DEFAULTS.tagTemplates));
         } catch (IOException | RuntimeException exception) {
             SighmonkTokens.LOGGER.warn("Could not read {}, using token defaults", path, exception);
@@ -135,6 +149,7 @@ public final class TokenConfig {
         JsonObject json = new JsonObject();
         json.add("always_listed", idsToJson(DEFAULTS.alwaysListed));
         json.add("hidden", idsToJson(DEFAULTS.hidden));
+        json.add("dragon_token_listed", idsToJson(DEFAULTS.dragonTokenListed));
         JsonArray templates = new JsonArray();
         DEFAULTS.tagTemplates.forEach(templates::add);
         json.add("tag_templates", templates);

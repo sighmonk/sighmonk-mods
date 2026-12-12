@@ -8,8 +8,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public final class SkillTokenItem extends Item {
-    public SkillTokenItem(Properties properties) {
+/**
+ * Both token items share this class: the menu reads the token type from the held stack, so the
+ * item only has to open it.
+ */
+public final class TokenItem extends Item {
+    public TokenItem(Properties properties) {
         super(properties);
     }
 
