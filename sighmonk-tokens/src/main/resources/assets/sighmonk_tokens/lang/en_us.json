@@ -1,6 +1,10 @@
 {
   "item.sighmonk_tokens.skill_token": "Skill Token",
+  "item.sighmonk_tokens.skill_token.tooltip": "Right-click to open the skill menu.",
+  "item.sighmonk_tokens.skill_token.tooltip.spend": "Pays one point per token into any unlocked skill tree.",
   "item.sighmonk_tokens.dragon_token": "Dragon Token",
+  "item.sighmonk_tokens.dragon_token.tooltip": "Right-click to open the skill menu.",
+  "item.sighmonk_tokens.dragon_token.tooltip.spend": "Pays points only into Draconic Legacy, never into a class tree.",
 
   "screen.sighmonk_tokens.title": "Spend Tokens",
   "screen.sighmonk_tokens.hint": "%s token(s) in hand",
