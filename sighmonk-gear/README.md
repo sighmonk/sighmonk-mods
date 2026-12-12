@@ -57,6 +57,27 @@ There is no config file, command or keybind.
 Drop `sighmonk_gear-<version>.jar` into the instance's `mods/` folder, next to
 Iron's Spells and Curios. See [Releases](https://github.com/sighmonk/sighmonk-mods/releases/latest) for the jar.
 
+## Models and textures
+
+The item models and their textures are generated, never hand-edited:
+
+```powershell
+python tools/books/generate_books.py          # rewrite all eight books
+python tools/books/generate_books.py --check  # validate what is in the repo
+```
+
+Each grimoire is a plain 3D model drawn from a 32x32 atlas, one texel per model
+unit on the leather. The protruding detail is deliberately chunky: the clasp,
+gem, badge, corner pieces, ribbon and spine bands are at least half a unit thick
+and sample 2x2 blocky plates, so nothing renders as a hairline at item scale.
+Emblems are 5x5 blocky bitmaps on the cover.
+
+The GUI icon is a separate 16x16 `minecraft:item/generated` sprite. `--check`
+fails if a UV leaves the painted atlas or lands on a transparent texel, if a
+model element is thinner than 0.5 units, or if two subclasses' icons differ in
+fewer than eight texels. Model UVs stay in the 16-unit space because 1.21.1
+ignores `texture_size`.
+
 ## Build
 
 ```powershell
