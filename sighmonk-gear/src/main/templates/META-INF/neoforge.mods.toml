@@ -52,3 +52,10 @@ Sighmonk Gear - signature spellbooks and class gear for the Sighmonk RPG modpack
     versionRange="[2.11.0,)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="puffish_skills"
+    type="optional"
+    versionRange="[0.19.2,)"
+    ordering="AFTER"
+    side="BOTH"
