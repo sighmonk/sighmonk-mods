@@ -103,6 +103,68 @@ portal reopens and the crystals the ritual spawned on the spikes are removed.
   entity is removed by its own death - so the ascent is drawn with particles. The
   exit portal reopens and the tier goes up when the sequence ends.
 
+### The four class phases
+
+The fight is the vanilla dragon extended with four class phases. Fiw Bosses keeps
+ownership of health, the boss bar, protection, loot, variants and death; the mod
+replaces the ability list and the hover movement with an explicit state machine and
+a per-phase attack table. Phase 1 is led by melee, phase 2 by the ranger, phase 3 by
+the mage and phase 4 by the summoner, but every phase draws at least one attack from
+each of the four classes.
+
+| Phase | Starts at | Lead | Stance (radius / height) | Signature | Still present |
+| ----- | --------- | ---- | ------------------------ | --------- | ------------- |
+| 1 Melee | 100% | melee | 9 / +5 | dive, wing buffet, perch | fireball volley, breath cone, debuff pulse, summons |
+| 2 Ranger | 75% | ranger | 22 / +11 | fireball volley, line breath | dive as a punish, breath cone, debuff pulse, summons |
+| 3 Mage | 50% | mage | 18 / +12 | hazard zones, blink, debuff pulse | fireball volley, dive, summons |
+| 4 Summoner | 25% | summoner | 12 / +8 | summon wave, minion shield, minion drain | dive, fireball volley, hazard zones |
+
+The named class dominates because the attacks of the other three classes start the
+phase 120 ticks into cooldown and are weighted lower. A phase change clears the
+attack in progress, announces itself in chat, plays the dragon growl and a particle
+burst, and shortens every cooldown by 60 ticks.
+
+| Attack | Class | Damage | Telegraph | How it is dodged |
+| ------ | ----- | ------ | --------- | ---------------- |
+| Dive | melee | 14 | 25 ticks of roar and an end rod line to the target point | move after the roar: the charge flies at the point captured when the telegraph ended |
+| Wing buffet | melee | 8 + knockback | 10 ticks of a growing sweep ring | leave the 9 block radius |
+| Perch | melee | 7 per 20 ticks | flight to the centre island, then a sweep every second | leave the 10 block radius around the perch |
+| Fireball volley | ranger | vanilla dragon fireball | 12-15 ticks of aim line, then one fireball every 12-20 ticks | keep moving: each shot leads the current position and leaves a breath cloud |
+| Line breath | ranger | 8 | 25 ticks of ground markers along a lane | step out of the lane; the lane is fixed when the telegraph ends and the breath clouds persist for 100 ticks |
+| Breath cone | dragon | vanilla breath cloud | 20 ticks along the cone | leave the cone; it tracks until the stream ends |
+| Hazard zones | mage | vanilla breath cloud + slowness | 45 ticks of growing circles on the ground | leave every circle before it erupts; the zones then stay for 120 ticks |
+| Blink | mage | none | 12 ticks of portal particles | no damage; it repositions the dragon to a spike top or behind the target |
+| Debuff pulse | mage | 3 + darkness, slowness, weakness | 20 ticks of an expanding ink ring | leave the radius before the ring closes |
+| Summon wave | summoner | minions | 20 ticks of an enchant ring | clear the minions, they are the phase's resource |
+| Minion shield | summoner | 50% damage reduction | 10 ticks | kill the minions: below two alive the shield drops |
+| Minion drain | summoner | heals 12 per living minion | 25 ticks of end rod beams from the minions | kill the minions to shrink the heal |
+
+Ranger and mage differ mechanically, not cosmetically: ranger attacks are lanes and
+projectiles that travel, so the answer is movement off the line; mage attacks are
+circles anchored to the ground that force the player out of a region and then keep
+denying it.
+
+### Attack table
+
+The table lives in `data/sighmonk_bosses/dragon_phases.json` inside the jar. A pack
+can override it at `config/sighmonk_bosses/dragon_phases.json`; a broken override is
+logged and the bundled table is used instead. Each phase needs `id`, `startsAt`
+(health fraction where the phase begins), `lead`, `stance` and `attacks`; each attack
+needs `id`, `type` and `cooldownTicks`, and may set `weight`, `telegraphTicks`,
+`durationTicks`, `damage`, `radius`, `speed` and a free-form `params` object for the
+attack specific knobs (`count`, `spread`, `length`, `entities`, `healPerMinion`, ...).
+Damage does not scale with health; it scales with the Fiw variant tier as
+`1 + 0.08 * (tier - 1)`.
+
+The fight reuses the vanilla pieces where they exist: the vanilla
+`AreaEffectCloud` with `ParticleTypes.DRAGON_BREATH` and the instant harm effect for
+every breath effect, the vanilla `DragonFireball` for the ranger volley, the vanilla
+charge target-location model for the dive, the vanilla perch-and-sweep model for the
+perch, and the whole ritual and death sequence from #163/#164 unchanged. The flight
+itself is reimplemented because the reborn dragon is a Fiw Bosses entity, not an
+`EnderDragon`, so the vanilla phase instances cannot drive it.
+
+
 ## Requirements
 
 | Dependency | Version | Notes |
@@ -112,11 +174,20 @@ portal reopens and the crystals the ritual spawned on the spikes are removed.
 | GeckoLib | 4.9.6 or newer | Required for the models and animations. |
 | Fiw Bosses | any | Optional; the ritual needs its `sighmonk_ender_dragon_reborn` definition. |
 
-There is no config file, command or keybind.
+There is no command or keybind. The only configuration is the optional
+`config/sighmonk_bosses/dragon_phases.json` phase table described above.
 
 ## Known limits
 
-- Placeholder content: no boss bar, no phases and no custom loot table.
+- Placeholder content: the four apocalypse bosses still have no boss bar, phases or
+  custom loot table. The reborn dragon now has phases (see above), but its bar and
+  loot remain Fiw Bosses owned.
+- The dragon phases have only been exercised in a game test that loads the table;
+  the fight itself has not been played end to end in a real End arena.
+- No model is bundled. The visual upgrade is Magex's Better Ender Dragon resource
+  pack, which needs Entity Model Features and Entity Texture Features; the pack does
+  not ship them yet (pack issue #304). Until then the dragon renders as the vanilla
+  dragon through Fiw's `renderEntity`.
 - The four apocalypse bosses have no summoning ritual of their own; the Dragon
   Crystal ritual belongs to the pack's final boss.
 - The models and animations are the shipped placeholders, not final art.
