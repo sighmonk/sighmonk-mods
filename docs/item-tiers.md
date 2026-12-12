@@ -21,6 +21,10 @@ in the first village, because the colour answers "how far am I?".
 Only the ritual endgame and the signature grimoires are `EPIC`; if a new item
 wants `EPIC`, either the ritual chain grows or the item is not `EPIC`.
 
+Signature grimoires have no recipe and no loot entry. Survival copies come from
+the `sighmonk:item_unlock` reward on the matching subclass capstone in
+`sighmonk/foursworn`; the Combat tab keeps them available to admins.
+
 ## Where the rarity lives
 
 Each module keeps its item rarities as constants in the file that registers the
