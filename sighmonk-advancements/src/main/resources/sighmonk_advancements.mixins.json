@@ -8,9 +8,9 @@
   ],
   "client": [
     "AdvancementsScreenAccessor",
-    "AdvancementsScreenFocusMixin",
     "AdvancementTabAccessor",
     "ClientAdvancementsAccessor",
+    "MinecraftSetScreenMixin",
     "ScreenClickMixin"
   ],
   "injectors": {
