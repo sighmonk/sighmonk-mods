@@ -32,6 +32,8 @@ public final class RitualAnchors {
     private static final int[][] PEDESTAL_OFFSETS = {{0, -8}, {8, 0}, {0, 8}, {-8, 0}};
     public static final int PEDESTAL_SEARCH_ABOVE = 16;
     public static final int PEDESTAL_SEARCH_BELOW = 4;
+    /** The bedrock pedestal surface sits this far above the portal block. */
+    public static final int PEDESTAL_TOP_ABOVE = 3;
     /** A crystal this close to a slot still counts, so aiming at the pedestal is enough. */
     public static final int PEDESTAL_TOLERANCE = 1;
 
@@ -90,33 +92,59 @@ public final class RitualAnchors {
 
     /**
      * The four pedestal slots around the exit portal, in north/east/south/west order. A slot is the
-     * air block a crystal has to occupy: one above the highest bedrock or obsidian in the pedestal
-     * column at radius 8. The Better End Island tower template puts exactly one obsidian block per
-     * column at 12 above the portal, while the same columns are filled with bedrock from 2 above the
-     * portal up to 3 above it, so the highest block is the pedestal surface and not the tower floor.
+     * air block a crystal has to occupy: one above the top of the pedestal column at radius 8.
+     *
+     * <p>The Better End Island tower builds each pedestal as a six-block bedrock column whose surface
+     * sits three blocks above the portal block, with the crystal slot one above that. The same columns
+     * also carry a single obsidian block twelve blocks above the portal - that is the decorative arch,
+     * not the pedestal - so a scan that accepts the first bedrock <em>or</em> obsidian it meets finds
+     * the arch and reports a slot nine blocks above the real one. Bedrock has to win.
      */
     public static List<BlockPos> pedestalSlots(ServerLevel level, int portalY) {
         List<BlockPos> slots = new ArrayList<>(PEDESTAL_OFFSETS.length);
         for (int[] offset : PEDESTAL_OFFSETS) {
-            BlockPos slot = pedestalSlot(level, offset[0], offset[1], portalY);
+            BlockPos slot = pedestalSlot(level, offset[0], offset[1], portalY, false);
             if (slot == null) {
-                SighmonkBosses.LOGGER.warn("Dragon ritual: no pedestal at x={} z={} within {} blocks of portal y={}",
-                        offset[0], offset[1], PEDESTAL_SEARCH_ABOVE, portalY);
+                slot = pedestalSlot(level, offset[0], offset[1], portalY, true);
+            }
+            if (slot == null) {
+                SighmonkBosses.LOGGER.warn(
+                        "Dragon ritual: no pedestal at x={} z={} within {} blocks of portal y={}; expected a bedrock"
+                                + " top at y={} (the shape Better End Island builds)",
+                        offset[0], offset[1], PEDESTAL_SEARCH_ABOVE, portalY, portalY + PEDESTAL_TOP_ABOVE);
                 continue;
             }
             slots.add(slot);
         }
+        if (slots.size() < PEDESTAL_OFFSETS.length) {
+            SighmonkBosses.LOGGER.warn(
+                    "Dragon ritual: only {} of {} pedestals found; expected slots at portal y={} +{} at the"
+                            + " cardinal offsets (0,-8) (8,0) (0,8) (-8,0)",
+                    slots.size(), PEDESTAL_OFFSETS.length, portalY, PEDESTAL_TOP_ABOVE + 1);
+        }
         return slots;
     }
 
+    /**
+     * @param allowObsidian when {@code true} the scan also accepts obsidian, which is the fallback for
+     *                      layouts that are not the Better End Island tower
+     */
     @Nullable
-    private static BlockPos pedestalSlot(ServerLevel level, int x, int z, int portalY) {
+    private static BlockPos pedestalSlot(ServerLevel level, int x, int z, int portalY, boolean allowObsidian) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = portalY + PEDESTAL_SEARCH_ABOVE; y >= portalY - PEDESTAL_SEARCH_BELOW; y--) {
             BlockState state = level.getBlockState(pos.set(x, y, z));
-            if (state.is(Blocks.BEDROCK) || state.is(Blocks.OBSIDIAN)) {
-                return new BlockPos(x, y + 1, z);
+            boolean support = state.is(Blocks.BEDROCK) || (allowObsidian && state.is(Blocks.OBSIDIAN));
+            if (!support) {
+                continue;
             }
+            BlockPos slot = new BlockPos(x, y + 1, z);
+            if (!level.getBlockState(slot).isAir()) {
+                continue;
+            }
+            SighmonkBosses.LOGGER.info("Dragon ritual: anchor offset ({},{}) found {} at y={} (portal{})",
+                    x, z, state.getBlock().getName().getString(), y, y - portalY);
+            return slot;
         }
         return null;
     }
