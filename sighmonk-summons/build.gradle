@@ -134,7 +134,7 @@ tasks.register('downloadCompatLibs') {
     }
 }
 
-def siblingModules = [':sighmonk-core', ':sighmonk-end', ':sighmonk-spells']
+def siblingModules = [':sighmonk-core', ':sighmonk-spells-gear']
 
 ['runClient', 'runClientWorld', 'runServer', 'runGameTestServer'].each { taskName ->
     tasks.matching { it.name == taskName }.configureEach {
@@ -211,11 +211,8 @@ neoForge {
         'sighmonk_core' {
             sourceSet(project(':sighmonk-core').sourceSets.main)
         }
-        'sighmonk_end' {
-            sourceSet(project(':sighmonk-end').sourceSets.main)
-        }
-        'sighmonk_spells' {
-            sourceSet(project(':sighmonk-spells').sourceSets.main)
+        'sighmonk_spells_gear' {
+            sourceSet(project(':sighmonk-spells-gear').sourceSets.main)
         }
     }
 }

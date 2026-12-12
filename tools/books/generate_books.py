@@ -32,7 +32,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "sighmonk-gear" / "src" / "main" / "resources" / "assets" / "sighmonk_gear"
+ASSETS = ROOT / "sighmonk-spells-gear" / "src" / "main" / "resources" / "assets" / "sighmonk_spells_gear"
 MODELS = ASSETS / "models" / "item"
 TEXTURES = ASSETS / "textures" / "item"
 
@@ -482,17 +482,17 @@ def book_item_model(book: dict) -> dict:
         "parent": "minecraft:item/handheld",
         "loader": "neoforge:separate_transforms",
         "base": {
-            "parent": f"sighmonk_gear:item/{book['id']}_model",
+            "parent": f"sighmonk_spells_gear:item/{book['id']}_model",
             "textures": {
-                "0": f"sighmonk_gear:item/{book['id']}",
-                "particle": f"sighmonk_gear:item/{book['id']}",
+                "0": f"sighmonk_spells_gear:item/{book['id']}",
+                "particle": f"sighmonk_spells_gear:item/{book['id']}",
             },
         },
         "perspectives": {
             "gui": {
                 "parent": "minecraft:item/generated",
                 "textures": {
-                    "layer0": f"sighmonk_gear:item/{book['id']}_icon",
+                    "layer0": f"sighmonk_spells_gear:item/{book['id']}_icon",
                 },
             },
         },
@@ -597,10 +597,10 @@ def validate() -> list[str]:
         base = book_base_model(book)
         wrapper = book_item_model(book)
 
-        if wrapper["base"]["parent"] != f"sighmonk_gear:item/{book_id}_model":
+        if wrapper["base"]["parent"] != f"sighmonk_spells_gear:item/{book_id}_model":
             problems.append(f"{book_id}: bad base model reference")
         if wrapper["perspectives"]["gui"]["textures"]["layer0"] != \
-                f"sighmonk_gear:item/{book_id}_icon":
+                f"sighmonk_spells_gear:item/{book_id}_icon":
             problems.append(f"{book_id}: bad GUI icon reference")
         if "texture_size" in base:
             problems.append(

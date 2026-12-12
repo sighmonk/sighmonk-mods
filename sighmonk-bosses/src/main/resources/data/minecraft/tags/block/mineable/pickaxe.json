@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "sighmonk_bosses:dragon_crystal_red",
+    "sighmonk_bosses:dragon_crystal_green",
+    "sighmonk_bosses:dragon_crystal_blue",
+    "sighmonk_bosses:dragon_crystal_purple"
+  ]
+}

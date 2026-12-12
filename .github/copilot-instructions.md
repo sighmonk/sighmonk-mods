@@ -29,7 +29,7 @@ Non-negotiables:
   median-cut palette and hard-alpha thresholds it, so the output is real
   pixel art rather than a blurry downscale.
 - Output paths: spell icons to
-  `sighmonk-spells/src/main/resources/assets/sighmonk_spells/textures/gui/spell_icons/<spell_id>.png`,
+  `sighmonk-spells-gear/src/main/resources/assets/sighmonk_spells_gear/textures/gui/spell_icons/<spell_id>.png`,
   effect icons to `.../textures/mob_effect/<effect_id>.png`.
 - Keep the palette small and the silhouette readable at 16 px; do not ship
   smooth vector renders or anti-aliased edges.

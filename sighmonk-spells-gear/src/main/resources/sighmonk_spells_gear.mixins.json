@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sighmonk.spellsgear.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractSpellMixin",
+    "MagicManagerMixin",
+    "SyncedSpellDataAccessor"
+  ],
+  "client": [
+    "AbstractSpellClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
