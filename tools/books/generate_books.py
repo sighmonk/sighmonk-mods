@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Generate the eight signature spellbook item models and 64x64 textures.
+"""Generate the eight signature spellbook item models and 32x32 textures.
 
 The books are plain 3D item models: the Curios belt view uses
 io.redspace.ironsspellbooks.render.SpellBookCurioRenderer, which renders the
 item model with ItemDisplayContext.FIXED. Keeping the geometry inside Iron's
 belt envelope (x 6..10, y 0..7, z 3..13) preserves that renderer's transform.
 
+The detail is deliberately chunky (#161): the atlas is 32x32, one texel per
+model unit on the book faces, and every protruding element is at least
+MIN_DETAIL units thick so it reads as a solid block at item scale instead of a
+hairline. Metal, gem and ribbon have a 2x2 blocky plate each rather than a
+bevelled 8x8 swatch, and the emblems are 5x5 blocky bitmaps.
+
 UV convention: 1.21.1 has no `texture_size` field (FaceBakery divides every UV
-by 16 and the sprite is the whole 64x64 PNG), so the atlas rectangles below are
+by 16 and the sprite is the whole PNG), so the atlas rectangles below are
 converted to the 16-unit model space by UV_SCALE. Emitting pixel coordinates
 directly makes the faces sample outside the sprite.
 
@@ -30,89 +36,115 @@ ASSETS = ROOT / "sighmonk-gear" / "src" / "main" / "resources" / "assets" / "sig
 MODELS = ASSETS / "models" / "item"
 TEXTURES = ASSETS / "textures" / "item"
 
-TEXTURE_SIZE = 64
+TEXTURE_SIZE = 32
+ICON_SIZE = 16
 FACES = ("north", "south", "east", "west", "up", "down")
+
+# Smallest allowed thickness of a protruding element, in model units. Anything
+# thinner than half a unit shrinks below one texel at item scale and reads as a
+# needle; #161 was exactly that failure.
+MIN_DETAIL = 0.5
+
+# Two GUI icons must differ by at least this many texels to stay distinguishable
+# as different subclasses in the inventory.
+ICON_DELTA = 8
 
 # Model UVs are in a 16-unit space, whatever the texture resolution.
 UV_UNITS = 16.0
 UV_SCALE = UV_UNITS / TEXTURE_SIZE
 
-# Fixed atlas layout. Each region is sized for the face it serves; metal, gem
-# and ribbon are shared by every small accessory cube.
+# Fixed atlas layout. Each region is sized for the face it serves: the book
+# faces get one texel per model unit, so the cover detail stays visible while
+# the atlas no longer carries detail the item scale cannot show. Metal, gem and
+# ribbon are 2x2 blocky plates shared by every small accessory cube.
 REGIONS = {
     "cover_front": (0, 0, 10, 7),
-    "cover_back": (12, 0, 10, 7),
-    "cover_short": (24, 0, 1, 7),
-    "cover_long": (26, 0, 1, 10),
-    "spine_top": (38, 0, 2, 10),
-    "spine_side": (42, 0, 10, 1),
-    "spine_end": (54, 0, 2, 1),
-    "pages_main": (0, 10, 8, 5),
-    "pages_short": (10, 10, 2, 5),
-    "pages_long": (14, 10, 2, 8),
-    "metal": (18, 10, 8, 8),
-    "gem": (28, 10, 4, 4),
-    "ribbon": (34, 10, 4, 4),
+    "cover_back": (10, 0, 10, 7),
+    "cover_short": (20, 0, 1, 7),
+    "pages_main": (21, 0, 8, 5),
+    "spine_top": (0, 8, 2, 10),
+    "spine_side": (2, 8, 10, 1),
+    "spine_end": (2, 19, 2, 1),
+    "cover_long": (2, 9, 1, 10),
+    "metal": (4, 9, 2, 2),
+    "gem": (7, 9, 2, 2),
+    "ribbon": (10, 9, 2, 2),
+    "pages_short": (13, 8, 2, 5),
+    "pages_long": (16, 8, 2, 8),
 }
 
-# 7x5 emblem bitmaps. g = gem, l = gem highlight, d = gem shadow, m = metal.
+# Shared blocky plates; a face samples the whole square, so the four texels are
+# one highlight, two body texels and one shadow.
+DETAIL_REGIONS = ("metal", "gem", "ribbon")
+
+# 5x5 emblem bitmaps. g = gem, l = gem highlight, d = gem shadow, m = metal.
+# Every shape is a solid mass with square corners: no single-pixel diagonals.
 EMBLEMS = {
     "diamond": (
-        "...l...",
-        "..lgl..",
-        ".lgggd.",
-        "..dgd..",
-        "...d...",
+        "..l..",
+        ".lgg.",
+        "lgggd",
+        ".dgd.",
+        "..d..",
     ),
     "flame": (
-        "...l...",
-        "..lgl..",
-        ".lgggl.",
-        ".lgddl.",
-        "..ddd..",
+        "...l.",
+        "..lg.",
+        ".lggg",
+        ".lggd",
+        "..dd.",
     ),
     "cross": (
-        "...l...",
-        "...g...",
-        "lgggggl",
-        "...d...",
-        "...d...",
+        "..l..",
+        "..g..",
+        "lgggd",
+        "..g..",
+        "..d..",
     ),
     "wing": (
-        ".l...l.",
-        "lgl.lgl",
-        "lgglggl",
-        ".dg.gd.",
-        "..d.d..",
+        "l...l",
+        "ll.ll",
+        "lglgl",
+        ".ggg.",
+        "..d..",
     ),
     "crosshair": (
-        ".l.l.l.",
-        "..lgl..",
-        "llgggll",
-        "..dgd..",
-        ".d.d.d.",
+        "l.l.l",
+        ".ggg.",
+        ".gdg.",
+        ".ggg.",
+        "l.d.l",
     ),
     "leaf": (
-        "...l...",
-        "..lgl..",
-        ".lgggd.",
-        "..dgd..",
-        "...d...",
+        "...l.",
+        "..lgg",
+        ".lggd",
+        "lggd.",
+        ".dd..",
     ),
     "star": (
-        "...l...",
-        ".l.g.l.",
-        "..lgl..",
-        ".d.g.d.",
-        "...d...",
+        "..l..",
+        "l.g.l",
+        ".ggg.",
+        "l.g.l",
+        "..d..",
     ),
     "eye": (
-        "..lll..",
-        ".lgggl.",
-        "lgdgdgl",
-        ".lgggl.",
-        "..ddd..",
+        ".lll.",
+        "lgggl",
+        "lgdgl",
+        "lgggl",
+        ".ddd.",
     ),
+}
+
+# Spine bands: z start per band count, one band unit wide, on top of the spine.
+SPINE_Z_START = 3.0
+BAND_WIDTH = 1.0
+BAND_Z = {
+    2: (4.5, 9.5),
+    3: (4.5, 7.0, 9.5),
+    4: (4.2, 6.2, 8.2, 10.2),
 }
 
 BOOKS = (
@@ -271,32 +303,21 @@ def draw_emblem(canvas: Canvas, x: int, y: int, palette: dict, emblem: str) -> N
                 canvas.pixel(x + column_index, y + row_index, colors[symbol])
 
 
-def paint_pages(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict, lines: bool) -> None:
+def paint_pages(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict, stripes: bool) -> None:
     canvas.rect(x, y, w, h, palette["pages"])
     canvas.border(x, y, w, h, palette["pages_line"])
-    if lines:
-        for py in range(y + 2, y + h - 2, 2):
-            canvas.rect(x + 1, py, w - 2, 1, palette["pages_line"])
+    if stripes:
+        for offset in range(1, h - 1, 2):
+            canvas.rect(x + 1, y + offset, w - 2, 1, palette["pages_line"])
 
 
-def paint_metal(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict) -> None:
-    canvas.rect(x, y, w, h, palette["metal"])
-    canvas.border(x, y, w, h, palette["metal_dark"])
-    canvas.rect(x + 1, y + 1, w - 2, 1, palette["metal_light"])
-    canvas.rect(x + 1, y + 1, 1, h - 2, palette["metal_light"])
-    if w >= 4 and h >= 4:
-        canvas.pixel(x + w // 2, y + h // 2, palette["metal_dark"])
-
-
-def paint_gem(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict) -> None:
-    canvas.rect(x, y, w, h, palette["gem"])
-    canvas.border(x, y, w, h, palette["gem_dark"])
-    canvas.rect(x + 1, y + 1, max(1, w - 3), 1, palette["gem_light"])
-
-
-def paint_ribbon(canvas: Canvas, x: int, y: int, w: int, h: int, palette: dict) -> None:
-    canvas.rect(x, y, w, h, palette["ribbon"])
-    canvas.border(x, y, w, h, palette["leather_dark"])
+def paint_detail(canvas: Canvas, x: int, y: int, w: int, h: int, colors: tuple[str, str, str]) -> None:
+    """Paint a 2x2 blocky plate: highlight, body, body, shadow."""
+    light, body, dark = colors
+    canvas.pixel(x, y, light)
+    canvas.pixel(x + 1, y, body)
+    canvas.pixel(x, y + 1, body)
+    canvas.pixel(x + 1, y + 1, dark)
 
 
 def paint_texture(book: dict) -> Canvas:
@@ -307,30 +328,32 @@ def paint_texture(book: dict) -> Canvas:
     panel(canvas, *REGIONS["cover_back"], palette, book["emblem"])
 
     canvas.rect(*REGIONS["cover_short"], palette["leather"])
-    canvas.border(*REGIONS["cover_short"], palette["leather_dark"])
-
     canvas.rect(*REGIONS["cover_long"], palette["leather"])
-    canvas.border(*REGIONS["cover_long"], palette["leather_dark"])
 
     x, y, w, h = REGIONS["spine_top"]
     canvas.rect(x, y, w, h, palette["leather"])
-    canvas.border(x, y, w, h, palette["leather_dark"])
-    band_positions = {2: (2, 7), 3: (1, 4, 7), 4: (1, 3, 6, 8)}[book["bands"]]
-    for position in band_positions:
-        canvas.rect(x, y + position, w, 1, palette["metal_light"])
-        canvas.rect(x, y + position + 1, w, 1, palette["metal_dark"])
+    for position in BAND_Z[book["bands"]]:
+        row = y + round(position - SPINE_Z_START)
+        canvas.rect(x, row, w, 1, palette["metal_light"])
+        canvas.rect(x, row + 1, w, 1, palette["metal_dark"])
 
-    canvas.rect(*REGIONS["spine_side"], palette["leather"])
-    canvas.border(*REGIONS["spine_side"], palette["leather_dark"])
+    x, y, w, h = REGIONS["spine_side"]
+    canvas.rect(x, y, w, h, palette["leather"])
+    canvas.pixel(x, y, palette["leather_dark"])
+    canvas.pixel(x + w - 1, y, palette["leather_dark"])
+
     canvas.rect(*REGIONS["spine_end"], palette["leather_dark"])
 
-    paint_pages(canvas, *REGIONS["pages_main"], palette, lines=True)
-    paint_pages(canvas, *REGIONS["pages_short"], palette, lines=False)
-    paint_pages(canvas, *REGIONS["pages_long"], palette, lines=False)
+    paint_pages(canvas, *REGIONS["pages_main"], palette, stripes=True)
+    paint_pages(canvas, *REGIONS["pages_short"], palette, stripes=False)
+    paint_pages(canvas, *REGIONS["pages_long"], palette, stripes=False)
 
-    paint_metal(canvas, *REGIONS["metal"], palette)
-    paint_gem(canvas, *REGIONS["gem"], palette)
-    paint_ribbon(canvas, *REGIONS["ribbon"], palette)
+    paint_detail(canvas, *REGIONS["metal"],
+                 (palette["metal_light"], palette["metal"], palette["metal_dark"]))
+    paint_detail(canvas, *REGIONS["gem"],
+                 (palette["gem_light"], palette["gem"], palette["gem_dark"]))
+    paint_detail(canvas, *REGIONS["ribbon"],
+                 (palette["ribbon"], palette["ribbon"], palette["leather_dark"]))
 
     return canvas
 
@@ -385,31 +408,31 @@ def book_elements(book: dict) -> list[dict]:
         element("pages", [7, 1, 4], [9, 6, 12], "pages"),
     ]
 
-    band_positions = {2: (4.0, 10.0), 3: (4.0, 7.5, 11.0), 4: (3.5, 6.0, 8.5, 11.5)}[book["bands"]]
+    band_positions = BAND_Z[book["bands"]]
     for index, position in enumerate(band_positions):
         elements.append(element(
-            f"spine_band_{index}", [7, 7, position], [9, 7.4, position + 0.8], "metal"))
+            f"spine_band_{index}", [7, 7, position], [9, 8, position + BAND_WIDTH], "metal"))
 
     if book["spine_caps"]:
-        elements.append(element("spine_cap_bottom", [7, 7, 3], [9, 7.3, 3.6], "metal"))
-        elements.append(element("spine_cap_top", [7, 7, 12.4], [9, 7.3, 13], "metal"))
+        elements.append(element("spine_cap_bottom", [7, 7, 3], [9, 8, 4], "metal"))
+        elements.append(element("spine_cap_top", [7, 7, 12], [9, 8, 13], "metal"))
 
     if book["clasp"]:
-        elements.append(element("clasp", [5.7, 2.6, 11.4], [6.1, 4.4, 13.0], "metal"))
-        elements.append(element("clasp_gem", [5.55, 3.2, 12.0], [5.7, 3.8, 12.4], "gem"))
+        elements.append(element("clasp", [5.5, 2.5, 11.0], [6.0, 4.5, 13.0], "metal"))
+        elements.append(element("clasp_gem", [5.0, 3.0, 11.5], [5.5, 4.0, 12.5], "gem"))
 
     if book["badge"]:
-        elements.append(element("badge", [5.7, 5.0, 4.2], [6.0, 5.8, 5.8], "metal"))
-        elements.append(element("badge_gem", [5.55, 5.2, 4.6], [5.7, 5.6, 5.4], "gem"))
+        elements.append(element("badge", [5.5, 5.0, 4.0], [6.0, 6.0, 5.0], "metal"))
+        elements.append(element("badge_gem", [5.0, 5.25, 4.25], [5.5, 5.75, 4.75], "gem"))
 
     if book["corners"]:
-        elements.append(element("corner_low", [5.7, 0, 3], [6.0, 0.7, 3.8], "metal"))
-        elements.append(element("corner_high", [5.7, 6.3, 12.2], [6.0, 7, 13], "metal"))
-        elements.append(element("corner_back_low", [10, 0, 3], [10.3, 0.7, 3.8], "metal"))
-        elements.append(element("corner_back_high", [10, 6.3, 12.2], [10.3, 7, 13], "metal"))
+        elements.append(element("corner_low", [5.5, 0, 3], [6.0, 1.0, 4.0], "metal"))
+        elements.append(element("corner_high", [5.5, 6.0, 12.0], [6.0, 7, 13], "metal"))
+        elements.append(element("corner_back_low", [10, 0, 3], [10.5, 1.0, 4.0], "metal"))
+        elements.append(element("corner_back_high", [10, 6.0, 12.0], [10.5, 7, 13], "metal"))
 
     if book["ribbon"]:
-        elements.append(element("ribbon", [7.5, -1.0, 12.0], [8.5, 0, 13.0], "ribbon"))
+        elements.append(element("ribbon", [7, -1.0, 12.0], [9, 0, 13.0], "ribbon"))
 
     return elements
 
@@ -478,7 +501,7 @@ def book_item_model(book: dict) -> dict:
 
 def paint_icon(book: dict) -> Canvas:
     palette = book["palette"]
-    canvas = Canvas(16, 16)
+    canvas = Canvas(ICON_SIZE, ICON_SIZE)
 
     # Cover, spine and page block, centred and readable at 16 px.
     canvas.rect(3, 2, 10, 12, palette["leather_dark"])
@@ -544,7 +567,7 @@ def write_png(path: Path, canvas: Canvas, scale: int = 1) -> None:
 
 
 def uv_to_pixels(uv: list[float]) -> tuple[int, int, int, int]:
-    """Map a 16-unit model UV back onto the 64x64 atlas, for verification."""
+    """Map a 16-unit model UV back onto the atlas, for verification."""
     return tuple(round(value / UV_SCALE) for value in uv)
 
 
@@ -588,6 +611,15 @@ def validate() -> list[str]:
             start, end = item["from"], item["to"]
             if not all(a < b for a, b in zip(start, end)):
                 problems.append(f"{book_id}: element {item['name']} has non-positive size")
+                continue
+            thin = [
+                axis for axis, size in zip("xyz", (b - a for a, b in zip(start, end)))
+                if size < MIN_DETAIL - 1e-6
+            ]
+            if thin:
+                problems.append(
+                    f"{book_id}: element {item['name']} is thinner than {MIN_DETAIL} units on "
+                    f"{'/'.join(thin)}; it would render as a hairline")
             for face, data in item["faces"].items():
                 u1, v1, u2, v2 = data["uv"]
                 if not (0 <= u1 < u2 <= UV_UNITS and 0 <= v1 < v2 <= UV_UNITS):
@@ -597,6 +629,12 @@ def validate() -> list[str]:
                     continue
                 if data["texture"] != "#0":
                     problems.append(f"{book_id}: {item['name']}.{face} bad texture key")
+                if any(abs(value / UV_SCALE - round(value / UV_SCALE)) > 1e-4
+                       for value in data["uv"]):
+                    problems.append(
+                        f"{book_id}: {item['name']}.{face} UV {data['uv']} is off the "
+                        f"{TEXTURE_SIZE}x{TEXTURE_SIZE} texel grid")
+                    continue
                 rect = uv_to_pixels(data["uv"])
                 if not any(contains(region_bounds(region), rect) for region in REGIONS.values()):
                     problems.append(
@@ -624,9 +662,46 @@ def validate() -> list[str]:
             if x1 < x2 + w2 and x2 < x1 + w1 and y1 < y2 + h2 and y2 < y1 + h1:
                 problems.append(f"atlas regions overlap: {first} and {second}")
 
+    for name in DETAIL_REGIONS:
+        _, _, width, height = REGIONS[name]
+        if (width, height) != (2, 2):
+            problems.append(
+                f"detail region {name} is {width}x{height}; accessory faces need the 2x2 "
+                f"blocky plate")
+
+    icons = {}
+    for book in BOOKS:
+        icon = paint_icon(book)
+        icons[book["id"]] = tuple(tuple(row) for row in icon.pixels)
+        palette = book["palette"]
+        emblem_colors = {
+            hex_to_rgba(palette[key]) for key in ("gem", "gem_light", "gem_dark")
+        }
+        gem_texels = sum(
+            1 for row in icon.pixels for pixel in row if pixel in emblem_colors
+        )
+        if gem_texels < 10:
+            problems.append(
+                f"{book['id']}: the {ICON_SIZE}x{ICON_SIZE} icon only shows {gem_texels} emblem "
+                f"texels; the subclass emblem would not read")
+    seen = {}
+    for book_id, icon in icons.items():
+        for other_id, other in seen.items():
+            delta = sum(
+                1
+                for row_a, row_b in zip(icon, other)
+                for pixel_a, pixel_b in zip(row_a, row_b)
+                if pixel_a != pixel_b
+            )
+            if delta < ICON_DELTA:
+                problems.append(
+                    f"{book_id} and {other_id} icons differ in only {delta} texels; "
+                    f"subclasses must stay distinguishable in the GUI")
+        seen[book_id] = icon
+
     for book in BOOKS:
         for name, expected in ((f"{book['id']}.png", (TEXTURE_SIZE, TEXTURE_SIZE)),
-                               (f"{book['id']}_icon.png", (16, 16))):
+                               (f"{book['id']}_icon.png", (ICON_SIZE, ICON_SIZE))):
             path = TEXTURES / name
             if not path.exists():
                 problems.append(f"missing texture {name}")
