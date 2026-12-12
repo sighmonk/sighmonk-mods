@@ -58,8 +58,48 @@ spawned for the anchors.
 The ritual runs only in the End, only on the exit portal at `x=0, z=0`. Place one
 crystal of each colour on a ritual anchor: bedrock or obsidian within 12 blocks of
 the portal, from 4 blocks below it to 10 blocks above it. The four Better End
-Island pedestals qualify. The ritual closes the portal, wakes the towers and
-summons the `sighmonk_ender_dragon_reborn` boss from Fiw Bosses.
+Island pedestals qualify.
+
+The sequence follows the vanilla respawn, in the order a player sees it.
+
+1. **Start.** The exit portal closes and every anchor crystal points its beam at
+   the spawn point at `0, 128, 0`, the same first step as vanilla.
+2. **Prepare.** Five seconds of dragon growls over the portal, at the vanilla
+   ticks (0, 50, 51, 52 and the last five ticks).
+3. **Pillars.** One obsidian spike every two seconds: the anchor beams swing to
+   the spike, then the spike bursts - the blocks around it are cleared and it
+   explodes - and only then does the vanilla end spike feature rebuild the
+   pillar with its invulnerable crystal on top. Burst first, crystal second, so
+   the towers read exactly like the vanilla respawn.
+4. **Summon.** The beams turn to the spawn point and hold there for five seconds,
+   then `sighmonk_ender_dragon_reborn` forms where they meet and the fight
+   starts. The four placed crystals are consumed, the spike crystals become
+   vulnerable again, everyone within 64 blocks of the spawn gets the vanilla
+   `end/respawn_dragon` advancement, and the ritual state is cleared.
+
+The ritual is refused, with a chat message and no crystal consumed, when a ritual
+is already running, a reborn boss is alive or dying, the vanilla dragon has not
+been defeated yet, four crystals of all colours do not sit on the four anchors, or
+the exit portal cannot be found. Breaking a placed crystal aborts the ritual: the
+portal reopens and the crystals the ritual spawned on the spikes are removed.
+
+### The fight
+
+- **Boss bar.** The bar is the Fiw Bosses bar of the boss, so its name, colour,
+  overlay and health text come from
+  `config/fiw_bosses/bosses/sighmonk_ender_dragon_reborn.json`. The ritual adds
+  the two things the vanilla dragon bar has and the Fiw bar does not: boss music
+  and the End fog, set on that same bar - the mod does not create a second one.
+- **Fight start.** Fiw Bosses leaves a freshly spawned boss inert until a player
+  interacts with it. The ritual starts the fight the same way a player does, so
+  the boss leaves the inert state and its bar becomes visible straight after the
+  ritual. Without a player within 64 blocks the boss stays idle.
+- **Death.** On death the dragon plays a 200 tick sequence that mirrors vanilla
+  `EnderDragon.tickDeath`: the vanilla dragon death sound, a rising trail from the
+  death position at the vanilla 0.1 blocks per tick, and the vanilla explosion
+  emitter burst over the last second. The model itself cannot climb - the boss
+  entity is removed by its own death - so the ascent is drawn with particles. The
+  exit portal reopens and the tier goes up when the sequence ends.
 
 ## Requirements
 

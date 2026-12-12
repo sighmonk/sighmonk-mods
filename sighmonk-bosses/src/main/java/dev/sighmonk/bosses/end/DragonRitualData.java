@@ -11,13 +11,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 public final class DragonRitualData extends SavedData {
     public static final int STAGE_NONE = 0;
+    /** Stages 1 to 3 mirror vanilla {@code DragonRespawnAnimation}: preparing, pillars, summoning. */
     public static final int STAGE_PREPARE = 1;
-    public static final int STAGE_TOWERS = 2;
+    public static final int STAGE_PILLARS = 2;
     public static final int STAGE_SUMMON = 3;
     public static final int FIRST_TIER = 1;
     public static final int MAX_TIER = 12;
 
-    private static final String FILE_NAME = "sighmonk_bosses_ritual";
+    private static final String FILE_NAME = "sighmonk_end_ritual";
 
     private boolean active;
     private int stage = STAGE_NONE;
