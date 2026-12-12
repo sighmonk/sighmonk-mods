@@ -33,9 +33,13 @@ public final class DragonRitualEvents {
     }
 
     private static void settlePlacement(ServerLevel level, Entity entity, BlockPos pos) {
+        if (level.dimension() != Level.END) {
+            return;
+        }
+
         boolean supported = DragonCrystalBlock.hasValidSupport(level, pos);
         if (!supported) {
-            if (entity instanceof ServerPlayer player && level.dimension() == Level.END) {
+            if (entity instanceof ServerPlayer player) {
                 player.sendSystemMessage(Component.translatable("message.sighmonk_end.crystal_only_holds"));
             }
             if (level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
@@ -44,7 +48,7 @@ public final class DragonRitualEvents {
             return;
         }
 
-        if (entity instanceof ServerPlayer player && level.dimension() == Level.END
+        if (entity instanceof ServerPlayer player
                 && level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
             DragonRitual.handlePlacement(level, player, pos);
         }
