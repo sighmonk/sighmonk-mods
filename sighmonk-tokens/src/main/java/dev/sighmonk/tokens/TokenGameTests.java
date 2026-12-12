@@ -5,6 +5,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +21,15 @@ public final class TokenGameTests {
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
         event.register(TokenGameTests.class);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void tokensUseTheDocumentedRarity(GameTestHelper helper) {
+        helper.assertTrue(new ItemStack(ModItems.SKILL_TOKEN.get()).getRarity() == Rarity.RARE,
+                "the skill token is not RARE; see docs/item-tiers.md");
+        helper.assertTrue(new ItemStack(ModItems.DRAGON_TOKEN.get()).getRarity() == Rarity.RARE,
+                "the dragon token is not RARE; see docs/item-tiers.md");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
