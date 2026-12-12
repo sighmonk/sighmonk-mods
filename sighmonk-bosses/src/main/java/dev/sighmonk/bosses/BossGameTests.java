@@ -3,6 +3,10 @@ package dev.sighmonk.bosses;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.sighmonk.bosses.end.phases.DragonAttackSpec;
+import dev.sighmonk.bosses.end.phases.DragonAttackType;
+import dev.sighmonk.bosses.end.phases.DragonPhaseSpec;
+import dev.sighmonk.bosses.end.phases.DragonPhaseTable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -81,6 +85,42 @@ public final class BossGameTests {
                             && parent.getAsString().equals("minecraft:item/template_spawn_egg"),
                     modelPath + " does not use minecraft:item/template_spawn_egg");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void dragonPhasesDrawFromFourClasses(GameTestHelper helper) {
+        DragonPhaseTable table = DragonPhaseTable.get();
+        helper.assertTrue(table != null, "the bundled dragon phase table did not load");
+        helper.assertTrue(table.phases().size() == 4,
+                "expected four phases, found " + table.phases().size());
+
+        double[] expected = {1.0D, 0.75D, 0.5D, 0.25D};
+        for (int i = 0; i < expected.length; i++) {
+            DragonPhaseSpec phase = table.phases().get(i);
+            helper.assertTrue(Math.abs(phase.startsAt() - expected[i]) < 1.0E-4D,
+                    "phase " + i + " starts at " + phase.startsAt() + ", expected " + expected[i]);
+            for (DragonAttackType.School school : new DragonAttackType.School[]{DragonAttackType.School.MELEE,
+                    DragonAttackType.School.RANGER, DragonAttackType.School.MAGE,
+                    DragonAttackType.School.SUMMONER}) {
+                helper.assertTrue(phase.hasSchool(school),
+                        "phase " + phase.id() + " draws nothing from " + school);
+            }
+            helper.assertTrue(phase.attacks().stream()
+                            .filter(attack -> attack.type().school() == phase.lead()).count() >= 2,
+                    "phase " + phase.id() + " is not led by its class");
+            for (DragonAttackSpec attack : phase.attacks()) {
+                if (attack.damage() > 0.0D) {
+                    helper.assertTrue(attack.telegraphTicks() >= 5,
+                            "attack " + attack.id() + " damages without a telegraph");
+                }
+            }
+        }
+
+        helper.assertTrue(table.phaseFor(1.0D).id().equals("melee"), "full health is not the melee phase");
+        helper.assertTrue(table.phaseFor(0.7D).id().equals("ranger"), "70% health is not the ranger phase");
+        helper.assertTrue(table.phaseFor(0.4D).id().equals("mage"), "40% health is not the mage phase");
+        helper.assertTrue(table.phaseFor(0.1D).id().equals("summoner"), "10% health is not the summoner phase");
         helper.succeed();
     }
 
