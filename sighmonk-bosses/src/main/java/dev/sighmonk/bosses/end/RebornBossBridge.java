@@ -4,6 +4,7 @@ import dev.sighmonk.bosses.SighmonkBosses;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Locale;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,9 @@ public final class RebornBossBridge {
     private static final Method GET_BOSS_ID = lookup("getBossId");
     private static final Method GET_VARIANT = lookup("getVariant");
     private static final Field BOSS_BAR = lookupBar();
+    private static final Method IS_ACTIVE = lookupOnBoss("isActive");
+    private static final Method REGISTER_MINION = lookupOnBoss("registerMinion", UUID.class);
+    private static final Method SET_DAMAGE_REDUCTION = lookupOnBoss("setDamageReduction", float.class);
 
     @Nullable
     private static Method lookup(String name) {
@@ -29,6 +33,16 @@ public final class RebornBossBridge {
             return Class.forName(API_CLASS).getMethod(name, Entity.class);
         } catch (Throwable throwable) {
             SighmonkBosses.LOGGER.info("Fiw Bosses API is unavailable ({}); falling back to the custom name", name);
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Method lookupOnBoss(String name, Class<?>... parameters) {
+        try {
+            return Class.forName(BOSS_CLASS).getMethod(name, parameters);
+        } catch (Throwable throwable) {
+            SighmonkBosses.LOGGER.info("Fiw Bosses boss method {} is unavailable", name);
             return null;
         }
     }
@@ -156,6 +170,45 @@ public final class RebornBossBridge {
             return Integer.parseInt(value.substring("tier_".length()));
         } catch (NumberFormatException exception) {
             return 0;
+        }
+    }
+
+    /**
+     * Whether Fiw Bosses considers the boss awake. The ritual starts the fight through the same
+     * interaction a player uses, so the phase machine waits for this before it takes over.
+     */
+    public static boolean isActive(Entity entity) {
+        if (IS_ACTIVE == null) {
+            return true;
+        }
+        try {
+            return Boolean.TRUE.equals(IS_ACTIVE.invoke(entity));
+        } catch (Throwable throwable) {
+            return true;
+        }
+    }
+
+    /** Lets Fiw Bosses treat a summoned mob as part of the boss group, so it is not hit by the dragon. */
+    public static void registerMinion(Entity boss, UUID minion) {
+        if (REGISTER_MINION == null) {
+            return;
+        }
+        try {
+            REGISTER_MINION.invoke(boss, minion);
+        } catch (Throwable throwable) {
+            SighmonkBosses.LOGGER.debug("Fiw Bosses could not register minion {}", minion);
+        }
+    }
+
+    /** Used by the summoner shield; 0.0 clears it. */
+    public static void setDamageReduction(Entity boss, float reduction) {
+        if (SET_DAMAGE_REDUCTION == null) {
+            return;
+        }
+        try {
+            SET_DAMAGE_REDUCTION.invoke(boss, reduction);
+        } catch (Throwable throwable) {
+            SighmonkBosses.LOGGER.debug("Fiw Bosses could not set the damage reduction");
         }
     }
 

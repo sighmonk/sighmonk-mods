@@ -1,6 +1,7 @@
 package dev.sighmonk.bosses.end;
 
 import dev.sighmonk.bosses.SighmonkBosses;
+import dev.sighmonk.bosses.end.phases.DragonEncounter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -83,6 +84,7 @@ public final class DragonRitualEvents {
         }
         DragonRitualData data = DragonRitualData.get(end);
         DragonRitual.tick(end, data);
+        DragonEncounter.tick(end);
         if (!data.isActive() && end.getGameTime() % 20L == 0L) {
             DragonRitual.poll(end);
         }
