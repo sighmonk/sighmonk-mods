@@ -26,6 +26,12 @@ public final class ModItems {
 
     public static final int BOOK_SLOTS = 12;
 
+    /**
+     * A signature grimoire is the reward at the top of a class: EPIC in
+     * {@code docs/item-tiers.md}, together with the Dragon Crystals the only EPIC items.
+     */
+    private static final Rarity GRIMOIRE_RARITY = Rarity.EPIC;
+
     public static final DeferredItem<SignatureSpellBook> FIGHTER_GRIMOIRE =
             book("fighter_grimoire", ModItems::fighterAttributes);
     public static final DeferredItem<SignatureSpellBook> ARTILLERY_GRIMOIRE =
@@ -56,7 +62,7 @@ public final class ModItems {
     private static DeferredItem<SignatureSpellBook> book(String id, AttributeList attributes) {
         return ITEMS.register(id, () -> new SignatureSpellBook(
                 BOOK_SLOTS,
-                new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
+                new Item.Properties().stacksTo(1).rarity(GRIMOIRE_RARITY).fireResistant(),
                 "tooltip.sighmonk_gear." + id + ".flavour",
                 attributes.build()));
     }

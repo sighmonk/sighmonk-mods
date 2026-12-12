@@ -10,6 +10,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SighmonkEnd.MOD_ID);
 
+    /**
+     * A Dragon Crystal closes the ritual chain, so it is EPIC in {@code docs/item-tiers.md},
+     * together with the signature grimoires the only EPIC items.
+     */
+    private static final Rarity DRAGON_CRYSTAL_RARITY = Rarity.EPIC;
+
     public static final DeferredItem<DragonCrystalItem> RED = register(DragonCrystalColor.RED, ModBlocks.RED);
     public static final DeferredItem<DragonCrystalItem> GREEN = register(DragonCrystalColor.GREEN, ModBlocks.GREEN);
     public static final DeferredItem<DragonCrystalItem> BLUE = register(DragonCrystalColor.BLUE, ModBlocks.BLUE);
@@ -18,7 +24,7 @@ public final class ModItems {
     private static DeferredItem<DragonCrystalItem> register(DragonCrystalColor color,
             DeferredBlock<DragonCrystalBlock> block) {
         return ITEMS.register(color.itemId(), () -> new DragonCrystalItem(block.get(), color,
-                new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+                new Item.Properties().fireResistant().rarity(DRAGON_CRYSTAL_RARITY)));
     }
 
     public static DeferredItem<DragonCrystalItem> get(DragonCrystalColor color) {

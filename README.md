@@ -9,10 +9,10 @@ mod.
 | ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
 | `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
 | `sighmonk-end`     | `sighmonk_end`     | 0.1.6   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with full-height coloured beams, coloured particles, epic rarity and a per-colour hint. |
-| `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
+| `sighmonk-summons` | `sighmonk_summons` | 0.15.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
 | `sighmonk-bosses`  | `sighmonk_bosses`  | 0.1.0   | Four placeholder apocalypse bosses (melee, ranger, mage, summoner) with GeckoLib models, animations and spawn eggs. |
-| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.2.0   | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one eligible tree through a scrolling menu. |
+| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.3.0   | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one eligible tree through a scrolling menu. |
 
 ## Requirements
 
@@ -154,6 +154,16 @@ entirely, which the pack does not need.
 exist for debugging and migrations; a manual revoke of a spell that a taken node still grants is
 re-applied on the next reward update.
 
+## Item rarity
+
+Every item these modules register takes its name colour from one tier list,
+[docs/item-tiers.md](./docs/item-tiers.md). A tier describes when the pack hands
+the item over, not its stats: the skill and dragon tokens and the control bracelet
+are `RARE`, the signature grimoires and Dragon Crystals are the only `EPIC` items,
+and the boss spawn eggs stay `COMMON` admin tools. Each module keeps its
+rarities as constants in the file that registers the items, so no lang file
+carries a `§` code and no new item invents a colour.
+
 ## Releases
 
 `.github/workflows/release.yml` publishes a release on every push to `main`:
@@ -178,6 +188,7 @@ sighmonk-summons/         summon orders and the radial order wheel
 sighmonk-spells/          Iron's Spells custom spells and spell upgrade rewards
 sighmonk-bosses/          placeholder apocalypse bosses, models and animations
 sighmonk-tokens/          skill token item and its allocation menu
+docs/item-tiers.md        the rarity tier list every item is audited against
 scripts/launch-pack.ps1   launches the modpack with locally built jars
 ```
 

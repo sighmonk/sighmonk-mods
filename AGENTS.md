@@ -65,6 +65,9 @@ Do not add a module for something a datapack or Pufferfish Skills tree can expre
   never in the common class.
 - Bump `mod_version` in `<module>/gradle.properties` for every build you hand to a
   player; the pack pins exact versions.
+- Item rarity comes from [docs/item-tiers.md](./docs/item-tiers.md) and lives as a
+  constant next to the registration call. Never set a name colour with a `§` code,
+  and add a new item to that page in the same pull request.
 
 ## Verification
 
