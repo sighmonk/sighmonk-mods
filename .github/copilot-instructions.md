@@ -31,5 +31,9 @@ Non-negotiables:
 - Output paths: spell icons to
   `sighmonk-spells-gear/src/main/resources/assets/sighmonk_spells_gear/textures/gui/spell_icons/<spell_id>.png`,
   effect icons to `.../textures/mob_effect/<effect_id>.png`.
+- Mod logos live on a `32x32` grid in `tools/icons/logos/<slug>.svg`; run
+  `cd tools/icons; npm run branding` to write `assets/branding/<slug>/`
+  (icons 16-512 px, banners 1920x1080 and 1400x400) and copy the 128 px icon to
+  `<module>/src/main/resources/<mod_id>_logo.png` for `logoFile`.
 - Keep the palette small and the silhouette readable at 16 px; do not ship
   smooth vector renders or anti-aliased edges.

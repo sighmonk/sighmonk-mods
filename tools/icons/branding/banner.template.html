@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{NAME}} {{VOICE}} — banner</title>
+<style>
+  @font-face {
+    font-family: 'Bricolage Grotesque';
+    font-weight: 800;
+    src: url('../../../tools/icons/branding/fonts/bricolage-grotesque-800-normal-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Bricolage Grotesque';
+    font-weight: 400;
+    src: url('../../../tools/icons/branding/fonts/bricolage-grotesque-400-normal-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    src: url('../../../tools/icons/branding/fonts/fraunces-400-italic-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-weight: 500;
+    src: url('../../../tools/icons/branding/fonts/jetbrains-mono-500-normal-latin.woff2') format('woff2');
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #1B2A1E; }
+  body {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    color: #E8F8F0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .banner {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    padding: 88px 120px 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: #1B2A1E;
+  }
+  .banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(180deg,
+      rgba(179, 217, 59, 0.06) 0 2px, transparent 2px 6px);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+    pointer-events: none;
+  }
+  .banner > * { position: relative; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 64px; height: 64px; image-rendering: pixelated; }
+  .brand span {
+    font-size: 30px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #AABAB1;
+  }
+
+  .body { display: flex; align-items: center; gap: 92px; }
+  .mark { flex: none; width: 336px; height: 336px; }
+  .mark img { width: 336px; height: 336px; image-rendering: pixelated; }
+
+  .copy { max-width: 980px; }
+  .title {
+    margin: 0;
+    font-size: 132px; font-weight: 800; line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .title em {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
+    color: #B3D93B; letter-spacing: 0;
+  }
+  .rule {
+    display: block; width: 64px; height: 4px; margin: 34px 0 28px;
+    background: #8E4BE0; border-radius: 2px;
+  }
+  .tag {
+    margin: 0; max-width: 42ch; color: #AABAB1;
+    font-size: 30px; font-weight: 400; line-height: 1.45;
+  }
+
+  .footer { display: flex; justify-content: space-between; align-items: flex-end; }
+  .band {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+    background: #8E4BE0;
+  }
+
+  /* CurseForge header crop */
+  .banner.cf { width: 1400px; height: 400px; padding: 44px 56px 52px; }
+  .banner.cf .brand img { width: 42px; height: 42px; }
+  .banner.cf .brand span { font-size: 22px; }
+  .banner.cf .label { font-size: 13px; }
+  .banner.cf .body { gap: 44px; }
+  .banner.cf .mark, .banner.cf .mark img { width: 168px; height: 168px; }
+  .banner.cf .title { font-size: 64px; }
+  .banner.cf .rule { margin: 18px 0 14px; width: 48px; height: 3px; }
+  .banner.cf .tag { font-size: 19px; max-width: 46ch; line-height: 1.4; }
+  .banner.cf .band { height: 4px; }
+</style>
+</head>
+<body>
+  <main class="banner{{SIZE_CLASS}}">
+    <div class="top">
+      <div class="brand">
+        <img src="icon-128.png" alt="">
+        <span>sighmonk</span>
+      </div>
+      <span class="label">neoforge 1.21.1 · java 21</span>
+    </div>
+
+    <div class="body">
+      <div class="mark"><img src="icon-512.png" alt=""></div>
+      <div class="copy">
+        <h1 class="title">{{NAME}} {{LEAD}} <em>{{VOICE}}</em></h1>
+        <span class="rule"></span>
+        <p class="tag">{{TAGLINE}}</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="label">{{SLUG}}</span>
+      <span class="label">v{{VERSION}}</span>
+    </div>
+
+    <span class="band"></span>
+  </main>
+</body>
+</html>
