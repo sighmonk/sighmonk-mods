@@ -17,6 +17,11 @@ public class DragonCrystalItem extends BlockItem {
     }
 
     @Override
+    protected boolean mustSurvive() {
+        return false;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(descriptionKey)
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
