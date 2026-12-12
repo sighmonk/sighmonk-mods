@@ -12,9 +12,9 @@ import net.puffish.skillsmod.api.SkillsAPI;
 
 /** Server-side rules for eligibility and spending. The client result of all of this is only cosmetic. */
 public final class TokenCategories {
-    public static List<CategoryRow> rows(ServerPlayer player) {
+    public static List<CategoryRow> rows(ServerPlayer player, TokenType type) {
         return SkillsAPI.streamCategories()
-                .filter(category -> isEligible(player, category.getId()))
+                .filter(category -> isEligible(player, type, category.getId()))
                 .map(category -> new CategoryRow(
                         category.getId(),
                         category.getPointsLeft(player),
@@ -36,14 +36,28 @@ public final class TokenCategories {
         return Math.max(0, limit - category.getPointsTotal(player));
     }
 
-    public static boolean isEligible(Player player, ResourceLocation id) {
-        return isEligible(player.getTags(), id);
+    public static boolean isEligible(Player player, TokenType type, ResourceLocation id) {
+        return isEligible(player.getTags(), type, id);
     }
 
-    /** Tag-only form of {@link #isEligible(Player, ResourceLocation)} so the rule table stays testable. */
-    public static boolean isEligible(Set<String> tags, ResourceLocation id) {
-        TokenConfig config = TokenConfig.get();
+    static boolean isEligible(Set<String> tags, TokenType type, ResourceLocation id) {
+        return isEligible(TokenConfig.get(), tags, type, id);
+    }
+
+    /**
+     * Rule table form so it stays testable against the shipped defaults: {@code hidden} blocks both
+     * token types, the {@code dragon_token_listed} trees are reachable by a dragon token alone, and
+     * everything else by a skill token alone.
+     */
+    static boolean isEligible(TokenConfig config, Set<String> tags, TokenType type, ResourceLocation id) {
         if (config.hidden().contains(id)) {
+            return false;
+        }
+        boolean dragonOnly = config.dragonTokenListed().contains(id);
+        if (type == TokenType.DRAGON) {
+            return dragonOnly;
+        }
+        if (dragonOnly) {
             return false;
         }
         if (config.alwaysListed().contains(id)) {
@@ -58,9 +72,24 @@ public final class TokenCategories {
         return false;
     }
 
+    /** The token type in the given hand, or {@code null} when that hand holds no token. */
+    public static TokenType heldType(Player player, InteractionHand hand) {
+        return typeOf(player.getItemInHand(hand));
+    }
+
+    public static TokenType typeOf(ItemStack stack) {
+        if (stack.is(ModItems.DRAGON_TOKEN.get())) {
+            return TokenType.DRAGON;
+        }
+        if (stack.is(ModItems.SKILL_TOKEN.get())) {
+            return TokenType.SKILL;
+        }
+        return null;
+    }
+
     public static int heldTokens(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        return stack.is(ModItems.SKILL_TOKEN.get()) ? stack.getCount() : 0;
+        return typeOf(stack) == null ? 0 : stack.getCount();
     }
 
     /** Adds as many points as the tree still has room for and returns how many were spent. */
@@ -69,15 +98,16 @@ public final class TokenCategories {
         if (hand == null || amount < 1) {
             return 0;
         }
-        if (!isEligible(player, categoryId)) {
+        ItemStack stack = player.getItemInHand(hand);
+        TokenType type = typeOf(stack);
+        if (type == null) {
+            return 0;
+        }
+        if (!isEligible(player, type, categoryId)) {
             return 0;
         }
         Category category = SkillsAPI.getCategory(categoryId).orElse(null);
         if (category == null) {
-            return 0;
-        }
-        ItemStack stack = player.getItemInHand(hand);
-        if (!stack.is(ModItems.SKILL_TOKEN.get())) {
             return 0;
         }
         boolean creative = player.isCreative();

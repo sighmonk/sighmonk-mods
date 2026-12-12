@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sighmonk_tokens:dragon_token"
+    }
+  ],
+  "result": {
+    "id": "sighmonk_tokens:skill_token",
+    "count": 1
+  }
+}

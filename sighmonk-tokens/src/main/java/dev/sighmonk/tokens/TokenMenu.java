@@ -33,7 +33,11 @@ public final class TokenMenu extends AbstractContainerMenu {
     }
 
     public static void open(ServerPlayer player, InteractionHand hand) {
-        List<CategoryRow> rows = new ArrayList<>(TokenCategories.rows(player));
+        TokenType type = TokenCategories.heldType(player, hand);
+        if (type == null) {
+            return;
+        }
+        List<CategoryRow> rows = new ArrayList<>(TokenCategories.rows(player, type));
         int held = TokenCategories.heldTokens(player, hand);
         player.openMenu(new SimpleMenuProvider(
                         (containerId, inventory, p) -> new TokenMenu(containerId, inventory, hand, rows, held),
@@ -67,10 +71,11 @@ public final class TokenMenu extends AbstractContainerMenu {
 
     /** Re-checks everything server side and refreshes the open screen on success. */
     boolean allocate(ServerPlayer player, ResourceLocation categoryId, int amount) {
-        if (TokenCategories.allocate(player, hand, categoryId, amount) < 1) {
+        TokenType type = TokenCategories.heldType(player, hand);
+        if (type == null || TokenCategories.allocate(player, hand, categoryId, amount) < 1) {
             return false;
         }
-        List<CategoryRow> updated = new ArrayList<>(TokenCategories.rows(player));
+        List<CategoryRow> updated = new ArrayList<>(TokenCategories.rows(player, type));
         applyData(updated, TokenCategories.heldTokens(player, hand));
         PacketDistributor.sendToPlayer(player, new PointsUpdatedPayload(updated, heldCount));
         return true;

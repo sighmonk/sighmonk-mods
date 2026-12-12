@@ -12,7 +12,7 @@ mod.
 | `sighmonk-summons` | `sighmonk_summons` | 0.14.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
 | `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
 | `sighmonk-bosses`  | `sighmonk_bosses`  | 0.1.0   | Four placeholder apocalypse bosses (melee, ranger, mage, summoner) with GeckoLib models, animations and spawn eggs. |
-| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.1.3   | `skill_token` item that spends Pufferfish Skills points into one eligible tree through a scrolling menu. |
+| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.2.0   | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one eligible tree through a scrolling menu. |
 
 ## Requirements
 
@@ -31,9 +31,13 @@ mod.
   exact jar it compiles against.
 - `sighmonk-tokens` needs Pufferfish's Skills 0.19.2 or newer at runtime; the
   build pins the exact jar it compiles against. Its menu reads
-  `config/sighmonk_tokens.json` for `always_listed` and `hidden` category ids and
-  the `tag_templates` that gate class and subclass rows (`%s` is the category
-  path, defaulting to `sighmonk_class_%s` and `sighmonk_tree_%s`).
+  `config/sighmonk_tokens.json` for `always_listed` and `hidden` category ids, the
+  `dragon_token_listed` categories a `dragon_token` alone can reach (default
+  `puffish_skills:dragon`) and the `tag_templates` that gate class and subclass
+  rows (`%s` is the category path, defaulting to `sighmonk_class_%s` and
+  `sighmonk_tree_%s`). A `dragon_token` is refused for every other category and a
+  `skill_token` for every listed one; `hidden` wins for both. A shapeless recipe
+  turns one `dragon_token` into one `skill_token`, never the other way around.
 
 ## Install
 

@@ -1,7 +1,8 @@
 {
   "item.sighmonk_tokens.skill_token": "Skill Token",
+  "item.sighmonk_tokens.dragon_token": "Dragon Token",
 
-  "screen.sighmonk_tokens.title": "Spend Skill Tokens",
+  "screen.sighmonk_tokens.title": "Spend Tokens",
   "screen.sighmonk_tokens.hint": "%s token(s) in hand",
   "screen.sighmonk_tokens.empty": "No spendable skill trees yet",
   "screen.sighmonk_tokens.amount.hint": "How many points do you want to allocate?",
@@ -13,6 +14,7 @@
   "screen.sighmonk_tokens.row.full": "%s (full)",
 
   "sighmonk_tokens.category.puffish_skills.base": "Adventurer",
+  "sighmonk_tokens.category.puffish_skills.dragon": "Draconic Legacy",
   "sighmonk_tokens.category.puffish_skills.melee": "Melee",
   "sighmonk_tokens.category.puffish_skills.melee_skirmisher": "Skirmisher",
   "sighmonk_tokens.category.puffish_skills.melee_juggernaut": "Juggernaut",
