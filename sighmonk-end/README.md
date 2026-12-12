@@ -32,12 +32,14 @@ hint in its tooltip - resurrection, summoning, rebirth and revival.
 
 The ritual runs only in the End, and only on the exit portal at `x=0, z=0`.
 
-1. **Anchors.** The four anchor positions are the horizontal neighbours of the
-   centre of the exit portal, seven blocks out: `(±7, portalY + 1, 0)` and
-   `(0, portalY + 1, ±7)`. Place one crystal of each colour on an anchor. Every
-   accepted placement reports how many of the four colours are in place and which
-   are still missing.
-2. **Start.** When all four anchors hold four different colours and the checks
+1. **Anchors.** A ritual anchor is any block of bedrock or obsidian inside the
+   arena around the exit portal: horizontally within 12 blocks of the portal
+   centre, from 4 blocks below the portal to 10 blocks above it. The four Better
+   End Island pedestals sit 3 blocks above the portal at radius 8, the tower
+   walls at radius 14 stay outside the arena. Place one crystal of each colour on
+   an anchor. Every accepted placement reports how many of the four colours are
+   in place and which are still missing.
+2. **Start.** When four anchors hold four different colours and the checks
    below pass, the exit portal blocks are removed, a beam crystal appears on each
    anchor and the preparation stage begins.
 3. **Prepare.** Five seconds of dragon growls over the portal.
@@ -48,13 +50,22 @@ The ritual runs only in the End, and only on the exit portal at `x=0, z=0`.
    everyone within 64 blocks of the spawn gets the vanilla
    `end/respawn_dragon` advancement, and the ritual state is cleared.
 
+The anchors are read from the world every second as well as on every placement,
+so a state change can never be missed. Every branch answers in chat: a wrong
+support, a crystal outside the arena, four crystals that are not four anchor
+colours, an incomplete set, a running ritual, a live boss, a missing exit portal
+and a first dragon still alive all have their own message. `logs/latest.log` gets
+one line per placement, per anchor scan that changed the state, and per ritual
+stage, always with the portal height, the crystal count and the colours found.
+
 The start is refused, with a chat message and no crystal consumed, when:
 
 - a ritual is already running,
 - a reborn boss is already alive,
 - the vanilla dragon has not been defeated in this world yet,
 - four crystals of all colours are placed but not all of them sit on the anchors,
-- the exit portal cannot be found at `x=0, z=0` between y 40 and y 100.
+- the exit portal cannot be found at `x=0, z=0` (searched from y 40 to y 100,
+  then a 5x5 column from y 20 to y 160 before giving up).
 
 ### Tiers
 

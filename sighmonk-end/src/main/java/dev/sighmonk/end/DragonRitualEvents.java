@@ -28,6 +28,8 @@ public final class DragonRitualEvents {
 
         Entity entity = event.getEntity();
         BlockPos pos = event.getPos().immutable();
+        SighmonkEnd.LOGGER.info("Dragon ritual: place event for {} at {} by {}", event.getPlacedBlock().getBlock(),
+                pos.toShortString(), entity == null ? "no entity" : entity.getName().getString());
         MinecraftServer server = level.getServer();
         server.tell(new TickTask(server.getTickCount() + 1, () -> settlePlacement(level, entity, pos)));
     }
@@ -51,6 +53,9 @@ public final class DragonRitualEvents {
         if (entity instanceof ServerPlayer player
                 && level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
             DragonRitual.handlePlacement(level, player, pos);
+        } else if (level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
+            SighmonkEnd.LOGGER.info("Dragon ritual: the crystal at {} has no player behind it, skipping the feedback",
+                    pos.toShortString());
         }
     }
 
@@ -78,6 +83,10 @@ public final class DragonRitualEvents {
         DragonRitualData data = DragonRitualData.get(end);
         if (data.isActive()) {
             DragonRitual.tick(end, data);
+            return;
+        }
+        if (end.getGameTime() % 20L == 0L) {
+            DragonRitual.poll(end);
         }
     }
 
