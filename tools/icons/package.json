@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "render": "node render.mjs"
+    "render": "node render.mjs",
+    "branding": "node branding/render-icons.mjs && node branding/render-banners.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

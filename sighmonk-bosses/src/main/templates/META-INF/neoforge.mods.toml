@@ -7,6 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="sighmonk"
+logoFile="${mod_id}_logo.png"
 description='''
 sighmonk's Bosses - four apocalypse bosses with GeckoLib models, plus the Dragon Crystals and the ritual that brings back the Ender Dragon Reborn.
 '''
