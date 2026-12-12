@@ -38,7 +38,7 @@
   "message.sighmonk_bosses.color.green": "green",
   "message.sighmonk_bosses.color.blue": "blue",
   "message.sighmonk_bosses.color.purple": "purple",
-  "message.sighmonk_bosses.crystal_not_pedestal": "A dragon crystal has to sit on top of one of the four obsidian pedestals around the exit portal.",
+  "message.sighmonk_bosses.crystal_not_pedestal": "A dragon crystal has to sit on top of one of the four bedrock pedestals around the exit portal - eight blocks out from the portal and three blocks above the portal block.",
   "message.sighmonk_bosses.phase.melee": "Melee phase",
   "message.sighmonk_bosses.phase.ranger": "Ranger phase",
   "message.sighmonk_bosses.phase.mage": "Mage phase",
