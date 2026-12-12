@@ -32,13 +32,15 @@ hint in its tooltip - resurrection, summoning, rebirth and revival.
 
 The ritual runs only in the End, and only on the exit portal at `x=0, z=0`.
 
-1. **Anchors.** A ritual anchor is any block of bedrock or obsidian inside the
-   arena around the exit portal: horizontally within 12 blocks of the portal
-   centre, from 4 blocks below the portal to 10 blocks above it. The four Better
-   End Island pedestals sit 3 blocks above the portal at radius 8, the tower
-   walls at radius 14 stay outside the arena. Place one crystal of each colour on
-   an anchor. Every accepted placement reports how many of the four colours are
-   in place and which are still missing.
+1. **Anchors.** The Better End Island central tower carries four obsidian pedestals at
+   radius 8 from the portal centre, one on each cardinal axis (north `0,-8`, east
+   `8,0`, south `0,8`, west `-8,0`). The pedestal surface sits 12 blocks above the
+   exit portal and the crystal slot is the air block on top of it, 13 above the
+   portal; a crystal within one block of a slot still counts, so aiming at the
+   pedestal is enough. Place one crystal of each colour on a pedestal. Every
+   accepted placement reports how many of the four colours are in place and which
+   are still missing; a crystal anywhere else in the arena, including the bedrock
+   floor of the tower, is refused with its own message.
 2. **Start.** When four anchors hold four different colours and the checks
    below pass, the exit portal blocks are removed, a beam crystal appears on each
    anchor and the preparation stage begins.
@@ -55,8 +57,10 @@ so a state change can never be missed. Every branch answers in chat: a wrong
 support, a crystal outside the arena, four crystals that are not four anchor
 colours, an incomplete set, a running ritual, a live boss, a missing exit portal
 and a first dragon still alive all have their own message. `logs/latest.log` gets
-one line per placement, per anchor scan that changed the state, and per ritual
-stage, always with the portal height, the crystal count and the colours found.
+one line per placement, per anchor scan that changed the state, one line per
+chosen anchor when the ritual starts (position, colour and pedestal slot) and per
+ritual stage, always with the portal height, the crystal count and the colours
+found.
 
 The start is refused, with a chat message and no crystal consumed, when:
 
