@@ -10,6 +10,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="sighmonk"
+logoFile="${mod_id}_logo.png"
 description='''
 sighmonk's Spells & Gear - nine summon and ranged spells, per-spell skill upgrades, and a signature grimoire for every subclass.
 '''

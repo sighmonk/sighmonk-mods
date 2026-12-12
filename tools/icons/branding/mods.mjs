@@ -1,0 +1,45 @@
+export const MODS = [
+  {
+    slug: 'sighmonk-core',
+    name: "sighmonk's",
+    voice: 'Core',
+    tagline: 'Shared glue and admin commands for the Sighmonk RPG pack.',
+    version: '0.2.1',
+  },
+  {
+    slug: 'sighmonk-summons',
+    name: "sighmonk's",
+    voice: 'Summons',
+    tagline: 'Order your Iron\u2019s Spells summons from a radial wheel.',
+    version: '0.15.1',
+  },
+  {
+    slug: 'sighmonk-spells-gear',
+    name: "sighmonk's",
+    lead: 'Spells &',
+    voice: 'Gear',
+    tagline: 'Nine spells for summoners and ranged builds, and a grimoire for every subclass.',
+    version: '1.0.0',
+  },
+  {
+    slug: 'sighmonk-bosses',
+    name: "sighmonk's",
+    voice: 'Bosses',
+    tagline: 'Four apocalypse bosses and the Dragon Crystal ritual that calls back the last dragon.',
+    version: '1.0.0',
+  },
+  {
+    slug: 'sighmonk-tokens',
+    name: "sighmonk's",
+    voice: 'Tokens',
+    tagline: 'Spend Pufferfish Skills points into one tree at a time.',
+    version: '0.3.2',
+  },
+  {
+    slug: 'sighmonk-advancements',
+    name: "sighmonk's",
+    voice: 'Advancements',
+    tagline: 'Clickable advancement announcements that open what you earned.',
+    version: '0.1.2',
+  },
+];
