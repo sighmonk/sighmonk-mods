@@ -23,7 +23,7 @@ untouched.
 removes any previous value under that id first. Re-running the same reward is
 therefore a no-op instead of stacking slots, and a different amount replaces the
 old grant. Slot ids are validated against the target player's known slots;
-`curios:charm` and `charm` are both accepted.
+`curios:charm` and `charm` are both accepted. An amount of `0` is refused.
 
 ## Pack integration
 
@@ -38,18 +38,44 @@ Grant a slot from a skill reward with a command reward:
 
 Pufferfish runs reward commands at permission level 2, so the check passes.
 
-Categories shipped by the pack, all reset by `/sighmonk resetTree`:
+Categories shipped by the pack at the time of writing, all reset by
+`/sighmonk resetTree`:
 
-```
-base, melee, ranger, summoner,
+```text
+base, dragon, melee, ranger, summoner, arcanist,
 melee_skirmisher, melee_juggernaut,
-ranger_gunner, ranger_spellshot,
-summoner_fighter, summoner_artillery
+ranger_gunner, ranger_marksman,
+summoner_fighter, summoner_artillery,
+arcanist_spellslinger, arcanist_archmage
 ```
 
-## Dependencies
+The command does not use this list; it is reset from whatever Pufferfish reports.
 
-Pufferfish's Skills and Curios are optional. The mod compiles against pinned jars
-downloaded into `sighmonk-core/libs/` (gitignored) and only touches either API
-when the mod is loaded; a missing mod makes the command report it instead of
-crashing.
+## Known limits
+
+- Each subcommand needs its mod: `/sighmonk resetTree` fails with a message when
+  Pufferfish's Skills is missing, `/sighmonk curios slot` when Curios is missing.
+- Only the modifier id `sighmonk:tree/<slot>` is owned by the mod; slots granted
+  by a datapack, another mod or an admin are never touched.
+
+## Requirements
+
+| Dependency | Version | Notes |
+| ---------- | ------- | ----- |
+| Minecraft | 1.21.1 | |
+| NeoForge | 21.1.268 or newer | |
+| Pufferfish's Skills | 0.19.2 or newer | Optional; needed for `/sighmonk resetTree`. |
+| Curios | 9 or newer | Optional; needed for `/sighmonk curios slot`. |
+
+The mod compiles against pinned jars downloaded into `sighmonk-core/libs/`
+(gitignored) and only touches either API when the mod is loaded; a missing mod
+makes the command report it instead of crashing.
+
+## Install
+
+Drop `sighmonk_core-<version>.jar` into the instance's `mods/` folder. See
+[Releases](https://github.com/sighmonk/sighmonk-mods/releases/latest) for the jar.
+
+## Licence
+
+All rights reserved.
