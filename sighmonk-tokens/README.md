@@ -15,7 +15,10 @@ Both are RARE, stack to 64 and are listed in the Ingredients creative tab. A
 shapeless recipe turns one dragon token into one skill token; nothing converts the
 other way.
 
-Right-click either item to open the **Spend Tokens** screen.
+Right-click either item to open the **Spend Tokens** screen. Hovering a token
+spells out what it does: the skill token pays one point per token into any
+unlocked tree, the dragon token says it spends only in Draconic Legacy. Both
+tooltip lines come from `assets/sighmonk_tokens/lang/en_us.json`.
 
 ## The token screen
 
