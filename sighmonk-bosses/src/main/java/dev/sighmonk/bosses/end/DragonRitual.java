@@ -28,7 +28,6 @@ import org.slf4j.Logger;
 
 public final class DragonRitual {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String BEAM_TAG = "sighmonk_ritual_beam";
     private static final String TOWER_TAG = "sighmonk_ritual_tower";
     private static final int PREPARE_TICKS = 100;
     private static final int TOWER_INTERVAL = 40;
@@ -66,7 +65,7 @@ public final class DragonRitual {
             return;
         }
         if (RitualAnchors.slotFor(RitualAnchors.pedestalSlots(level, observation.portalY), pos) == null) {
-            say(level, player, "message.sighmonk_end.crystal_not_pedestal");
+            say(level, player, "message.sighmonk_bosses.crystal_not_pedestal");
             return;
         }
 
@@ -149,7 +148,7 @@ public final class DragonRitual {
         }
         BlockPos center = new BlockPos(0, observation.portalY, 0);
         data.beginRitual(observation.portalY, data.getTier(), portalBlocks, observation.anchored);
-        spawnBeamCrystals(level, observation.anchored, center);
+        pointBeams(level, observation.anchored, center);
         broadcast(level, "message.sighmonk_bosses.ritual_started");
         LOGGER.info("Dragon ritual: started at portal y={} with tier {}, {} anchors {}",
                 observation.portalY, data.getTier(), observation.anchored.size(), observation.anchored);
@@ -255,7 +254,7 @@ public final class DragonRitual {
             int index = ticks / TOWER_INTERVAL;
             if (index < spikes.size()) {
                 BlockPos top = RitualAnchors.towerTop(spikes.get(index));
-                setBeamTargets(level, top);
+                pointBeams(level, data.getCrystalBlocks(), top);
                 spawnTowerCrystal(level, top);
                 data.setTowersSpawned(index + 1);
                 LOGGER.info("Dragon ritual: restored tower {}/{}", index + 1, spikes.size());
@@ -273,7 +272,7 @@ public final class DragonRitual {
 
     private static void summon(ServerLevel level, DragonRitualData data) {
         BlockPos spawn = new BlockPos(0, Math.max(data.getPortalY() + 25, 100), 0);
-        setBeamTargets(level, spawn);
+        pointBeams(level, data.getCrystalBlocks(), spawn);
         level.levelEvent(DRAGON_GROWL_EVENT, spawn, 0);
 
         if (!spawnBoss(level, data, spawn)) {
@@ -283,7 +282,6 @@ public final class DragonRitual {
 
         grantRespawnAdvancement(level, spawn);
         removeCustomCrystals(level, data);
-        removeTaggedCrystals(level, BEAM_TAG);
         data.clearRitual();
         broadcast(level, "message.sighmonk_bosses.ritual_complete");
         LOGGER.info("Dragon ritual: the Ender Dragon Reborn answered the ritual at {}", spawn.toShortString());
@@ -327,7 +325,7 @@ public final class DragonRitual {
         if (!data.isActive()) {
             return;
         }
-        removeTaggedCrystals(level, BEAM_TAG);
+        pointBeams(level, data.getCrystalBlocks(), null);
         removeTaggedCrystals(level, TOWER_TAG);
         reopenPortal(level, data);
         data.clearRitual();
@@ -341,7 +339,7 @@ public final class DragonRitual {
         if (data.hasClosedPortal()) {
             reopenPortal(level, data);
         }
-        removeTaggedCrystals(level, BEAM_TAG);
+        pointBeams(level, data.getCrystalBlocks(), null);
 
         int current = RebornBossBridge.variantTier(boss);
         if (current <= 0) {
@@ -362,14 +360,14 @@ public final class DragonRitual {
 
         if (RebornBossBridge.findAlive(level) != null) {
             if (data.isActive()) {
-                removeTaggedCrystals(level, BEAM_TAG);
+                pointBeams(level, data.getCrystalBlocks(), null);
                 data.clearRitual();
             }
             return;
         }
 
         LOGGER.info("Dragon ritual: a ritual portal was left closed without a reborn boss, reopening it");
-        removeTaggedCrystals(level, BEAM_TAG);
+        pointBeams(level, data.getCrystalBlocks(), null);
         removeTaggedCrystals(level, TOWER_TAG);
         reopenPortal(level, data);
         data.clearRitual();
@@ -390,15 +388,12 @@ public final class DragonRitual {
         }
     }
 
-    private static void spawnBeamCrystals(ServerLevel level, List<BlockPos> anchors, BlockPos target) {
-        for (BlockPos anchor : anchors) {
-            EndCrystal crystal = new EndCrystal(level, anchor.getX() + 0.5D, anchor.getY() + 1.0D,
-                    anchor.getZ() + 0.5D);
-            crystal.setShowBottom(false);
-            crystal.setInvulnerable(true);
-            crystal.setBeamTarget(target);
-            crystal.addTag(BEAM_TAG);
-            level.addFreshEntity(crystal);
+    /** Points every anchor crystal at a block, or turns the beams off when the target is null. */
+    private static void pointBeams(ServerLevel level, List<BlockPos> crystals, @Nullable BlockPos target) {
+        for (BlockPos pos : crystals) {
+            if (level.getBlockEntity(pos) instanceof DragonCrystalBlockEntity crystal) {
+                crystal.setBeamTarget(target);
+            }
         }
     }
 
@@ -409,12 +404,6 @@ public final class DragonRitual {
         EndCrystal crystal = new EndCrystal(level, top.getX() + 0.5D, top.getY(), top.getZ() + 0.5D);
         crystal.addTag(TOWER_TAG);
         level.addFreshEntity(crystal);
-    }
-
-    private static void setBeamTargets(ServerLevel level, BlockPos target) {
-        for (EndCrystal crystal : taggedCrystals(level, BEAM_TAG)) {
-            crystal.setBeamTarget(target);
-        }
     }
 
     private static List<EndCrystal> taggedCrystals(ServerLevel level, String tag) {
