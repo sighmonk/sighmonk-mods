@@ -78,3 +78,5 @@ Do not add a module for something a datapack or Pufferfish Skills tree can expre
 ## Related
 
 - `C:\Github\sighmonk-modpack` - packwiz pack, configs, skill trees.
+- [docs/third-party.md](./docs/third-party.md) - modules that carry code from another
+  project, with the licence and notice for each.
