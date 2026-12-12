@@ -30,10 +30,10 @@ jobs:
           path: |
             sighmonk-core/libs
             sighmonk-summons/libs
-            sighmonk-spells/libs
-            sighmonk-gear/libs
+            sighmonk-spells-gear/libs
+            sighmonk-bosses/libs
             sighmonk-tokens/libs
-          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells/build.gradle', 'sighmonk-gear/build.gradle', 'sighmonk-bosses/build.gradle', 'sighmonk-tokens/build.gradle') }}
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells-gear/build.gradle', 'sighmonk-bosses/build.gradle', 'sighmonk-tokens/build.gradle') }}
 
       - name: Read release version
         id: version
@@ -70,11 +70,9 @@ jobs:
             --title "v${{ steps.version.outputs.version }}" \
             --generate-notes \
             sighmonk-core/build/libs/*.jar \
-            sighmonk-end/build/libs/*.jar \
-            sighmonk-summons/build/libs/*.jar \
-            sighmonk-spells/build/libs/*.jar \
-            sighmonk-gear/build/libs/*.jar \
             sighmonk-bosses/build/libs/*.jar \
+            sighmonk-summons/build/libs/*.jar \
+            sighmonk-spells-gear/build/libs/*.jar \
             sighmonk-tokens/build/libs/*.jar \
             sighmonk-advancements/build/libs/*.jar
 

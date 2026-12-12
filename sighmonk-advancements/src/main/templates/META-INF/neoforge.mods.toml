@@ -9,10 +9,10 @@ config="sighmonk_advancements.mixins.json"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="Sighmonk"
+authors="sighmonk"
 credits="Ported from Interactive Achievment Messages by Alchemyyy (MIT)"
 description='''
-Sighmonk Advancements - advancement announcements in chat open the advancement they
+sighmonk's Advancements - advancement announcements in chat open the advancement they
 announce, and opening the advancements screen focuses the last earned advancement.
 '''
 

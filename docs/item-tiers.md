@@ -34,12 +34,12 @@ items, next to the single `Item.Properties().rarity(...)` call:
 | ------ | ---- |
 | `sighmonk-tokens` | `sighmonk-tokens/src/main/java/dev/sighmonk/tokens/ModItems.java` |
 | `sighmonk-summons` | `sighmonk-summons/src/main/java/dev/sighmonk/summons/ModItems.java` |
-| `sighmonk-gear` | `sighmonk-gear/src/main/java/dev/sighmonk/gear/ModItems.java` |
-| `sighmonk-end` | `sighmonk-end/src/main/java/dev/sighmonk/end/ModItems.java` |
+| `sighmonk-spells-gear` | `sighmonk-spells-gear/src/main/java/dev/sighmonk/spellsgear/gear/ModItems.java` |
+| `sighmonk-bosses` | `sighmonk-bosses/src/main/java/dev/sighmonk/bosses/end/ModItems.java` |
 | `sighmonk-bosses` | `sighmonk-bosses/src/main/java/dev/sighmonk/bosses/ModEntities.java` |
 
-`sighmonk-core` and `sighmonk-spells` register no items. The spell rarities in
-`sighmonk-spells` are Iron's Spells' mana-cost tiers, not name colours, and are
+`sighmonk-core` and `sighmonk-spells-gear` register no items. The spell rarities in
+`sighmonk-spells-gear` are Iron's Spells' mana-cost tiers, not name colours, and are
 not part of this page.
 
 ## The tier list
@@ -49,18 +49,18 @@ not part of this page.
 | `sighmonk_tokens:skill_token` | sighmonk-tokens | `RARE` |
 | `sighmonk_tokens:dragon_token` | sighmonk-tokens | `RARE` |
 | `sighmonk_summons:control_bracelet` | sighmonk-summons | `RARE` |
-| `sighmonk_gear:fighter_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:artillery_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:juggernaut_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:skirmisher_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:gunner_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:marksman_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:spellslinger_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_gear:archmage_grimoire` | sighmonk-gear | `EPIC` |
-| `sighmonk_end:dragon_crystal_red` | sighmonk-end | `EPIC` |
-| `sighmonk_end:dragon_crystal_green` | sighmonk-end | `EPIC` |
-| `sighmonk_end:dragon_crystal_blue` | sighmonk-end | `EPIC` |
-| `sighmonk_end:dragon_crystal_purple` | sighmonk-end | `EPIC` |
+| `sighmonk_spells_gear:fighter_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:artillery_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:juggernaut_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:skirmisher_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:gunner_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:marksman_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:spellslinger_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_spells_gear:archmage_grimoire` | sighmonk-spells-gear | `EPIC` |
+| `sighmonk_bosses:dragon_crystal_red` | sighmonk-bosses | `EPIC` |
+| `sighmonk_bosses:dragon_crystal_green` | sighmonk-bosses | `EPIC` |
+| `sighmonk_bosses:dragon_crystal_blue` | sighmonk-bosses | `EPIC` |
+| `sighmonk_bosses:dragon_crystal_purple` | sighmonk-bosses | `EPIC` |
 | `sighmonk_bosses:green_boss_spawn_egg` | sighmonk-bosses | `COMMON` |
 | `sighmonk_bosses:blue_boss_spawn_egg` | sighmonk-bosses | `COMMON` |
 | `sighmonk_bosses:red_boss_spawn_egg` | sighmonk-bosses | `COMMON` |

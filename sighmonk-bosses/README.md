@@ -1,8 +1,9 @@
-# Sighmonk Bosses
+# sighmonk's Bosses
 
-Four placeholder apocalypse bosses with GeckoLib models, animations and spawn eggs.
-Each one mirrors a player archetype and exists so the pack's boss arenas have
-something to spawn while the bespoke encounters are written.
+Four placeholder apocalypse bosses with GeckoLib models, animations and spawn eggs,
+plus the four Dragon Crystal blocks and the ritual that brings back the Ender
+Dragon Reborn. Each boss mirrors a player archetype and exists so the pack's boss
+arenas have something to spawn while the bespoke encounters are written.
 
 ## Bosses
 
@@ -37,6 +38,26 @@ hit, a ranged attack or a summon. The colour in the id matches the pack's map
 The eggs are COMMON and live in the Spawn Eggs creative tab. The pack never drops
 them; they are admin tools.
 
+## Dragon Crystals and the ritual
+
+| Block | Colour |
+| ----- | ------ |
+| `sighmonk_bosses:dragon_crystal_red` | red |
+| `sighmonk_bosses:dragon_crystal_green` | green |
+| `sighmonk_bosses:dragon_crystal_blue` | blue |
+| `sighmonk_bosses:dragon_crystal_purple` | purple |
+
+All four are EPIC, fire resistant, place like any block and have no collision.
+Outside the End they hold anywhere; in the End they only hold on bedrock or
+obsidian. A block entity renders the vanilla end crystal model tinted in its
+colour, with a beam, rising dust and an end rod particle.
+
+The ritual runs only in the End, only on the exit portal at `x=0, z=0`. Place one
+crystal of each colour on a ritual anchor: bedrock or obsidian within 12 blocks of
+the portal, from 4 blocks below it to 10 blocks above it. The four Better End
+Island pedestals qualify. The ritual closes the portal, wakes the towers and
+summons the `sighmonk_ender_dragon_reborn` boss from Fiw Bosses.
+
 ## Requirements
 
 | Dependency | Version | Notes |
@@ -44,20 +65,23 @@ them; they are admin tools.
 | Minecraft | 1.21.1 | |
 | NeoForge | 21.1.268 or newer | |
 | GeckoLib | 4.9.6 or newer | Required for the models and animations. |
+| Fiw Bosses | any | Optional; the ritual needs its `sighmonk_ender_dragon_reborn` definition. |
 
 There is no config file, command or keybind.
 
 ## Known limits
 
-- Placeholder content: no boss bar, no phases, no custom loot table and no
-  summoning ritual of their own.
+- Placeholder content: no boss bar, no phases and no custom loot table.
+- The four apocalypse bosses have no summoning ritual of their own; the Dragon
+  Crystal ritual belongs to the pack's final boss.
 - The models and animations are the shipped placeholders, not final art.
 - The bosses have no biome spawn rules, so nothing spawns them naturally.
 
 ## Install
 
 Drop `sighmonk_bosses-<version>.jar` into the instance's `mods/` folder, next to
-GeckoLib. See [Releases](https://github.com/sighmonk/sighmonk-mods/releases/latest) for the jar.
+GeckoLib, with Fiw Bosses for the ritual. See
+[Releases](https://github.com/sighmonk/sighmonk-mods/releases/latest) for the jar.
 
 ## Build
 
