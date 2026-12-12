@@ -38,7 +38,7 @@ items, next to the single `Item.Properties().rarity(...)` call:
 | `sighmonk-bosses` | `sighmonk-bosses/src/main/java/dev/sighmonk/bosses/end/ModItems.java` |
 | `sighmonk-bosses` | `sighmonk-bosses/src/main/java/dev/sighmonk/bosses/ModEntities.java` |
 
-`sighmonk-core` and `sighmonk-spells-gear` register no items. The spell rarities in
+`sighmonk-core` registers no items. The spell rarities in
 `sighmonk-spells-gear` are Iron's Spells' mana-cost tiers, not name colours, and are
 not part of this page.
 
