@@ -50,7 +50,10 @@ them; they are admin tools.
 All four are EPIC, fire resistant, place like any block and have no collision.
 Outside the End they hold anywhere; in the End they only hold on bedrock or
 obsidian. A block entity renders the vanilla end crystal model tinted in its
-colour, with a beam, rising dust and an end rod particle.
+colour, with a beam, rising dust and an end rod particle. When the ritual points
+the crystal at a block, the block draws the vanilla end crystal beam towards it
+in the crystal's colour instead of the idle column, so no end crystal entity is
+spawned for the anchors.
 
 The ritual runs only in the End, only on the exit portal at `x=0, z=0`. Place one
 crystal of each colour on a ritual anchor: bedrock or obsidian within 12 blocks of
