@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sighmonk.advancements.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AdvancementTypeMixin"
+  ],
+  "client": [
+    "AdvancementsScreenAccessor",
+    "AdvancementsScreenFocusMixin",
+    "AdvancementTabAccessor",
+    "ClientAdvancementsAccessor",
+    "ScreenClickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
