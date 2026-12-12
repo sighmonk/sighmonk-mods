@@ -54,10 +54,17 @@ public class DragonCrystalBlock extends BaseEntityBlock {
         return SHAPE;
     }
 
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public static boolean hasValidSupport(LevelReader level, BlockPos pos) {
         BlockState support = level.getBlockState(pos.below());
         return support.is(Blocks.BEDROCK) || support.is(Blocks.OBSIDIAN);
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (level instanceof Level gameLevel && gameLevel.dimension() != Level.END) {
+            return true;
+        }
+        return hasValidSupport(level, pos);
     }
 
     @Override
