@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "perch": {
+    "y": 78
+  },
+  "arena": {
+    "radius": 72.0,
+    "minY": 52.0,
+    "maxY": 132.0
+  },
+  "phases": [
+    {
+      "id": "melee",
+      "startsAt": 1.0,
+      "lead": "melee",
+      "name": "message.sighmonk_bosses.phase.melee",
+      "transitionMessage": "",
+      "stance": {
+        "radius": 9.0,
+        "height": 5.0,
+        "speed": 0.55
+      },
+      "attacks": [
+        {
+          "id": "dive",
+          "type": "dive",
+          "cooldownTicks": 200,
+          "weight": 4,
+          "telegraphTicks": 25,
+          "durationTicks": 30,
+          "damage": 14.0,
+          "radius": 4.5,
+          "speed": 1.6,
+          "params": {
+            "leadTicks": 8.0
+          }
+        },
+        {
+          "id": "wing_buffet",
+          "type": "wing_buffet",
+          "cooldownTicks": 160,
+          "weight": 3,
+          "telegraphTicks": 10,
+          "durationTicks": 1,
+          "damage": 8.0,
+          "radius": 9.0
+        },
+        {
+          "id": "perch",
+          "type": "perch",
+          "cooldownTicks": 420,
+          "weight": 2,
+          "telegraphTicks": 20,
+          "durationTicks": 140,
+          "damage": 7.0,
+          "radius": 10.0,
+          "params": {
+            "arriveTicks": 90
+          }
+        },
+        {
+          "id": "fireball_volley",
+          "type": "fireball_volley",
+          "cooldownTicks": 240,
+          "weight": 1,
+          "telegraphTicks": 15,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "count": 2,
+            "interval": 20,
+            "strafeRadius": 14.0,
+            "height": 6.0,
+            "leadTicks": 4.0,
+            "spread": 0.06
+          }
+        },
+        {
+          "id": "breath_cone",
+          "type": "breath_cone",
+          "cooldownTicks": 260,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "durationTicks": 25,
+          "damage": 0.0,
+          "radius": 2.5,
+          "params": {
+            "streams": 3,
+            "spreadDegrees": 10.0,
+            "cloudDuration": 80
+          }
+        },
+        {
+          "id": "debuff_pulse",
+          "type": "debuff_pulse",
+          "cooldownTicks": 300,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "damage": 3.0,
+          "radius": 18.0,
+          "params": {
+            "effectTicks": 100
+          }
+        },
+        {
+          "id": "summon_wave",
+          "type": "summon_wave",
+          "cooldownTicks": 320,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "damage": 0.0,
+          "radius": 8.0,
+          "params": {
+            "maxAlive": 6,
+            "message": "message.sighmonk_bosses.taunt.melee",
+            "entities": [
+              {
+                "id": "minecraft:enderman",
+                "count": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ranger",
+      "startsAt": 0.75,
+      "lead": "ranger",
+      "name": "message.sighmonk_bosses.phase.ranger",
+      "transitionMessage": "message.sighmonk_bosses.phase.ranger.announce",
+      "stance": {
+        "radius": 22.0,
+        "height": 11.0,
+        "speed": 0.6
+      },
+      "attacks": [
+        {
+          "id": "fireball_volley",
+          "type": "fireball_volley",
+          "cooldownTicks": 150,
+          "weight": 4,
+          "telegraphTicks": 12,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "count": 4,
+            "interval": 12,
+            "strafeRadius": 26.0,
+            "height": 12.0,
+            "leadTicks": 8.0,
+            "spread": 0.04
+          }
+        },
+        {
+          "id": "line_breath",
+          "type": "line_breath",
+          "cooldownTicks": 200,
+          "weight": 3,
+          "telegraphTicks": 25,
+          "durationTicks": 40,
+          "damage": 8.0,
+          "radius": 2.0,
+          "params": {
+            "length": 52.0,
+            "step": 4.0,
+            "width": 2.5,
+            "cloudDuration": 100
+          }
+        },
+        {
+          "id": "dive",
+          "type": "dive",
+          "cooldownTicks": 260,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "durationTicks": 25,
+          "damage": 12.0,
+          "radius": 4.0,
+          "speed": 1.5,
+          "params": {
+            "leadTicks": 6.0
+          }
+        },
+        {
+          "id": "breath_cone",
+          "type": "breath_cone",
+          "cooldownTicks": 240,
+          "weight": 1,
+          "telegraphTicks": 15,
+          "durationTicks": 20,
+          "damage": 0.0,
+          "radius": 2.5,
+          "params": {
+            "streams": 3,
+            "spreadDegrees": 8.0,
+            "cloudDuration": 70
+          }
+        },
+        {
+          "id": "summon_wave",
+          "type": "summon_wave",
+          "cooldownTicks": 360,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "damage": 0.0,
+          "radius": 8.0,
+          "params": {
+            "maxAlive": 8,
+            "message": "message.sighmonk_bosses.taunt.ranger",
+            "entities": [
+              {
+                "id": "minecraft:enderman",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "debuff_pulse",
+          "type": "debuff_pulse",
+          "cooldownTicks": 320,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "damage": 3.0,
+          "radius": 20.0,
+          "params": {
+            "effectTicks": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "mage",
+      "startsAt": 0.5,
+      "lead": "mage",
+      "name": "message.sighmonk_bosses.phase.mage",
+      "transitionMessage": "message.sighmonk_bosses.phase.mage.announce",
+      "stance": {
+        "radius": 18.0,
+        "height": 12.0,
+        "speed": 0.5
+      },
+      "attacks": [
+        {
+          "id": "hazard_zones",
+          "type": "hazard_zones",
+          "cooldownTicks": 200,
+          "weight": 4,
+          "telegraphTicks": 45,
+          "damage": 0.0,
+          "radius": 3.5,
+          "params": {
+            "count": 4,
+            "spread": 10.0,
+            "cloudDuration": 120,
+            "slowTicks": 80
+          }
+        },
+        {
+          "id": "blink",
+          "type": "blink",
+          "cooldownTicks": 180,
+          "weight": 3,
+          "telegraphTicks": 12,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "distance": 18.0,
+            "height": 9.0
+          }
+        },
+        {
+          "id": "debuff_pulse",
+          "type": "debuff_pulse",
+          "cooldownTicks": 240,
+          "weight": 2,
+          "telegraphTicks": 20,
+          "damage": 4.0,
+          "radius": 22.0,
+          "params": {
+            "effectTicks": 120
+          }
+        },
+        {
+          "id": "fireball_volley",
+          "type": "fireball_volley",
+          "cooldownTicks": 220,
+          "weight": 1,
+          "telegraphTicks": 12,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "count": 3,
+            "interval": 16,
+            "strafeRadius": 22.0,
+            "height": 12.0,
+            "leadTicks": 6.0,
+            "spread": 0.05
+          }
+        },
+        {
+          "id": "summon_wave",
+          "type": "summon_wave",
+          "cooldownTicks": 320,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "damage": 0.0,
+          "radius": 8.0,
+          "params": {
+            "maxAlive": 8,
+            "message": "message.sighmonk_bosses.taunt.mage",
+            "entities": [
+              {
+                "id": "minecraft:enderman",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "dive",
+          "type": "dive",
+          "cooldownTicks": 280,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "durationTicks": 25,
+          "damage": 12.0,
+          "radius": 4.0,
+          "speed": 1.5,
+          "params": {
+            "leadTicks": 6.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "summoner",
+      "startsAt": 0.25,
+      "lead": "summoner",
+      "name": "message.sighmonk_bosses.phase.summoner",
+      "transitionMessage": "message.sighmonk_bosses.phase.summoner.announce",
+      "stance": {
+        "radius": 12.0,
+        "height": 8.0,
+        "speed": 0.5
+      },
+      "attacks": [
+        {
+          "id": "summon_wave",
+          "type": "summon_wave",
+          "cooldownTicks": 180,
+          "weight": 4,
+          "telegraphTicks": 20,
+          "damage": 0.0,
+          "radius": 9.0,
+          "params": {
+            "maxAlive": 10,
+            "message": "message.sighmonk_bosses.taunt.summoner",
+            "entities": [
+              {
+                "id": "minecraft:enderman",
+                "count": 3
+              },
+              {
+                "id": "minecraft:shulker",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "minion_shield",
+          "type": "minion_shield",
+          "cooldownTicks": 300,
+          "weight": 3,
+          "telegraphTicks": 10,
+          "durationTicks": 120,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "minAlive": 2,
+            "reduction": 0.5
+          }
+        },
+        {
+          "id": "minion_drain",
+          "type": "minion_drain",
+          "cooldownTicks": 220,
+          "weight": 3,
+          "telegraphTicks": 25,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "healPerMinion": 12.0
+          }
+        },
+        {
+          "id": "dive",
+          "type": "dive",
+          "cooldownTicks": 260,
+          "weight": 1,
+          "telegraphTicks": 20,
+          "durationTicks": 25,
+          "damage": 12.0,
+          "radius": 4.0,
+          "speed": 1.5,
+          "params": {
+            "leadTicks": 6.0
+          }
+        },
+        {
+          "id": "fireball_volley",
+          "type": "fireball_volley",
+          "cooldownTicks": 200,
+          "weight": 1,
+          "telegraphTicks": 12,
+          "damage": 0.0,
+          "radius": 0.0,
+          "params": {
+            "count": 3,
+            "interval": 14,
+            "strafeRadius": 16.0,
+            "height": 8.0,
+            "leadTicks": 6.0,
+            "spread": 0.05
+          }
+        },
+        {
+          "id": "hazard_zones",
+          "type": "hazard_zones",
+          "cooldownTicks": 260,
+          "weight": 1,
+          "telegraphTicks": 40,
+          "damage": 0.0,
+          "radius": 3.0,
+          "params": {
+            "count": 3,
+            "spread": 8.0,
+            "cloudDuration": 100,
+            "slowTicks": 60
+          }
+        }
+      ]
+    }
+  ]
+}

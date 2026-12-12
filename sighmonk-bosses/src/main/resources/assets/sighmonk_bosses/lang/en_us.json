@@ -38,5 +38,16 @@
   "message.sighmonk_bosses.color.green": "green",
   "message.sighmonk_bosses.color.blue": "blue",
   "message.sighmonk_bosses.color.purple": "purple",
-  "message.sighmonk_bosses.crystal_not_pedestal": "A dragon crystal has to sit on top of one of the four obsidian pedestals around the exit portal."
+  "message.sighmonk_bosses.crystal_not_pedestal": "A dragon crystal has to sit on top of one of the four obsidian pedestals around the exit portal.",
+  "message.sighmonk_bosses.phase.melee": "Melee phase",
+  "message.sighmonk_bosses.phase.ranger": "Ranger phase",
+  "message.sighmonk_bosses.phase.mage": "Mage phase",
+  "message.sighmonk_bosses.phase.summoner": "Summoner phase",
+  "message.sighmonk_bosses.phase.ranger.announce": "The dragon takes to the air. Long lines of breath mark the ground.",
+  "message.sighmonk_bosses.phase.mage.announce": "The dragon weaves the End into a trap. Leave the circles.",
+  "message.sighmonk_bosses.phase.summoner.announce": "The End answers its dragon. Break the minions and the shield falls.",
+  "message.sighmonk_bosses.taunt.melee": "The End stirs.",
+  "message.sighmonk_bosses.taunt.ranger": "The sky is not safe.",
+  "message.sighmonk_bosses.taunt.mage": "Nowhere is safe.",
+  "message.sighmonk_bosses.taunt.summoner": "The End answers."
 }
