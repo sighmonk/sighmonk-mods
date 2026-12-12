@@ -65,6 +65,10 @@ public final class DragonRitual {
             say(level, player, "message.sighmonk_end.crystal_not_anchor");
             return;
         }
+        if (RitualAnchors.slotFor(RitualAnchors.pedestalSlots(level, observation.portalY), pos) == null) {
+            say(level, player, "message.sighmonk_end.crystal_not_pedestal");
+            return;
+        }
 
         evaluate(level, data, observation, player);
     }
@@ -149,6 +153,19 @@ public final class DragonRitual {
         broadcast(level, "message.sighmonk_end.ritual_started");
         LOGGER.info("Dragon ritual: started at portal y={} with tier {}, {} anchors {}",
                 observation.portalY, data.getTier(), observation.anchored.size(), observation.anchored);
+        logAnchors(level, observation);
+    }
+
+    /** One line per chosen anchor: where the crystal sits, its colour and the pedestal slot it claims. */
+    private static void logAnchors(ServerLevel level, Observation observation) {
+        List<BlockPos> pedestals = RitualAnchors.pedestalSlots(level, observation.portalY);
+        for (BlockPos anchor : observation.anchored) {
+            DragonCrystalColor colour = observation.crystals.get(anchor);
+            BlockPos slot = RitualAnchors.slotFor(pedestals, anchor);
+            LOGGER.info("Dragon ritual: anchor {} holds the {} crystal, pedestal slot {}",
+                    anchor.toShortString(), colour == null ? "unknown" : colour.id(),
+                    slot == null ? "unknown" : slot.toShortString());
+        }
     }
 
     private static Observation observe(ServerLevel level) {
@@ -168,13 +185,18 @@ public final class DragonRitual {
             }
         }
 
+        List<BlockPos> pedestals = RitualAnchors.pedestalSlots(level, portalY);
         List<BlockPos> anchored = new ArrayList<>(crystals.size());
+        List<BlockPos> claimed = new ArrayList<>(pedestals.size());
         Set<DragonCrystalColor> colours = EnumSet.noneOf(DragonCrystalColor.class);
         for (Map.Entry<BlockPos, DragonCrystalColor> entry : crystals.entrySet()) {
-            if (DragonCrystalBlock.hasValidSupport(level, entry.getKey())) {
-                anchored.add(entry.getKey());
-                colours.add(entry.getValue());
+            BlockPos slot = RitualAnchors.slotFor(pedestals, entry.getKey());
+            if (slot == null || claimed.contains(slot)) {
+                continue;
             }
+            claimed.add(slot);
+            anchored.add(entry.getKey());
+            colours.add(entry.getValue());
         }
         return new Observation(true, portalY, Collections.unmodifiableMap(new LinkedHashMap<>(crystals)),
                 List.copyOf(anchored), colours);
