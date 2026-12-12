@@ -30,6 +30,7 @@ public final class SighmonkTokens {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ModItems.SKILL_TOKEN.get());
+            event.accept(ModItems.DRAGON_TOKEN.get());
         }
     }
 }
