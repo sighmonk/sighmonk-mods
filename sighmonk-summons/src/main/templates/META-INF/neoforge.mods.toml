@@ -9,9 +9,9 @@ config="sighmonk_summons.mixins.json"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="Sighmonk"
+authors="sighmonk"
 description='''
-Sighmonk Summons - player orders for Iron's Spells summons.
+sighmonk's Summons - player orders for Iron's Spells summons.
 '''
 
 [[dependencies.${mod_id}]]

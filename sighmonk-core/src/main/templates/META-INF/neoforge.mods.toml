@@ -6,9 +6,9 @@ license="${mod_license}"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="Sighmonk"
+authors="sighmonk"
 description='''
-Sighmonk Core - shared gameplay glue for the Sighmonk RPG modpack.
+sighmonk's Core - shared gameplay glue for the sighmonk RPG modpack.
 '''
 
 [[dependencies.${mod_id}]]

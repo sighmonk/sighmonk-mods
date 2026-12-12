@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "sighmonk_spells_gear:fighter_grimoire",
+    "sighmonk_spells_gear:artillery_grimoire",
+    "sighmonk_spells_gear:juggernaut_grimoire",
+    "sighmonk_spells_gear:skirmisher_grimoire",
+    "sighmonk_spells_gear:gunner_grimoire",
+    "sighmonk_spells_gear:marksman_grimoire",
+    "sighmonk_spells_gear:spellslinger_grimoire",
+    "sighmonk_spells_gear:archmage_grimoire"
+  ]
+}
