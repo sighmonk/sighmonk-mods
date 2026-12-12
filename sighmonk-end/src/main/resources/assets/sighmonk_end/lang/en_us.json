@@ -10,5 +10,21 @@
   "item.sighmonk_end.dragon_crystal_red.desc": "Seems like it is used for resurrection...",
   "item.sighmonk_end.dragon_crystal_green.desc": "Seems like it is used for summoning...",
   "item.sighmonk_end.dragon_crystal_blue.desc": "Seems like it is used for rebirth...",
-  "item.sighmonk_end.dragon_crystal_purple.desc": "Seems like it is used for revival..."
+  "item.sighmonk_end.dragon_crystal_purple.desc": "Seems like it is used for revival...",
+  "message.sighmonk_end.crystal_only_holds": "A dragon crystal only holds on bedrock or obsidian.",
+  "message.sighmonk_end.crystal_not_anchor": "This is not a ritual anchor. The crystal will not count.",
+  "message.sighmonk_end.crystal_wrong_place": "Four dragon crystals, but not all four sit on the ritual anchors. They are probably in the wrong place.",
+  "message.sighmonk_end.crystal_progress": "The ritual has %s/4 dragon crystals. Missing: %s.",
+  "message.sighmonk_end.dragon_not_defeated": "The first dragon must fall before the ritual can begin.",
+  "message.sighmonk_end.boss_alive": "The Ender Dragon Reborn is already awake.",
+  "message.sighmonk_end.ritual_running": "A ritual is already in progress.",
+  "message.sighmonk_end.ritual_started": "The four crystals answer. The exit portal closes.",
+  "message.sighmonk_end.ritual_complete": "The Ender Dragon Reborn answers the ritual.",
+  "message.sighmonk_end.ritual_interrupted": "The ritual is interrupted. The exit portal reopens.",
+  "message.sighmonk_end.ritual_failed": "The ritual failed. The exit portal reopens.",
+  "message.sighmonk_end.crystal_broken": "A ritual crystal shattered. The ritual is interrupted.",
+  "message.sighmonk_end.color.red": "red",
+  "message.sighmonk_end.color.green": "green",
+  "message.sighmonk_end.color.blue": "blue",
+  "message.sighmonk_end.color.purple": "purple"
 }

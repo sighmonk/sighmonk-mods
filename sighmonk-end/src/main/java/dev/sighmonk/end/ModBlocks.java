@@ -23,7 +23,7 @@ public final class ModBlocks {
                         .noCollission()
                         .noOcclusion()
                         .lightLevel(state -> 15)
-                        .strength(0.3F)
+                        .strength(0.3F, 1200.0F)
                         .sound(SoundType.GLASS)));
     }
 
