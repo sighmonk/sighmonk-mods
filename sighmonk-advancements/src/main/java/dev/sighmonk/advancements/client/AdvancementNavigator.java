@@ -13,6 +13,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -74,16 +75,21 @@ public final class AdvancementNavigator {
         }
 
         clearPending();
-        AdvancementsScreen screen = new AdvancementsScreen(advancements);
-        minecraft.setScreen(screen);
-        focus(screen, advancements, id);
+        minecraft.setScreen(new AdvancementsScreen(advancements));
+
+        // Another mod may have swapped the screen for its own (Advancements Reloaded does), so
+        // focus whatever the game actually opened, not the object we just built.
+        Screen screen = minecraft.screen;
+        if (screen != null) {
+            focus(screen, advancements, id);
+        }
         return true;
     }
 
     public static void recordEarned(ResourceLocation id) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null && minecraft.screen instanceof AdvancementsScreen screen) {
-            focus(screen, minecraft.player.connection.getAdvancements(), id);
+        if (minecraft.player != null && minecraft.screen instanceof ClientAdvancements.Listener) {
+            focus(minecraft.screen, minecraft.player.connection.getAdvancements(), id);
             clearPending();
             return;
         }
@@ -97,8 +103,8 @@ public final class AdvancementNavigator {
         pendingFocus = true;
     }
 
-    public static void applyPendingFocus(AdvancementsScreen screen) {
-        if (!pendingFocus) {
+    public static void applyPendingFocus(Screen screen) {
+        if (!pendingFocus || !(screen instanceof ClientAdvancements.Listener)) {
             return;
         }
 
@@ -145,7 +151,7 @@ public final class AdvancementNavigator {
         }
     }
 
-    private static void focus(AdvancementsScreen screen, ClientAdvancements advancements, ResourceLocation id) {
+    private static void focus(Screen screen, ClientAdvancements advancements, ResourceLocation id) {
         AdvancementHolder holder = advancements.get(id);
         if (holder == null) {
             return;
@@ -156,8 +162,15 @@ public final class AdvancementNavigator {
             return;
         }
 
-        advancements.setSelectedTab(findTab(advancements, id, holder), true);
-        scrollTo(screen, node);
+        AdvancementHolder tab = findTab(advancements, id, holder);
+        advancements.setSelectedTab(tab, true);
+
+        if (screen instanceof AdvancementsScreen vanilla) {
+            scrollTo(vanilla, node);
+        } else if (ReloadedCompat.handles(screen)) {
+            ReloadedCompat.focus(screen, tab, node);
+        }
+
         startFlash(advancements, holder, node);
     }
 

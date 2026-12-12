@@ -15,6 +15,9 @@ they looked at last.
 - Advancements that would only show a toast get a local chat line, so they are clickable
   too.
 - Hidden advancements and recipe advancements stay out of chat.
+- Works with **Advancements Reloaded**: that mod swaps the vanilla screen for its own, and this
+  mod focuses the screen that actually opened, using the Reloaded API through reflection. A
+  screen it does not know still opens, with the tab and the flash but without the scroll.
 
 ## Config
 
@@ -46,8 +49,11 @@ server-side-only install does nothing visible.
 
 - The flash is a visual effect on the entry's completion bar, not a highlight frame.
 - The scroll centres the tab on the entry's coordinates, not on the entry's own bounds.
-- A mod that replaces the advancements screen with its own screen gets the vanilla screen
-  instead, because the click opens `AdvancementsScreen` directly.
+- Screens that replace the advancements UI without implementing `ClientAdvancements.Listener`
+  cannot be focused; the click then only opens them.
+- Advancements Reloaded is reached by reflection on purpose, so no mixin or hard dependency on
+  it: if a future release renames those methods the mod logs a warning and opens the screen
+  without focus instead of crashing.
 
 ## Install
 
