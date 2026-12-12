@@ -1,6 +1,9 @@
 package dev.sighmonk.bosses;
 
 import com.mojang.logging.LogUtils;
+import dev.sighmonk.bosses.end.ModBlockEntities;
+import dev.sighmonk.bosses.end.ModBlocks;
+import dev.sighmonk.bosses.end.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -14,6 +17,9 @@ public final class SighmonkBosses {
     public SighmonkBosses(IEventBus modEventBus, ModContainer modContainer) {
         ModEntities.register(modEventBus);
         modEventBus.addListener(ModEntities::registerAttributes);
+        ModBlocks.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModItems.register(modEventBus);
         LOGGER.info("Sighmonk Bosses loaded");
     }
 }
