@@ -1,48 +1,43 @@
 # Sighmonk mods
 
 NeoForge mods for the Sighmonk RPG modpack on Minecraft 1.21.1. One module per
-mod.
+mod, one README per mod.
 
 ## Mods
 
-| Module             | Mod id             | Version | Purpose                                                       |
-| ------------------ | ------------------ | ------- | ------------------------------------------------------------- |
-| `sighmonk-core`    | `sighmonk_core`    | 0.2.0   | Shared gameplay glue and the `/sighmonk` admin commands.      |
-| `sighmonk-end`     | `sighmonk_end`     | 0.1.6   | Four Dragon Crystal blocks, placeable only on bedrock or obsidian, with full-height coloured beams, coloured particles, epic rarity and a per-colour hint. |
-| `sighmonk-summons` | `sighmonk_summons` | 0.15.0  | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a skill-tree summon cap. |
-| `sighmonk-spells`  | `sighmonk_spells`  | 0.7.0   | Iron's Spells custom spells, per-player, per-spell skill upgrades and skill-node spell unlocks. |
-| `sighmonk-bosses`  | `sighmonk_bosses`  | 0.1.0   | Four placeholder apocalypse bosses (melee, ranger, mage, summoner) with GeckoLib models, animations and spawn eggs. |
-| `sighmonk-tokens`  | `sighmonk_tokens`  | 0.3.0   | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one eligible tree through a scrolling menu. |
+| Module | Mod id | Version | Purpose |
+| ------ | ------ | ------- | ------- |
+| [sighmonk-core](./sighmonk-core/README.md) | `sighmonk_core` | 0.2.0 | Shared gameplay glue and the `/sighmonk` admin commands. |
+| [sighmonk-end](./sighmonk-end/README.md) | `sighmonk_end` | 0.2.0 | Four Dragon Crystal blocks and the ritual that summons the Ender Dragon Reborn. |
+| [sighmonk-summons](./sighmonk-summons/README.md) | `sighmonk_summons` | 0.15.0 | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a summon cap. |
+| [sighmonk-spells](./sighmonk-spells/README.md) | `sighmonk_spells` | 0.7.0 | Nine summon and ranged-weapon spells, per-spell skill upgrades and skill-node spell unlocks. |
+| [sighmonk-gear](./sighmonk-gear/README.md) | `sighmonk_gear` | 0.1.0 | Eight signature class grimoires with a small attribute bonus each. |
+| [sighmonk-bosses](./sighmonk-bosses/README.md) | `sighmonk_bosses` | 0.1.0 | Four placeholder apocalypse bosses with GeckoLib models, animations and spawn eggs. |
+| [sighmonk-tokens](./sighmonk-tokens/README.md) | `sighmonk_tokens` | 0.3.0 | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one tree. |
+
+Each module README carries that mod's features, dependencies with versions,
+keybinds, commands and config keys, and is the source the store description is
+trimmed from.
 
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.268, Java 21.
-- `sighmonk-end` has no runtime dependencies beyond NeoForge.
-- `sighmonk-core` treats Pufferfish's Skills and Curios as optional: the
-  `/sighmonk` commands report a missing mod instead of crashing. See
-  [sighmonk-core/README.md](./sighmonk-core/README.md).
-- `sighmonk-summons` needs Iron's Spellbooks, Iron's Lib, GeckoLib, Curios and
-  Player Animation Lib at runtime. The modpack provides them; the build pins the
-  exact jars it compiles against.
-- `sighmonk-spells` needs Iron's Spellbooks and its own build pins the same
-  runtime jars. Pufferfish's Skills is optional; when it is installed the mod
-  also registers the `sighmonk:spell_upgrade` reward (see below).
-- `sighmonk-bosses` needs GeckoLib 4.9.6 or newer at runtime; the build pins the
-  exact jar it compiles against.
-- `sighmonk-tokens` needs Pufferfish's Skills 0.19.2 or newer at runtime; the
-  build pins the exact jar it compiles against. Its menu reads
-  `config/sighmonk_tokens.json` for `always_listed` and `hidden` category ids, the
-  `dragon_token_listed` categories a `dragon_token` alone can reach (default
-  `puffish_skills:dragon`) and the `tag_templates` that gate class and subclass
-  rows (`%s` is the category path, defaulting to `sighmonk_class_%s` and
-  `sighmonk_tree_%s`). A `dragon_token` is refused for every other category and a
-  `skill_token` for every listed one; `hidden` wins for both. A shapeless recipe
-  turns one `dragon_token` into one `skill_token`, never the other way around.
+- `sighmonk-core` treats Pufferfish's Skills and Curios as optional.
+- `sighmonk-end` has no hard runtime dependencies; its ritual needs Fiw Bosses
+  with the `sighmonk_ender_dragon_reborn` definition.
+- `sighmonk-summons` needs Iron's Spellbooks; Curios is optional.
+- `sighmonk-spells` needs Iron's Spellbooks; Pufferfish's Skills, Iron's Artifice
+  and Apothic Attributes are optional.
+- `sighmonk-gear` needs Iron's Spellbooks and Curios; Iron's Artifice and Apothic
+  Attributes are optional.
+- `sighmonk-bosses` needs GeckoLib 4.9.6 or newer.
+- `sighmonk-tokens` needs Pufferfish's Skills 0.19.2 or newer.
 
 ## Install
 
-Download the jars from the [latest release](../../releases/latest) and put them
-in the instance's `mods/` folder.
+Download the jars from the [latest release](https://github.com/sighmonk/sighmonk-mods/releases/latest)
+and put them in the instance's `mods/` folder with each mod's own dependencies
+from the table above. Every module jar is attached to the release.
 
 ## Build
 
@@ -64,8 +59,8 @@ pinned runtime dependencies download their dev jars into `<module>/libs/`
 .\gradlew.bat :sighmonk-summons:runClient
 ```
 
-That run loads every module (`sighmonk_core`, `sighmonk_end`, `sighmonk_summons`,
-`sighmonk_spells`) at once, because the summons project registers the other source
+That run loads `sighmonk_core`, `sighmonk_end`, `sighmonk_summons` and
+`sighmonk_spells` at once, because the summons project registers those source
 sets in its `mods` block. The other modules keep their own runs for isolated
 testing, e.g. `.\gradlew.bat :sighmonk-end:runClient` loads only the Dragon
 Crystals mod.
@@ -83,76 +78,6 @@ Run the GameTests without a client:
 ```powershell
 .\gradlew.bat :sighmonk-summons:runGameTestServer
 ```
-
-## Spell upgrade rewards
-
-`sighmonk-spells` registers the Pufferfish Skills reward `sighmonk:spell_upgrade`. One node
-improves one spell for the player who unlocked it; other players, mobs and summons keep the base
-values.
-
-```json
-{
-  "type": "sighmonk:spell_upgrade",
-  "data": {
-    "spell": "irons_spellbooks:burning_dash",
-    "stat": "cooldown",
-    "value": -0.15,
-    "operation": "multiply_total"
-  }
-}
-```
-
-| `stat`      | `addition` unit | Clamp                                      |
-| ----------- | --------------- | ------------------------------------------ |
-| `cooldown`  | seconds         | at least 5 ticks                           |
-| `cast_time` | seconds         | at least 1 tick for a non-instant cast     |
-| `mana`      | mana points     | at least 0                                 |
-| `power`     | power points    | at least 0                                 |
-
-`operation` is either `addition` or `multiply_total`. Additions are summed first, then every
-`multiply_total` is applied, so the result is `(base + additions) * (1 + each value)`. The value is
-multiplied by the number of unlocked ranks: a two-rank node with `-0.15` gives `-30%`.
-
-Unknown spells, stats or operations fail the Pufferfish Skills config load with an error that names
-the file and the offending key; they are never skipped silently. `level`, `range`, `radius` and
-`duration` are rejected because Iron's Spells only exposes them as spell constants. Locking a node
-or respeccing removes exactly that reward's modifiers. The values are stored in a player attachment
-that is synced to the owner and copied on death, so scroll, spell wheel and inscription table
-tooltips show the modified numbers and a relog or death keeps them.
-
-## Spell unlock rewards
-
-`sighmonk-spells` can require a spell to be learned per player, exactly like the eldritch school.
-List it in the common config and unlock it from a skill node:
-
-```toml
-gated_spells = ["irons_spellbooks:fireball"]
-```
-
-```json
-{
-  "type": "sighmonk:spell_unlock",
-  "data": {
-    "spell": "irons_spellbooks:fireball"
-  }
-}
-```
-
-A locked spell cannot be cast from a scroll, spellbook, staff or magic sword, and the Scroll Forge
-refuses to craft it, because the mod marks it as requiring learning and Iron's Spells already
-enforces that everywhere. Unlocks are per player and per spell: the player attachment records which
-reward granted which spell, so a respec forgets only the spells whose nodes were lost and re-picking
-a node restores access without a second unlock. The learned set is rebuilt from Pufferfish's saved
-tree state on login, so a node removed while the player was offline is honoured too.
-
-Loot is not filtered. A scroll or spellbook of a gated spell still drops but stays inert until the
-player unlocks the spell; gating `allow_looting` would make the spell unobtainable from loot
-entirely, which the pack does not need.
-
-`/learnSpell learn <id>` still works for admins. `/sighmonk-spells unlocks list [player]`,
-`/sighmonk-spells unlocks grant <player> <spell>` and `/sighmonk-spells unlocks revoke <player> <spell>`
-exist for debugging and migrations; a manual revoke of a spell that a taken node still grants is
-re-applied on the next reward update.
 
 ## Item rarity
 
@@ -183,9 +108,10 @@ gradle.properties         shared Minecraft / NeoForge / Parchment versions,
                           release_version for the GitHub release
 settings.gradle           module list
 sighmonk-core/            shared glue mod
-sighmonk-end/             Dragon Crystal blocks and beams
+sighmonk-end/             Dragon Crystals and the reborn ritual
 sighmonk-summons/         summon orders and the radial order wheel
-sighmonk-spells/          Iron's Spells custom spells and spell upgrade rewards
+sighmonk-spells/          Iron's Spells spells, spell upgrades and spell unlocks
+sighmonk-gear/            signature class grimoires
 sighmonk-bosses/          placeholder apocalypse bosses, models and animations
 sighmonk-tokens/          skill token item and its allocation menu
 docs/item-tiers.md        the rarity tier list every item is audited against
