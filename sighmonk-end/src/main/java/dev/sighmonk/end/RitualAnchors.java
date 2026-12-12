@@ -5,7 +5,9 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
+import org.jetbrains.annotations.Nullable;
 
 public final class RitualAnchors {
     /**
@@ -14,12 +16,22 @@ public final class RitualAnchors {
      */
     public static final int RADIUS = 12;
     public static final int BELOW = 4;
-    public static final int ABOVE = 10;
+    /** The pedestal surface is 12 blocks above the portal and its crystal slot one above that. */
+    public static final int ABOVE = 14;
     public static final int PORTAL_SCAN_MIN_Y = 40;
     public static final int PORTAL_SCAN_MAX_Y = 100;
     public static final int PORTAL_SCAN_FALLBACK_MIN_Y = 20;
     public static final int PORTAL_SCAN_FALLBACK_MAX_Y = 160;
     public static final int PORTAL_SCAN_RADIUS = 2;
+    /**
+     * Horizontal offsets from the exit portal of the four pedestals on the Better End Island
+     * central tower, in the order north (-z), east (+x), south (+z), west (-x).
+     */
+    private static final int[][] PEDESTAL_OFFSETS = {{0, -8}, {8, 0}, {0, 8}, {-8, 0}};
+    public static final int PEDESTAL_SEARCH_ABOVE = 16;
+    public static final int PEDESTAL_SEARCH_BELOW = 4;
+    /** A crystal this close to a slot still counts, so aiming at the pedestal is enough. */
+    public static final int PEDESTAL_TOLERANCE = 1;
 
     public static int findPortalY(ServerLevel level) {
         int y = scanForPortal(level, PORTAL_SCAN_MIN_Y, PORTAL_SCAN_MAX_Y, 0);
@@ -72,6 +84,52 @@ public final class RitualAnchors {
             }
         }
         return blocks;
+    }
+
+    /**
+     * The four pedestal slots around the exit portal, in north/east/south/west order. A slot is the
+     * air block a crystal has to occupy: one above the highest bedrock or obsidian in the pedestal
+     * column at radius 8. The Better End Island tower template puts exactly one obsidian block per
+     * column at 12 above the portal, while the same columns are filled with bedrock from 2 above the
+     * portal up to 3 above it, so the highest block is the pedestal surface and not the tower floor.
+     */
+    public static List<BlockPos> pedestalSlots(ServerLevel level, int portalY) {
+        List<BlockPos> slots = new ArrayList<>(PEDESTAL_OFFSETS.length);
+        for (int[] offset : PEDESTAL_OFFSETS) {
+            BlockPos slot = pedestalSlot(level, offset[0], offset[1], portalY);
+            if (slot == null) {
+                SighmonkEnd.LOGGER.warn("Dragon ritual: no pedestal at x={} z={} within {} blocks of portal y={}",
+                        offset[0], offset[1], PEDESTAL_SEARCH_ABOVE, portalY);
+                continue;
+            }
+            slots.add(slot);
+        }
+        return slots;
+    }
+
+    @Nullable
+    private static BlockPos pedestalSlot(ServerLevel level, int x, int z, int portalY) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = portalY + PEDESTAL_SEARCH_ABOVE; y >= portalY - PEDESTAL_SEARCH_BELOW; y--) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (state.is(Blocks.BEDROCK) || state.is(Blocks.OBSIDIAN)) {
+                return new BlockPos(x, y + 1, z);
+            }
+        }
+        return null;
+    }
+
+    /** The pedestal slot a crystal belongs to, or {@code null} when it is not on a pedestal. */
+    @Nullable
+    public static BlockPos slotFor(List<BlockPos> slots, BlockPos pos) {
+        for (BlockPos slot : slots) {
+            if (Math.abs(pos.getX() - slot.getX()) <= PEDESTAL_TOLERANCE
+                    && Math.abs(pos.getY() - slot.getY()) <= PEDESTAL_TOLERANCE
+                    && Math.abs(pos.getZ() - slot.getZ()) <= PEDESTAL_TOLERANCE) {
+                return slot;
+            }
+        }
+        return null;
     }
 
     public static BlockPos towerTop(SpikeFeature.EndSpike spike) {
