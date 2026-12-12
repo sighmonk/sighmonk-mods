@@ -1,9 +1,10 @@
 package dev.sighmonk.end;
 
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class DragonRitual {
@@ -37,78 +39,160 @@ public final class DragonRitual {
     private static final String RESPAWN_CRITERION = "summoned_dragon";
     private static final AABB ARENA = new AABB(-128.0D, -64.0D, -128.0D, 128.0D, 320.0D, 128.0D);
 
+    private static String lastObservation = "";
+
     public static void handlePlacement(ServerLevel level, ServerPlayer player, BlockPos pos) {
-        if (!(level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock)) {
+        if (!(level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock crystal)) {
+            LOGGER.info("Dragon ritual: the crystal at {} is already gone, ignoring the placement", pos.toShortString());
             return;
         }
 
         DragonRitualData data = DragonRitualData.get(level);
+        Observation observation = observe(level);
+        lastObservation = observation.signature();
+        LOGGER.info("Dragon ritual: {} crystal placed at {}, {}", crystal.color().id(), pos.toShortString(),
+                observation.describe());
+
         if (data.isActive()) {
-            player.sendSystemMessage(message("message.sighmonk_end.ritual_running"));
+            say(level, player, "message.sighmonk_end.ritual_running");
+            return;
+        }
+        if (!observation.portalFound) {
+            say(level, player, "message.sighmonk_end.portal_missing");
+            return;
+        }
+        if (!RitualAnchors.inRange(pos, observation.portalY)) {
+            say(level, player, "message.sighmonk_end.crystal_not_anchor");
             return;
         }
 
-        int portalY = RitualAnchors.findPortalY(level);
-        if (portalY == Integer.MIN_VALUE) {
-            if (data.hasClosedPortal()) {
-                player.sendSystemMessage(message("message.sighmonk_end.boss_alive"));
+        evaluate(level, data, observation, player);
+    }
+
+    /**
+     * Re-reads the anchors around the exit portal once a second. The place event is the fast path,
+     * this is the safety net: a missed or swallowed placement event can no longer silence the ritual.
+     */
+    public static void poll(ServerLevel level) {
+        DragonRitualData data = DragonRitualData.get(level);
+        if (data.isActive()) {
+            return;
+        }
+
+        Observation observation = observe(level);
+        if (observation.crystals.isEmpty()) {
+            lastObservation = "";
+            return;
+        }
+        String signature = observation.signature();
+        if (signature.equals(lastObservation)) {
+            return;
+        }
+        lastObservation = signature;
+        LOGGER.info("Dragon ritual: anchor scan, {}", observation.describe());
+        evaluate(level, data, observation, nearestPlayer(level, observation));
+    }
+
+    private static void evaluate(ServerLevel level, DragonRitualData data, Observation observation,
+            @Nullable ServerPlayer player) {
+        if (!observation.portalFound) {
+            say(level, player, "message.sighmonk_end.portal_missing");
+            return;
+        }
+
+        int anchored = observation.anchored.size();
+        boolean everyColour = observation.colours.size() == DragonCrystalColor.values().length;
+        if (anchored == DragonCrystalColor.values().length && everyColour) {
+            if (RebornBossBridge.findAlive(level) != null) {
+                say(level, player, "message.sighmonk_end.boss_alive");
+                return;
             }
+            start(level, data, observation);
             return;
         }
 
-        List<BlockPos> anchors = RitualAnchors.anchors(portalY);
-        Set<DragonCrystalColor> placed = placedColors(level, portalY);
-        Map<BlockPos, DragonCrystalColor> anchored = anchorColors(level, anchors);
-
-        if (!anchors.contains(pos)) {
-            player.sendSystemMessage(message("message.sighmonk_end.crystal_not_anchor"));
-            if (placed.size() == DragonCrystalColor.values().length && !allAnchorsFilled(anchored, anchors)) {
-                player.sendSystemMessage(message("message.sighmonk_end.crystal_wrong_place"));
-            }
-            return;
-        }
-
-        if (placed.size() == DragonCrystalColor.values().length) {
-            if (allAnchorsFilled(anchored, anchors)) {
-                start(level, data, player, portalY, anchors);
+        if (observation.crystals.size() >= DragonCrystalColor.values().length) {
+            if (observation.anchored.size() == DragonCrystalColor.values().length) {
+                say(level, player, "message.sighmonk_end.crystal_duplicate_colour");
             } else {
-                player.sendSystemMessage(message("message.sighmonk_end.crystal_wrong_place"));
+                say(level, player, "message.sighmonk_end.crystal_wrong_place");
             }
             return;
         }
 
         Set<DragonCrystalColor> missing = EnumSet.allOf(DragonCrystalColor.class);
-        missing.removeAll(anchored.values());
-        int anchoredColors = new HashSet<>(anchored.values()).size();
-        player.sendSystemMessage(Component.translatable("message.sighmonk_end.crystal_progress",
-                anchoredColors, colorList(missing)));
+        missing.removeAll(observation.colours);
+        say(level, player, "message.sighmonk_end.crystal_progress", anchored, colorList(missing));
     }
 
-    private static void start(ServerLevel level, DragonRitualData data, ServerPlayer player, int portalY,
-            List<BlockPos> anchors) {
-        if (RebornBossBridge.findAlive(level) != null) {
-            player.sendSystemMessage(message("message.sighmonk_end.boss_alive"));
-            return;
-        }
-
+    private static void start(ServerLevel level, DragonRitualData data, Observation observation) {
         if (level.getDragonFight() == null || !level.getDragonFight().hasPreviouslyKilledDragon()) {
-            player.sendSystemMessage(message("message.sighmonk_end.dragon_not_defeated"));
+            LOGGER.info("Dragon ritual: refusing to start, the first dragon is still alive");
+            broadcast(level, "message.sighmonk_end.dragon_not_defeated");
             return;
         }
 
-        List<BlockPos> portalBlocks = RitualAnchors.portalBlocks(level, portalY);
+        List<BlockPos> portalBlocks = RitualAnchors.portalBlocks(level, observation.portalY);
         if (portalBlocks.isEmpty()) {
-            LOGGER.warn("Refusing to start the dragon ritual: no end portal blocks found at y={}", portalY);
+            LOGGER.warn("Dragon ritual: refusing to start, no exit portal blocks found at y={}",
+                    observation.portalY);
+            broadcast(level, "message.sighmonk_end.portal_missing");
             return;
         }
 
         for (BlockPos pos : portalBlocks) {
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }
-        data.beginRitual(portalY, data.getTier(), portalBlocks, anchors);
-        spawnBeamCrystals(level, anchors, new BlockPos(0, portalY, 0));
+        BlockPos center = new BlockPos(0, observation.portalY, 0);
+        data.beginRitual(observation.portalY, data.getTier(), portalBlocks, observation.anchored);
+        spawnBeamCrystals(level, observation.anchored, center);
         broadcast(level, "message.sighmonk_end.ritual_started");
-        LOGGER.info("Started the dragon ritual at y={} with tier {}", portalY, data.getTier());
+        LOGGER.info("Dragon ritual: started at portal y={} with tier {}, {} anchors {}",
+                observation.portalY, data.getTier(), observation.anchored.size(), observation.anchored);
+    }
+
+    private static Observation observe(ServerLevel level) {
+        int portalY = RitualAnchors.findPortalY(level);
+        if (portalY == Integer.MIN_VALUE) {
+            return new Observation(false, Integer.MIN_VALUE, Map.of(), List.of(),
+                    EnumSet.noneOf(DragonCrystalColor.class));
+        }
+
+        Map<BlockPos, DragonCrystalColor> crystals = new LinkedHashMap<>();
+        for (BlockPos pos : RitualAnchors.ritualBox(portalY)) {
+            if (!(level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock crystal)) {
+                continue;
+            }
+            if (RitualAnchors.inRange(pos, portalY)) {
+                crystals.put(pos.immutable(), crystal.color());
+            }
+        }
+
+        List<BlockPos> anchored = new ArrayList<>(crystals.size());
+        Set<DragonCrystalColor> colours = EnumSet.noneOf(DragonCrystalColor.class);
+        for (Map.Entry<BlockPos, DragonCrystalColor> entry : crystals.entrySet()) {
+            if (DragonCrystalBlock.hasValidSupport(level, entry.getKey())) {
+                anchored.add(entry.getKey());
+                colours.add(entry.getValue());
+            }
+        }
+        return new Observation(true, portalY, Collections.unmodifiableMap(new LinkedHashMap<>(crystals)),
+                List.copyOf(anchored), colours);
+    }
+
+    @Nullable
+    private static ServerPlayer nearestPlayer(ServerLevel level, Observation observation) {
+        Vec3 center = new Vec3(0.5D, observation.portalY, 0.5D);
+        ServerPlayer nearest = null;
+        double best = Double.MAX_VALUE;
+        for (ServerPlayer player : level.players()) {
+            double distance = player.distanceToSqr(center);
+            if (distance < best) {
+                best = distance;
+                nearest = player;
+            }
+        }
+        return nearest;
     }
 
     public static void tick(ServerLevel level, DragonRitualData data) {
@@ -137,6 +221,7 @@ public final class DragonRitual {
             data.setStage(DragonRitualData.STAGE_TOWERS);
             data.setTicks(0);
             data.setTowersSpawned(0);
+            LOGGER.info("Dragon ritual: preparing finished, restoring the towers");
         }
     }
 
@@ -151,6 +236,7 @@ public final class DragonRitual {
                 setBeamTargets(level, top);
                 spawnTowerCrystal(level, top);
                 data.setTowersSpawned(index + 1);
+                LOGGER.info("Dragon ritual: restored tower {}/{}", index + 1, spikes.size());
             }
         }
 
@@ -178,7 +264,7 @@ public final class DragonRitual {
         removeTaggedCrystals(level, BEAM_TAG);
         data.clearRitual();
         broadcast(level, "message.sighmonk_end.ritual_complete");
-        LOGGER.info("The Ender Dragon Reborn answered the ritual at {}", spawn);
+        LOGGER.info("Dragon ritual: the Ender Dragon Reborn answered the ritual at {}", spawn.toShortString());
     }
 
     private static boolean spawnBoss(ServerLevel level, DragonRitualData data, BlockPos spawn) {
@@ -191,7 +277,8 @@ public final class DragonRitual {
                 server.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
 
         if (RebornBossBridge.findAlive(level) == null) {
-            LOGGER.warn("The ritual failed to spawn {} at {}", RebornBossBridge.BOSS_ID, spawn);
+            LOGGER.warn("Dragon ritual: the boss command produced no entity for {} at {}",
+                    RebornBossBridge.BOSS_ID, spawn.toShortString());
             return false;
         }
         return true;
@@ -222,8 +309,9 @@ public final class DragonRitual {
         removeTaggedCrystals(level, TOWER_TAG);
         reopenPortal(level, data);
         data.clearRitual();
+        lastObservation = "";
         broadcast(level, messageKey);
-        LOGGER.info("Aborted the dragon ritual: {}", messageKey);
+        LOGGER.info("Dragon ritual: aborted, {}", messageKey);
     }
 
     public static void onBossDeath(ServerLevel level, Entity boss) {
@@ -239,11 +327,13 @@ public final class DragonRitual {
         }
         data.setTier(Math.min(current + 1, DragonRitualData.MAX_TIER));
         data.clearRitual();
-        LOGGER.info("The Ender Dragon Reborn died; the next ritual will use tier {}", data.getTier());
+        LOGGER.info("Dragon ritual: the Ender Dragon Reborn died, the next ritual will use tier {}",
+                data.getTier());
     }
 
     public static void onLevelLoaded(ServerLevel level) {
         DragonRitualData data = DragonRitualData.get(level);
+        lastObservation = "";
         if (!data.hasClosedPortal() && !data.isActive()) {
             return;
         }
@@ -256,7 +346,7 @@ public final class DragonRitual {
             return;
         }
 
-        LOGGER.info("A ritual portal was left closed without a reborn boss; reopening it");
+        LOGGER.info("Dragon ritual: a ritual portal was left closed without a reborn boss, reopening it");
         removeTaggedCrystals(level, BEAM_TAG);
         removeTaggedCrystals(level, TOWER_TAG);
         reopenPortal(level, data);
@@ -315,34 +405,6 @@ public final class DragonRitual {
         }
     }
 
-    private static Set<DragonCrystalColor> placedColors(ServerLevel level, int portalY) {
-        Set<DragonCrystalColor> colors = EnumSet.noneOf(DragonCrystalColor.class);
-        for (BlockPos pos : BlockPos.betweenClosed(
-                -RitualAnchors.PORTAL_SCAN_RADIUS, portalY - RitualAnchors.PORTAL_SCAN_BELOW,
-                -RitualAnchors.PORTAL_SCAN_RADIUS,
-                RitualAnchors.PORTAL_SCAN_RADIUS, portalY + RitualAnchors.PORTAL_SCAN_ABOVE,
-                RitualAnchors.PORTAL_SCAN_RADIUS)) {
-            if (level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock crystal) {
-                colors.add(crystal.color());
-            }
-        }
-        return colors;
-    }
-
-    private static Map<BlockPos, DragonCrystalColor> anchorColors(ServerLevel level, List<BlockPos> anchors) {
-        Map<BlockPos, DragonCrystalColor> colors = new HashMap<>();
-        for (BlockPos anchor : anchors) {
-            if (level.getBlockState(anchor).getBlock() instanceof DragonCrystalBlock crystal) {
-                colors.put(anchor, crystal.color());
-            }
-        }
-        return colors;
-    }
-
-    private static boolean allAnchorsFilled(Map<BlockPos, DragonCrystalColor> anchored, List<BlockPos> anchors) {
-        return anchored.size() == anchors.size() && new HashSet<>(anchored.values()).size() == anchors.size();
-    }
-
     private static Component colorList(Set<DragonCrystalColor> colors) {
         MutableComponent result = Component.empty();
         boolean first = true;
@@ -356,8 +418,20 @@ public final class DragonRitual {
         return result;
     }
 
-    private static Component message(String key) {
-        return Component.translatable(key).withStyle(ChatFormatting.GRAY);
+    private static Component message(String key, Object... args) {
+        return Component.translatable(key, args).withStyle(ChatFormatting.GRAY);
+    }
+
+    private static void say(ServerLevel level, @Nullable ServerPlayer player, String key, Object... args) {
+        LOGGER.info("Dragon ritual: {} ({})", key, player == null ? "no player nearby" : player.getGameProfile().getName());
+        if (player != null) {
+            player.sendSystemMessage(message(key, args));
+            return;
+        }
+        Component message = message(key, args);
+        for (ServerPlayer other : level.players()) {
+            other.sendSystemMessage(message);
+        }
     }
 
     private static void broadcast(ServerLevel level, String key) {
@@ -367,6 +441,53 @@ public final class DragonRitual {
         }
     }
 
+    private static final class Observation {
+        private final boolean portalFound;
+        private final int portalY;
+        private final Map<BlockPos, DragonCrystalColor> crystals;
+        private final List<BlockPos> anchored;
+        private final Set<DragonCrystalColor> colours;
+
+        private Observation(boolean portalFound, int portalY, Map<BlockPos, DragonCrystalColor> crystals,
+                List<BlockPos> anchored, Set<DragonCrystalColor> colours) {
+            this.portalFound = portalFound;
+            this.portalY = portalY;
+            this.crystals = crystals;
+            this.anchored = anchored;
+            this.colours = colours;
+        }
+
+        private String signature() {
+            if (!portalFound) {
+                return "no-portal";
+            }
+            StringBuilder builder = new StringBuilder("y=").append(portalY);
+            for (Map.Entry<BlockPos, DragonCrystalColor> entry : crystals.entrySet()) {
+                builder.append(' ').append(entry.getValue().id()).append('@')
+                        .append(entry.getKey().toShortString());
+            }
+            return builder.toString();
+        }
+
+        private String describe() {
+            if (!portalFound) {
+                return "no exit portal at the centre of the End";
+            }
+            StringBuilder builder = new StringBuilder("portal y=").append(portalY)
+                    .append(", ").append(crystals.size()).append("/4 crystals in range")
+                    .append(", ").append(anchored.size()).append(" on an anchor");
+            if (!crystals.isEmpty()) {
+                builder.append(", found ");
+                for (Map.Entry<BlockPos, DragonCrystalColor> entry : crystals.entrySet()) {
+                    builder.append(entry.getValue().id()).append('@')
+                            .append(entry.getKey().toShortString()).append(' ');
+                }
+            }
+            return builder.toString();
+        }
+    }
+
     private DragonRitual() {
     }
 }
+
