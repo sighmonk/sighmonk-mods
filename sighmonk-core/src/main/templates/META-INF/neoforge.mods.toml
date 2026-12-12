@@ -7,6 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="sighmonk"
+logoFile="${mod_id}_logo.png"
 description='''
 sighmonk's Core - shared gameplay glue for the sighmonk RPG modpack.
 '''
