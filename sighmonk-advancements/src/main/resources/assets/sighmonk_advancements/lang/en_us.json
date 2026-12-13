@@ -1,3 +1,5 @@
 {
-  "sighmonk_advancements.hidden_advancement": "This advancement is not visible to you"
+  "sighmonk_advancements.hidden_advancement": "This advancement is not visible to you",
+  "command.sighmonk_advancements.claimed": "Advancement cycle claimed; 25 more to go",
+  "command.sighmonk_advancements.claim_nothing": "Nothing to claim yet"
 }

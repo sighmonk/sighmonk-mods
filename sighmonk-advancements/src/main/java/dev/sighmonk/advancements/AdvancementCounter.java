@@ -29,6 +29,8 @@ import org.jetbrains.annotations.Nullable;
 public final class AdvancementCounter {
     static final String KEY = "sighmonk_advancements";
     static final String INIT_KEY = "sighmonk_adv_init";
+    static final String CLAIMED_KEY = "sighmonk_adv_claimed";
+    static final int CYCLE_SIZE = 25;
     static final int PUBLISH_INTERVAL_TICKS = 200;
     static final int RECOUNT_INTERVAL_TICKS = 1200;
 
@@ -90,12 +92,46 @@ public final class AdvancementCounter {
 
     /** Writes the stored total into the stat, then pokes Heracles by awarding it with no delta. */
     static void publish(ServerPlayer player) {
-        Stat<ResourceLocation> stat = stat();
-        if (stat == null) {
+        int count = stored(player.getPersistentData().getInt(KEY));
+        publishStat(player, ModStats.ADVANCEMENTS.get(), count);
+        publishStat(player, ModStats.CYCLE.get(), cycle(player));
+    }
+
+    /**
+     * Advancements earned since the last cycle claim, capped at {@value #CYCLE_SIZE} so the repeatable
+     * card reads {@code n / 25} and never runs past the target.
+     */
+    static int cycle(ServerPlayer player) {
+        seed(player);
+        int claimed = claimedCycles(player);
+        int sinceClaim = stored(player.getPersistentData().getInt(KEY)) - claimed * CYCLE_SIZE;
+        return Math.max(0, Math.min(CYCLE_SIZE, sinceClaim));
+    }
+
+    /**
+     * Moves the cycle baseline up by one block. Called by the repeatable quest's claim command, and
+     * refuses unless a full block is actually available, so a double click or a relog cannot double
+     * the reward.
+     */
+    public static boolean claimCycle(ServerPlayer player) {
+        if (cycle(player) < CYCLE_SIZE) {
+            return false;
+        }
+        var data = player.getPersistentData();
+        data.putInt(CLAIMED_KEY, claimedCycles(player) + 1);
+        publish(player);
+        return true;
+    }
+
+    private static int claimedCycles(ServerPlayer player) {
+        return Math.max(0, player.getPersistentData().getInt(CLAIMED_KEY));
+    }
+
+    private static void publishStat(ServerPlayer player, @Nullable ResourceLocation id, int count) {
+        if (id == null) {
             return;
         }
-
-        int count = stored(player.getPersistentData().getInt(KEY));
+        Stat<ResourceLocation> stat = Stats.CUSTOM.get(id);
         ServerStatsCounter stats = player.getStats();
         try {
             if (stats.getValue(stat) != count) {
@@ -106,16 +142,9 @@ public final class AdvancementCounter {
         } catch (RuntimeException exception) {
             if (!warnedPublish) {
                 warnedPublish = true;
-                SighmonkAdvancements.LOGGER.warn("Could not publish the advancement stat", exception);
+                SighmonkAdvancements.LOGGER.warn("Could not publish the advancement stat {}", id, exception);
             }
         }
-    }
-
-    /** Builds the stat once the custom stat registry entry exists; {@code null} before that. */
-    @Nullable
-    private static Stat<ResourceLocation> stat() {
-        ResourceLocation id = ModStats.ADVANCEMENTS.get();
-        return id == null ? null : Stats.CUSTOM.get(id);
     }
 
     static void seed(ServerPlayer player) {
