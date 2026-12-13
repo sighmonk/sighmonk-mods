@@ -81,12 +81,27 @@ with a small attribute bonus.
 | `archmage_grimoire` | Archmage | +15% spell power, +250 max mana |
 
 Every grimoire has 12 spell slots, sits in the `curios:spellbook` tag, renders on
-the player, lives in the Combat creative tab and carries a one-line flavour text.
+the player, lives in the `sighmonk_spells_gear:items` creative tab (right after
+Combat) and carries a one-line flavour text.
 
 Each grimoire is crafted from 4 `irons_spellbooks:dragonskin`, 2
-`irons_spellbooks:arcane_essence`, 2 school runes and a
-`irons_spellbooks:ruined_book`. Dragonskin only drops from the Ender Dragon, so
-the books are a post-first-dragon craft.
+`irons_spellbooks:arcane_essence`, 1 `irons_spellbooks:blood_rune`, 1 school rune
+and a `irons_spellbooks:ruined_book`. The school rune names the subclass; the
+fighter's is blood, so its recipe carries two blood runes.
+
+| Grimoire | School rune |
+| -------- | ----------- |
+| `fighter_grimoire` | `irons_spellbooks:blood_rune` |
+| `artillery_grimoire` | `irons_spellbooks:fire_rune` |
+| `juggernaut_grimoire` | `irons_spellbooks:ice_rune` |
+| `skirmisher_grimoire` | `irons_spellbooks:holy_rune` |
+| `gunner_grimoire` | `irons_spellbooks:lightning_rune` |
+| `marksman_grimoire` | `irons_spellbooks:nature_rune` |
+| `spellslinger_grimoire` | `irons_spellbooks:ender_rune` |
+| `archmage_grimoire` | `irons_spellbooks:evocation_rune` |
+
+Dragonskin only drops from the Ender Dragon, so the books are a post-first-dragon
+craft.
 
 ## Config
 
