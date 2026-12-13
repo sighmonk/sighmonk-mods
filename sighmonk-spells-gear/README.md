@@ -82,7 +82,11 @@ with a small attribute bonus.
 
 Every grimoire has 12 spell slots, sits in the `curios:spellbook` tag, renders on
 the player, lives in the Combat creative tab and carries a one-line flavour text.
-The books have no recipes; the pack hands them out as quest and loot rewards.
+
+Each grimoire is crafted from 4 `irons_spellbooks:dragonskin`, 2
+`irons_spellbooks:arcane_essence`, 2 school runes and a
+`irons_spellbooks:ruined_book`. Dragonskin only drops from the Ender Dragon, so
+the books are a post-first-dragon craft.
 
 ## Config
 
@@ -184,7 +188,7 @@ Both rewards are only registered when Pufferfish's Skills is loaded.
 | NeoForge | 21.1.268 or newer | |
 | Iron's Spells 'n Spellbooks | `1.21.1-3.16` or newer | Required. |
 | Curios | 9.6.1 or newer | Required; the grimoires render and work from the spellbook slot. |
-| Pufferfish's Skills | 0.19.2 or newer | Optional; enables the spell upgrade, spell unlock and grimoire rewards. |
+| Pufferfish's Skills | 0.19.2 or newer | Optional; enables the spell upgrade and spell unlock rewards. |
 | Iron's Arms 'n Artifice | `1.21.1-1.2.0` or newer | Optional; the firearm attributes used by Steady Aim, Quick Hands and Unending Powder. |
 | Apothic Attributes | 2.11.0 or newer | Optional; the bow attributes used by Marksman's Focus, Piercing Volley and True Shot. |
 

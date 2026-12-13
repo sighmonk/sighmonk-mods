@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DSD",
+    "BRB",
+    "DSD"
+  ],
+  "key": {
+    "D": {
+      "item": "irons_spellbooks:dragonskin"
+    },
+    "S": {
+      "item": "irons_spellbooks:arcane_essence"
+    },
+    "B": {
+      "item": "irons_spellbooks:blood_rune"
+    },
+    "R": {
+      "item": "irons_spellbooks:ruined_book"
+    }
+  },
+  "result": {
+    "id": "sighmonk_spells_gear:fighter_grimoire",
+    "count": 1
+  }
+}
