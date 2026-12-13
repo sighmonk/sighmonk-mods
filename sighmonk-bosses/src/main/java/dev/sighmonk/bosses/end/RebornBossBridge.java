@@ -140,7 +140,15 @@ public final class RebornBossBridge {
         if (id != null && !id.isBlank()) {
             return BOSS_ID.equals(id);
         }
-        Component name = entity.getCustomName();
+        return isRebornName(entity.getCustomName());
+    }
+
+    /**
+     * Whether a bar or display name belongs to the reborn dragon. The client uses this to hide the
+     * plain Fiw Bosses bar so only the custom phase bar is drawn; the name never changes with the
+     * tier suffix, so the substring match holds for every variant.
+     */
+    public static boolean isRebornName(@Nullable Component name) {
         return name != null && name.getString().toLowerCase(Locale.ROOT).contains(FALLBACK_NAME);
     }
 
