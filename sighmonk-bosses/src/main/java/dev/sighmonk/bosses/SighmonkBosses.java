@@ -1,6 +1,7 @@
 package dev.sighmonk.bosses;
 
 import com.mojang.logging.LogUtils;
+import dev.sighmonk.bosses.end.DragonNetwork;
 import dev.sighmonk.bosses.end.ModBlockEntities;
 import dev.sighmonk.bosses.end.ModBlocks;
 import dev.sighmonk.bosses.end.ModItems;
@@ -20,6 +21,7 @@ public final class SighmonkBosses {
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
+        modEventBus.addListener(DragonNetwork::register);
         LOGGER.info("Sighmonk Bosses loaded");
     }
 }
