@@ -6,7 +6,6 @@ import dev.sighmonk.spellsgear.effect.AllForOneEffect;
 import dev.sighmonk.spellsgear.effect.RangedBuffEffect;
 import dev.sighmonk.spellsgear.effect.TauntEffect;
 import dev.sighmonk.spellsgear.gear.ModItems;
-import dev.sighmonk.spellsgear.gear.SignatureSpellBook;
 import dev.sighmonk.spellsgear.gear.unlock.ItemUnlockReward;
 import dev.sighmonk.spellsgear.gear.unlock.ItemUnlocks;
 import dev.sighmonk.spellsgear.spell.AllForOneSpell;
@@ -25,15 +24,17 @@ import dev.sighmonk.spellsgear.upgrade.SpellUpgrades;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
@@ -46,6 +47,17 @@ public final class SighmonkSpellsGear {
             DeferredRegister.create(SpellRegistry.SPELL_REGISTRY_KEY, MOD_ID);
     public static final DeferredRegister<MobEffect> EFFECTS =
             DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS_TAB =
+            CREATIVE_TABS.register("items", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + MOD_ID + ".items"))
+                    .icon(() -> new ItemStack(ModItems.FIGHTER_GRIMOIRE.get()))
+                    .displayItems((parameters, output) ->
+                            ModItems.BOOKS.forEach(book -> output.accept(book.get())))
+                    .withTabsAfter(CreativeModeTabs.COMBAT)
+                    .build());
 
     public static final DeferredHolder<AbstractSpell, CastleSpell> CASTLE =
             SPELLS.register("castle", CastleSpell::new);
@@ -91,7 +103,7 @@ public final class SighmonkSpellsGear {
         SpellUnlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ItemUnlocks.register(modEventBus);
-        modEventBus.addListener(this::addCreative);
+        CREATIVE_TABS.register(modEventBus);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,
                 SighmonkSpellsConfig.SPEC);
         if (ModList.get().isLoaded("puffish_skills")) {
@@ -105,14 +117,5 @@ public final class SighmonkSpellsGear {
             LOGGER.info("Iron's Arms 'n Artifice compatibility enabled");
         }
         LOGGER.info("Sighmonk Spells & Gear loaded");
-    }
-
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() != CreativeModeTabs.COMBAT) {
-            return;
-        }
-        for (DeferredItem<SignatureSpellBook> book : ModItems.BOOKS) {
-            event.accept(book.get());
-        }
     }
 }
