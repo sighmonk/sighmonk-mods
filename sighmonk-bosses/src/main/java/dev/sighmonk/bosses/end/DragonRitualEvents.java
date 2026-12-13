@@ -30,34 +30,31 @@ public final class DragonRitualEvents {
 
         Entity entity = event.getEntity();
         BlockPos pos = event.getPos().immutable();
-        SighmonkBosses.LOGGER.info("Dragon ritual: place event for {} at {} by {}", event.getPlacedBlock().getBlock(),
-                pos.toShortString(), entity == null ? "no entity" : entity.getName().getString());
+        SighmonkBosses.LOGGER.debug("Dragon ritual: place event for {} at {} by {}",
+                event.getPlacedBlock().getBlock(), pos.toShortString(),
+                entity == null ? "no entity" : entity.getName().getString());
         MinecraftServer server = level.getServer();
         server.tell(new TickTask(server.getTickCount() + 1, () -> settlePlacement(level, entity, pos)));
     }
 
     private static void settlePlacement(ServerLevel level, Entity entity, BlockPos pos) {
-        if (level.dimension() != Level.END) {
+        if (!(level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock)) {
             return;
         }
 
-        boolean supported = DragonCrystalBlock.hasValidSupport(level, pos);
-        if (!supported) {
+        if (!DragonCrystalBlock.hasValidSupport(level, pos)) {
             if (entity instanceof ServerPlayer player) {
                 player.sendSystemMessage(Component.translatable("message.sighmonk_bosses.crystal_only_holds"));
             }
-            if (level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
-                level.destroyBlock(pos, true);
-            }
+            level.destroyBlock(pos, true);
             return;
         }
 
-        if (entity instanceof ServerPlayer player
-                && level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
+        if (level.dimension() != Level.END) {
+            return;
+        }
+        if (entity instanceof ServerPlayer player) {
             DragonRitual.handlePlacement(level, player, pos);
-        } else if (level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock) {
-            SighmonkBosses.LOGGER.info("Dragon ritual: the crystal at {} has no player behind it, skipping the feedback",
-                    pos.toShortString());
         }
     }
 
