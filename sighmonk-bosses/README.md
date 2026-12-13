@@ -93,11 +93,14 @@ reborn dragon dies; a server restart clears an interrupted ritual the same way.
 
 ### The fight
 
-- **Boss bar.** The bar is the Fiw Bosses bar of the boss, so its name, colour,
-  overlay and health text come from
-  `config/fiw_bosses/bosses/sighmonk_ender_dragon_reborn.json`. The ritual adds
-  the two things the vanilla dragon bar has and the Fiw bar does not: boss music
-  and the End fog, set on that same bar - the mod does not create a second one.
+- **Boss bar.** The dragon draws its own bar, not the Fiw Bosses one. The client
+  shows the boss display name (which already carries the tier suffix), the health
+  numbers and four segments lined up with the 100 / 75 / 50 / 25 percent phase
+  thresholds, with the active phase's name under the bar. The plain Fiw bar is
+  hidden on the client for this boss only - identified by its name - so exactly
+  one bar is visible during the fight. The bar the Fiw entity still owns keeps
+  the two things the vanilla dragon bar has and the custom bar does not: boss
+  music and the End fog.
 - **Fight start.** Fiw Bosses leaves a freshly spawned boss inert until a player
   interacts with it. The ritual starts the fight the same way a player does, so
   the boss leaves the inert state and its bar becomes visible straight after the
@@ -112,9 +115,10 @@ reborn dragon dies; a server restart clears an interrupted ritual the same way.
 ### The four class phases
 
 The fight is the vanilla dragon extended with four class phases. Fiw Bosses keeps
-ownership of health, the boss bar, protection, loot, variants and death; the mod
-replaces the ability list and the hover movement with an explicit state machine and
-a per-phase attack table. Phase 1 is led by melee, phase 2 by the ranger, phase 3 by
+ownership of health, protection, loot, variants, death and the boss event that
+carries the music and the End fog; the mod replaces the ability list, the hover
+movement and the boss bar with an explicit state machine, a per-phase attack table
+and a phase-aware bar. Phase 1 is led by melee, phase 2 by the ranger, phase 3 by
 the mage and phase 4 by the summoner, but every phase draws at least one attack from
 each of the four classes.
 
@@ -186,8 +190,8 @@ There is no command or keybind. The only configuration is the optional
 ## Known limits
 
 - Placeholder content: the four apocalypse bosses still have no boss bar, phases or
-  custom loot table. The reborn dragon now has phases (see above), but its bar and
-  loot remain Fiw Bosses owned.
+  custom loot table. The reborn dragon now has phases and its own phase bar (see
+  above), but its loot remains Fiw Bosses owned.
 - The dragon phases have only been exercised in a game test that loads the table;
   the fight itself has not been played end to end in a real End arena.
 - No model is bundled. The visual upgrade is Magex's Better Ender Dragon resource

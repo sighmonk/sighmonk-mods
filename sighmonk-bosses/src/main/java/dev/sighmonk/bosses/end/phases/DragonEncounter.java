@@ -1,6 +1,7 @@
 package dev.sighmonk.bosses.end.phases;
 
 import com.mojang.logging.LogUtils;
+import dev.sighmonk.bosses.end.DragonPhasePayload;
 import dev.sighmonk.bosses.end.RebornBossBridge;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -91,6 +93,9 @@ public final class DragonEncounter {
 
         holdGoal(mob);
         updatePhase(mob, table);
+        if (started && level.getGameTime() % 20L == 0L) {
+            syncPhase();
+        }
         if (mob.getTarget() == null) {
             mob.setTarget(nearestPlayer(mob));
         }
@@ -119,6 +124,7 @@ public final class DragonEncounter {
         mob.setTarget(nearestPlayer(mob));
         phase = table.phaseFor(healthFraction(mob));
         primePhase(phase);
+        syncPhase();
         LOGGER.info("Dragon phases: the fight starts in phase '{}' with {}/{} health", phase.id(),
                 Math.round(mob.getHealth()), Math.round(mob.getMaxHealth()));
     }
@@ -219,8 +225,30 @@ public final class DragonEncounter {
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 2, 1.5D, 1.5D, 1.5D, 0.0D);
         DragonAttack.ring(level, center, 4.0D, ParticleTypes.END_ROD, 24);
         DragonAttack.sound(level, center, SoundEvents.ENDER_DRAGON_GROWL, 5.0F, 0.7F);
+        syncPhase();
         LOGGER.info("Dragon phases: phase '{}' at {}/{} health", next.id(), Math.round(mob.getHealth()),
                 Math.round(mob.getMaxHealth()));
+    }
+
+    /** Pushes the current phase and thresholds to every player so the client bar stays in sync. */
+    private void syncPhase() {
+        if (boss == null) {
+            return;
+        }
+        DragonPhaseTable table = DragonPhaseTable.get();
+        if (table == null || table.phases().isEmpty()) {
+            return;
+        }
+        int index = phase == null ? 0 : table.indexOf(phase);
+        List<DragonPhasePayload.Phase> phases = table.phases().stream()
+                .map(spec -> new DragonPhasePayload.Phase(spec.startsAt(), spec.nameKey()))
+                .toList();
+        DragonPhasePayload payload = new DragonPhasePayload(boss.getId(), Math.max(0, index), phases);
+        for (ServerPlayer player : level.players()) {
+            if (player.connection != null) {
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
     }
 
     private void announce(DragonPhaseSpec spec) {
