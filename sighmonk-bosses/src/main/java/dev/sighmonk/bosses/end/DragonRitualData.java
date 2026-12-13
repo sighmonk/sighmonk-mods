@@ -24,7 +24,9 @@ public final class DragonRitualData extends SavedData {
     private int stage = STAGE_NONE;
     private int ticks;
     private int towersSpawned;
+    private int portalX;
     private int portalY = Integer.MIN_VALUE;
+    private int portalZ;
     private int tier = FIRST_TIER;
     private int activeTier = FIRST_TIER;
     private final List<BlockPos> portalBlocks = new ArrayList<>();
@@ -42,7 +44,9 @@ public final class DragonRitualData extends SavedData {
         data.stage = tag.getInt("stage");
         data.ticks = tag.getInt("ticks");
         data.towersSpawned = tag.getInt("towers");
+        data.portalX = tag.getInt("portal_x");
         data.portalY = tag.contains("portal_y") ? tag.getInt("portal_y") : Integer.MIN_VALUE;
+        data.portalZ = tag.getInt("portal_z");
         data.tier = clampTier(tag.getInt("tier"));
         data.activeTier = clampTier(tag.getInt("active_tier"));
         readPositions(tag.getLongArray("portal"), data.portalBlocks);
@@ -56,9 +60,11 @@ public final class DragonRitualData extends SavedData {
         tag.putInt("stage", stage);
         tag.putInt("ticks", ticks);
         tag.putInt("towers", towersSpawned);
+        tag.putInt("portal_x", portalX);
         if (portalY != Integer.MIN_VALUE) {
             tag.putInt("portal_y", portalY);
         }
+        tag.putInt("portal_z", portalZ);
         tag.putInt("tier", tier);
         tag.putInt("active_tier", activeTier);
         tag.putLongArray("portal", encodePositions(portalBlocks));
@@ -66,15 +72,16 @@ public final class DragonRitualData extends SavedData {
         return tag;
     }
 
-    public void beginRitual(int portalY, int tier, List<BlockPos> portal, List<BlockPos> crystals) {
+    public void beginRitual(int portalX, int portalY, int portalZ, int tier, List<BlockPos> crystals) {
         this.active = true;
         this.stage = STAGE_PREPARE;
         this.ticks = 0;
         this.towersSpawned = 0;
+        this.portalX = portalX;
         this.portalY = portalY;
+        this.portalZ = portalZ;
         this.activeTier = clampTier(tier);
         this.portalBlocks.clear();
-        this.portalBlocks.addAll(portal);
         this.crystalBlocks.clear();
         this.crystalBlocks.addAll(crystals);
         setDirty();
@@ -89,9 +96,17 @@ public final class DragonRitualData extends SavedData {
         setDirty();
     }
 
+    public void setPortalBlocks(List<BlockPos> blocks) {
+        portalBlocks.clear();
+        portalBlocks.addAll(blocks);
+        setDirty();
+    }
+
     public void clearPortal() {
         portalBlocks.clear();
+        portalX = 0;
         portalY = Integer.MIN_VALUE;
+        portalZ = 0;
         setDirty();
     }
 
@@ -126,8 +141,16 @@ public final class DragonRitualData extends SavedData {
         setDirty();
     }
 
+    public int getPortalX() {
+        return portalX;
+    }
+
     public int getPortalY() {
         return portalY;
+    }
+
+    public int getPortalZ() {
+        return portalZ;
     }
 
     public int getTier() {

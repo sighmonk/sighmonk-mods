@@ -4,10 +4,15 @@ import dev.sighmonk.bosses.SighmonkBosses;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 public class DragonCrystalItem extends BlockItem {
@@ -18,9 +23,22 @@ public class DragonCrystalItem extends BlockItem {
         this.descriptionKey = "item." + SighmonkBosses.MOD_ID + "." + color.itemId() + ".desc";
     }
 
+    /** Like an end crystal: the block only exists on bedrock or obsidian. */
     @Override
-    protected boolean mustSurvive() {
-        return false;
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos clicked = context.getClickedPos();
+        BlockPos pos = level.getBlockState(clicked).canBeReplaced()
+                ? clicked
+                : clicked.relative(context.getClickedFace());
+        if (!DragonCrystalBlock.hasValidSupport(level, pos)) {
+            if (!level.isClientSide && context.getPlayer() instanceof ServerPlayer player) {
+                player.sendSystemMessage(Component
+                        .translatable("message.sighmonk_bosses.crystal_only_holds"));
+            }
+            return InteractionResult.FAIL;
+        }
+        return super.useOn(context);
     }
 
     @Override
