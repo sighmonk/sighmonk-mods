@@ -51,6 +51,13 @@ arcanist_spellslinger, arcanist_archmage
 
 The command does not use this list; it is reset from whatever Pufferfish reports.
 
+## Skills screen
+
+When Pufferfish's Skills is installed, opening a category for the first time fits the whole
+tree to the window (Pufferfish 0.19.2 otherwise opens at 100% zoom and clips wide trees).
+After that first fit the view is left alone, so manual zoom, pan and point allocation keep
+whatever the player set.
+
 ## Known limits
 
 - Each subcommand needs its mod: `/sighmonk resetTree` fails with a message when
