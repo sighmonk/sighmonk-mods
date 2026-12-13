@@ -3,7 +3,7 @@
   "category": "equipment",
   "pattern": [
     "DSD",
-    "BRB",
+    "BRX",
     "DSD"
   ],
   "key": {
@@ -18,6 +18,9 @@
     },
     "R": {
       "item": "irons_spellbooks:ruined_book"
+    },
+    "X": {
+      "item": "irons_spellbooks:ice_rune"
     }
   },
   "result": {

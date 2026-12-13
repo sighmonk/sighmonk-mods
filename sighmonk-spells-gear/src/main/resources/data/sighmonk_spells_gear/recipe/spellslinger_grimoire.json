@@ -3,7 +3,7 @@
   "category": "equipment",
   "pattern": [
     "DSD",
-    "BRB",
+    "BRX",
     "DSD"
   ],
   "key": {
@@ -14,10 +14,13 @@
       "item": "irons_spellbooks:arcane_essence"
     },
     "B": {
-      "item": "irons_spellbooks:ender_rune"
+      "item": "irons_spellbooks:blood_rune"
     },
     "R": {
       "item": "irons_spellbooks:ruined_book"
+    },
+    "X": {
+      "item": "irons_spellbooks:ender_rune"
     }
   },
   "result": {
