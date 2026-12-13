@@ -14,9 +14,14 @@ public final class SighmonkAdvancements {
 
     public SighmonkAdvancements(IEventBus modEventBus, ModContainer modContainer) {
         AdvancementConfig.load();
+        ModStats.register(modEventBus);
         modEventBus.addListener(AdvancementNetwork::register);
         NeoForge.EVENT_BUS.addListener(AdvancementChatHandler::onAdvancementEarned);
         NeoForge.EVENT_BUS.addListener(AdvancementCommand::register);
+        NeoForge.EVENT_BUS.addListener(AdvancementCounter::onAdvancementEarned);
+        NeoForge.EVENT_BUS.addListener(AdvancementCounter::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(AdvancementCounter::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(AdvancementCounter::onServerTick);
         LOGGER.info("Sighmonk Advancements loaded");
     }
 }
