@@ -25,6 +25,14 @@ public final class ModStats {
             CUSTOM_STATS.register("advancements",
                     () -> ResourceLocation.fromNamespaceAndPath(SighmonkAdvancements.MOD_ID, "advancements"));
 
+    /**
+     * Advancements earned since the last claim of the repeatable quest, capped at one block of 25.
+     * The repeatable hunter quest reads this one, so its card always shows {@code n / 25}.
+     */
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> CYCLE =
+            CUSTOM_STATS.register("advancement_cycle",
+                    () -> ResourceLocation.fromNamespaceAndPath(SighmonkAdvancements.MOD_ID, "advancement_cycle"));
+
     private ModStats() {
     }
 
