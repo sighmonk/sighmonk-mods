@@ -5,6 +5,7 @@ package dev.sighmonk.advancements.client;
 
 import dev.sighmonk.advancements.AdvancementClickHelper;
 import dev.sighmonk.advancements.AdvancementConfig;
+import dev.sighmonk.advancements.SighmonkAdvancements;
 import dev.sighmonk.advancements.mixin.AdvancementTabAccessor;
 import dev.sighmonk.advancements.mixin.AdvancementsScreenAccessor;
 import dev.sighmonk.advancements.mixin.ClientAdvancementsAccessor;
@@ -18,6 +19,7 @@ import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -70,20 +72,22 @@ public final class AdvancementNavigator {
         }
 
         ClientAdvancements advancements = minecraft.player.connection.getAdvancements();
-        if (advancements.get(id) == null) {
-            return true;
-        }
 
         clearPending();
-        minecraft.setScreen(new AdvancementsScreen(advancements));
+        minecraft.setScreen(openScreen(advancements));
 
-        // Another mod may have swapped the screen for its own (Advancements Reloaded does), so
-        // focus whatever the game actually opened, not the object we just built.
+        // Another mod may still swap the screen for its own, so focus whatever the game
+        // actually opened, not the object we just built.
         Screen screen = minecraft.screen;
         if (screen != null) {
             focus(screen, advancements, id);
         }
         return true;
+    }
+
+    private static Screen openScreen(ClientAdvancements advancements) {
+        Screen reloaded = ReloadedCompat.createScreen(advancements);
+        return reloaded != null ? reloaded : new AdvancementsScreen(advancements);
     }
 
     public static void recordEarned(ResourceLocation id) {
@@ -154,11 +158,13 @@ public final class AdvancementNavigator {
     private static void focus(Screen screen, ClientAdvancements advancements, ResourceLocation id) {
         AdvancementHolder holder = advancements.get(id);
         if (holder == null) {
+            focusUnknown(advancements, id);
             return;
         }
 
         AdvancementNode node = advancements.getTree().get(holder.id());
         if (node == null) {
+            focusUnknown(advancements, id);
             return;
         }
 
@@ -174,16 +180,34 @@ public final class AdvancementNavigator {
         startFlash(advancements, holder, node);
     }
 
-    private static AdvancementHolder findTab(ClientAdvancements advancements, ResourceLocation id,
-                                             AdvancementHolder advancement) {
-        String path = id.getPath();
-        String rootPath = (path.contains("/") ? path.substring(0, path.indexOf('/')) : path) + "/root";
-        AdvancementHolder tab = advancements.get(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), rootPath));
-        if (tab != null) {
-            return tab;
+    /**
+     * The client does not know the clicked advancement (for example another player's advancement
+     * from a datapack this client lacks). Open the matching tab if one exists, but never scroll
+     * to or select a node that is not there.
+     */
+    private static void focusUnknown(ClientAdvancements advancements, ResourceLocation id) {
+        AdvancementHolder tab = findRootTab(advancements, id);
+        if (tab == null) {
+            SighmonkAdvancements.LOGGER.debug("Cannot open advancement {}: this client knows neither it nor its tab",
+                    id);
+            return;
         }
 
-        tab = advancements.get(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "root"));
+        advancements.setSelectedTab(tab, true);
+        SighmonkAdvancements.LOGGER.debug("Advancement {} is unknown to this client; opened its tab without a selection",
+                id);
+
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            minecraft.player.displayClientMessage(
+                    Component.translatableWithFallback("sighmonk_advancements.hidden_advancement",
+                            "This advancement is not visible to you"), true);
+        }
+    }
+
+    private static AdvancementHolder findTab(ClientAdvancements advancements, ResourceLocation id,
+                                             AdvancementHolder advancement) {
+        AdvancementHolder tab = findRootTab(advancements, id);
         if (tab != null) {
             return tab;
         }
@@ -199,6 +223,17 @@ public final class AdvancementNavigator {
         }
 
         return tab == null ? advancement : tab;
+    }
+
+    /** The tab root is <namespace>:<first path segment>/root, falling back to <namespace>:root. */
+    private static AdvancementHolder findRootTab(ClientAdvancements advancements, ResourceLocation id) {
+        String path = id.getPath();
+        String rootPath = (path.contains("/") ? path.substring(0, path.indexOf('/')) : path) + "/root";
+        AdvancementHolder tab = advancements.get(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), rootPath));
+        if (tab != null) {
+            return tab;
+        }
+        return advancements.get(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "root"));
     }
 
     private static void scrollTo(AdvancementsScreen screen, AdvancementNode node) {
