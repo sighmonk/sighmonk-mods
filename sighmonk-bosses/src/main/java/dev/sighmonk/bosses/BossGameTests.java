@@ -3,15 +3,19 @@ package dev.sighmonk.bosses;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.sighmonk.bosses.end.DragonCrystalBlock;
+import dev.sighmonk.bosses.end.RitualAnchors;
 import dev.sighmonk.bosses.end.phases.DragonAttackSpec;
 import dev.sighmonk.bosses.end.phases.DragonAttackType;
 import dev.sighmonk.bosses.end.phases.DragonPhaseSpec;
 import dev.sighmonk.bosses.end.phases.DragonPhaseTable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -121,6 +125,44 @@ public final class BossGameTests {
         helper.assertTrue(table.phaseFor(0.7D).id().equals("ranger"), "70% health is not the ranger phase");
         helper.assertTrue(table.phaseFor(0.4D).id().equals("mage"), "40% health is not the mage phase");
         helper.assertTrue(table.phaseFor(0.1D).id().equals("summoner"), "10% health is not the summoner phase");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void dragonCrystalsOnlyHoldOnBedrockAndObsidian(GameTestHelper helper) {
+        BlockPos support = new BlockPos(1, 1, 1);
+        BlockPos slot = support.above();
+
+        helper.setBlock(support, Blocks.OBSIDIAN);
+        helper.assertTrue(DragonCrystalBlock.hasValidSupport(helper.getLevel(), slot),
+                "an obsidian block does not hold a dragon crystal");
+
+        helper.setBlock(support, Blocks.BEDROCK);
+        helper.assertTrue(DragonCrystalBlock.hasValidSupport(helper.getLevel(), slot),
+                "a bedrock block does not hold a dragon crystal");
+
+        helper.setBlock(support, Blocks.STONE);
+        helper.assertTrue(!DragonCrystalBlock.hasValidSupport(helper.getLevel(), slot),
+                "a stone block holds a dragon crystal");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void ritualArenaIsCentredOnThePortal(GameTestHelper helper) {
+        RitualAnchors.Portal portal = new RitualAnchors.Portal(1, 60, 1);
+
+        helper.assertTrue(RitualAnchors.inArena(new BlockPos(1, 60, 1), portal),
+                "the portal itself is outside the arena");
+        helper.assertTrue(RitualAnchors.inArena(new BlockPos(17, 60, 1), portal),
+                "16 blocks east of the portal is outside the arena");
+        helper.assertTrue(!RitualAnchors.inArena(new BlockPos(18, 60, 1), portal),
+                "17 blocks east of the portal is inside the arena");
+        helper.assertTrue(!RitualAnchors.inArena(new BlockPos(1 + 12, 60, 1 + 12), portal),
+                "a corner beyond the 16 block radius is inside the arena");
+        helper.assertTrue(RitualAnchors.inArena(new BlockPos(1, 60 + RitualAnchors.ABOVE, 1), portal),
+                "the top of the arena is outside");
+        helper.assertTrue(!RitualAnchors.inArena(new BlockPos(1, 60 + RitualAnchors.ABOVE + 1, 1), portal),
+                "above the arena is inside");
         helper.succeed();
     }
 

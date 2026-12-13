@@ -49,41 +49,47 @@ tinted with the boss's two spawn-egg colours.
 | `sighmonk_bosses:dragon_crystal_blue` | blue |
 | `sighmonk_bosses:dragon_crystal_purple` | purple |
 
-All four are EPIC, fire resistant, place like any block and have no collision.
-Outside the End they hold anywhere; in the End they only hold on bedrock or
-obsidian. A block entity renders the vanilla end crystal model tinted in its
-colour, with a beam, rising dust and an end rod particle. When the ritual points
-the crystal at a block, the block draws the vanilla end crystal beam towards it
-in the crystal's colour instead of the idle column, so no end crystal entity is
-spawned for the anchors.
+All four are EPIC, fire resistant and have no collision. Like an end crystal, they
+only hold on bedrock or obsidian, in every dimension: aiming at any other block
+shows a chat message instead of placing the crystal. A block entity renders the
+vanilla end crystal model tinted in its colour, with a beam, rising dust and an
+end rod particle. When the ritual points the crystal at a block, the block draws
+the vanilla end crystal beam towards it in the crystal's colour instead of the
+idle column, so no end crystal entity is spawned for the anchors.
 
-The ritual runs only in the End, only on the exit portal at `x=0, z=0`. Place one
-crystal of each colour on a ritual anchor: bedrock or obsidian within 12 blocks of
-the portal, from 4 blocks below it to 10 blocks above it. The four Better End
-Island pedestals qualify.
+The ritual runs only in the End. Its arena is the 16 block radius around the exit
+portal, centred on the portal blocks the world actually has - Better End Island
+does not keep the portal at `x=0, z=0`. Place one crystal of each colour on bedrock
+or obsidian inside that arena, then stand within 16 blocks of the portal. The
+ritual starts on its own once the fourth colour is in place and a player is near
+the portal, and only when no dragon is alive: neither the vanilla Ender Dragon nor
+the Ender Dragon Reborn.
 
 The sequence follows the vanilla respawn, in the order a player sees it.
 
-1. **Start.** The exit portal closes and every anchor crystal points its beam at
-   the spawn point at `0, 128, 0`, the same first step as vanilla.
+1. **Start.** The exit portal stays open and every crystal points its beam at the
+   spawn point at `0, 128, 0`, the same first step as vanilla.
 2. **Prepare.** Five seconds of dragon growls over the portal, at the vanilla
    ticks (0, 50, 51, 52 and the last five ticks).
-3. **Pillars.** One obsidian spike every two seconds: the anchor beams swing to
-   the spike, then the spike bursts - the blocks around it are cleared and it
-   explodes - and only then does the vanilla end spike feature rebuild the
-   pillar with its invulnerable crystal on top. Burst first, crystal second, so
-   the towers read exactly like the vanilla respawn.
+3. **Pillars.** One obsidian spike every two seconds: the four crystals swing
+   their beams to the spike, then the spike bursts - the blocks around it are
+   cleared and it explodes - and only then does the vanilla end spike feature
+   rebuild the pillar with its invulnerable crystal on top. Burst first, crystal
+   second, so the towers read exactly like the vanilla respawn.
 4. **Summon.** The beams turn to the spawn point and hold there for five seconds,
    then `sighmonk_ender_dragon_reborn` forms where they meet and the fight
-   starts. The four placed crystals are consumed, the spike crystals become
-   vulnerable again, everyone within 64 blocks of the spawn gets the vanilla
-   `end/respawn_dragon` advancement, and the ritual state is cleared.
+   starts. Only now does the exit portal close, the four placed crystals are
+   consumed, the spike crystals become vulnerable again, everyone within 64 blocks
+   of the spawn gets the vanilla `end/respawn_dragon` advancement, and the ritual
+   state is cleared.
 
 The ritual is refused, with a chat message and no crystal consumed, when a ritual
-is already running, a reborn boss is alive or dying, the vanilla dragon has not
-been defeated yet, four crystals of all colours do not sit on the four anchors, or
-the exit portal cannot be found. Breaking a placed crystal aborts the ritual: the
-portal reopens and the crystals the ritual spawned on the spikes are removed.
+is already running, a dragon is alive, four crystals of all colours do not stand in
+the arena, no player is within 16 blocks of the portal, or the exit portal cannot
+be found. Breaking a placed crystal aborts the ritual: the beams go dark, the spike
+crystals become vulnerable again and the remaining placed crystals stay where they
+are, so the broken one can simply be replaced. The portal only reopens when the
+reborn dragon dies; a server restart clears an interrupted ritual the same way.
 
 ### The fight
 
@@ -95,7 +101,7 @@ portal reopens and the crystals the ritual spawned on the spikes are removed.
 - **Fight start.** Fiw Bosses leaves a freshly spawned boss inert until a player
   interacts with it. The ritual starts the fight the same way a player does, so
   the boss leaves the inert state and its bar becomes visible straight after the
-  ritual. Without a player within 64 blocks the boss stays idle.
+  ritual. Without a player within 96 blocks the boss stays idle.
 - **Death.** On death the dragon plays a 200 tick sequence that mirrors vanilla
   `EnderDragon.tickDeath`: the vanilla dragon death sound, a rising trail from the
   death position at the vanilla 0.1 blocks per tick, and the vanilla explosion
