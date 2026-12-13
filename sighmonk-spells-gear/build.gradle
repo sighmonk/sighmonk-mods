@@ -177,3 +177,38 @@ tasks.register('cleanGameTestWorld') {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     dependsOn 'cleanGameTestWorld'
 }
+
+tasks.register('verifyGrimoireRecipes') {
+    description = 'Verifies the eight grimoire recipes stay pairwise distinct and well-formed.'
+    def recipeDir = layout.projectDirectory.dir('src/main/resources/data/sighmonk_spells_gear/recipe')
+    inputs.dir(recipeDir)
+    doLast {
+        def slurper = new groovy.json.JsonSlurper()
+        def files = recipeDir.asFile.listFiles().findAll { it.name.endsWith('_grimoire.json') }.sort()
+        if (files.size() != 8) {
+            throw new GradleException("Expected 8 grimoire recipes, found ${files.size()}: ${files*.name}")
+        }
+        def signatures = [:]
+        files.each { file ->
+            def recipe = slurper.parse(file)
+            if (recipe.type != 'minecraft:crafting_shaped') {
+                throw new GradleException("${file.name} must be a minecraft:crafting_shaped recipe")
+            }
+            if (recipe.category != 'equipment') {
+                throw new GradleException("${file.name} must keep category 'equipment'")
+            }
+            def key = recipe.key as Map
+            def grid = recipe.pattern.collect { row ->
+                row.toList().collect { key[it].item }.join(',')
+            }.join('/')
+            if (signatures.containsKey(grid)) {
+                throw new GradleException("${file.name} and ${signatures[grid]} produce the same grid: ${grid}")
+            }
+            signatures[grid] = file.name
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'verifyGrimoireRecipes'
+}
