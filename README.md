@@ -9,7 +9,7 @@ mod, one README per mod.
 | ------ | ------ | ------- | ------- |
 | [sighmonk-core](./sighmonk-core/README.md) | `sighmonk_core` | 0.2.1 | Shared gameplay glue and the `/sighmonk` admin commands. |
 | [sighmonk-summons](./sighmonk-summons/README.md) | `sighmonk_summons` | 0.15.1 | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a summon cap. |
-| [sighmonk-spells-gear](./sighmonk-spells-gear/README.md) | `sighmonk_spells_gear` | 1.0.0 | Nine summon and ranged-weapon spells, per-spell skill upgrades and skill-node unlocks, plus eight signature class grimoires. |
+| [sighmonk-spells-gear](./sighmonk-spells-gear/README.md) | `sighmonk_spells_gear` | 1.1.0 | Nine summon and ranged-weapon spells, per-spell skill upgrades and skill-node unlocks, plus eight craftable signature class grimoires. |
 | [sighmonk-bosses](./sighmonk-bosses/README.md) | `sighmonk_bosses` | 1.0.0 | Four apocalypse bosses, four Dragon Crystal blocks and the ritual that summons the Ender Dragon Reborn. |
 | [sighmonk-tokens](./sighmonk-tokens/README.md) | `sighmonk_tokens` | 0.3.2 | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one tree. |
 | [sighmonk-advancements](./sighmonk-advancements/README.md) | `sighmonk_advancements` | 0.1.2 | Clickable advancement announcements and a screen that focuses the last earned advancement. |
