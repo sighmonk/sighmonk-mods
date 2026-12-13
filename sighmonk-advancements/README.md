@@ -15,9 +15,12 @@ they looked at last.
 - Advancements that would only show a toast get a local chat line, so they are clickable
   too.
 - Hidden advancements and recipe advancements stay out of chat.
-- Works with **Advancements Reloaded**: that mod swaps the vanilla screen for its own, and this
-  mod focuses the screen that actually opened, using the Reloaded API through reflection. A
-  screen it does not know still opens, with the tab and the flash but without the scroll.
+- Works with **Advancements Reloaded**: when that mod is installed the click opens Reloaded's own
+  screen, built by reflection so the layout matches the rest of the game, and focuses it through
+  the Reloaded API. Without Reloaded the vanilla screen opens and focuses the same way.
+- An announcement for an advancement this client does not know — for example another player's
+  advancement from a datapack this client lacks — opens the matching tab and shows a short
+  "not visible to you" hint instead of scrolling to a node that is not there.
 
 ## Config
 
@@ -52,8 +55,8 @@ server-side-only install does nothing visible.
 - Screens that replace the advancements UI without implementing `ClientAdvancements.Listener`
   cannot be focused; the click then only opens them.
 - Advancements Reloaded is reached by reflection on purpose, so no mixin or hard dependency on
-  it: if a future release renames those methods the mod logs a warning and opens the screen
-  without focus instead of crashing.
+  it: if a future release renames its class, constructor or methods the mod logs a warning and
+  opens the vanilla screen without focus instead of crashing.
 
 ## Install
 
