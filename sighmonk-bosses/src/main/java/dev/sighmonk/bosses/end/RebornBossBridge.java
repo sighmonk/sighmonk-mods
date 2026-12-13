@@ -19,7 +19,7 @@ public final class RebornBossBridge {
     private static final String BOSS_CLASS = "com.fiw.fiw_bosses.entity.BossEntity";
     private static final String BAR_FIELD = "bossBar";
     private static final String FALLBACK_NAME = "ender dragon reborn";
-    private static final double FIGHT_START_RADIUS = 64.0D;
+    private static final double FIGHT_START_RADIUS = 96.0D;
     private static final Method GET_BOSS_ID = lookup("getBossId");
     private static final Method GET_VARIANT = lookup("getVariant");
     private static final Field BOSS_BAR = lookupBar();
