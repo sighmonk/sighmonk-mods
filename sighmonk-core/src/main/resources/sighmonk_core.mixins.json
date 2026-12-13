@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sighmonk.core.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SkillsScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
