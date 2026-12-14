@@ -72,7 +72,10 @@ as part of `modrinth`. Only the `modrinth` task needs `VERSION_CREATE`;
 The upload always sends `1.21.1`, `NeoForge` and the `Client`/`Server`
 environment tags that CurseForge has required since 2026-07-15. A mod that needs
 one side only sets `publish_environment=client` or `publish_environment=server`
-in its `gradle.properties`; the default is `both`.
+in its `gradle.properties`; the default is `both`. Modrinth gets the same value
+as the version environment (`client_only`, `server_only`, `client_and_server`),
+which is where Modrinth stores it; the project page shows it once a version
+carries one.
 
 ## Adding a module
 
