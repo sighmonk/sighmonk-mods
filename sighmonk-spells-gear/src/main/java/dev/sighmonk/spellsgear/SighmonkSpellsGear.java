@@ -56,7 +56,8 @@ public final class SighmonkSpellsGear {
                     .icon(() -> new ItemStack(ModItems.FIGHTER_GRIMOIRE.get()))
                     .displayItems((parameters, output) ->
                             ModItems.BOOKS.forEach(book -> output.accept(book.get())))
-                    .withTabsAfter(CreativeModeTabs.COMBAT)
+                    // The last vanilla tab comes before this one, so the tab lands on a later page.
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
                     .build());
 
     public static final DeferredHolder<AbstractSpell, CastleSpell> CASTLE =
