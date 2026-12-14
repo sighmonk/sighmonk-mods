@@ -1,0 +1,275 @@
+// Publishes this module to Modrinth and CurseForge.
+//
+// Applied at the end of every module build. Storefront metadata comes from the
+// module itself: gradle.properties (ids, name, version),
+// src/main/templates/META-INF/neoforge.mods.toml (declared dependencies) and
+// README.md (project body). Tokens are read from the environment only, so the
+// tasks fail loudly instead of publishing nothing when they are missing.
+
+// The CurseForge task type is loaded through the applied plugin's classloader:
+// a script attached with `apply from` cannot name plugin classes directly.
+def curseforgeTaskType = Class.forName(
+        'net.darkhax.curseforgegradle.TaskPublishCurseForge', true,
+        project.plugins.findPlugin('net.darkhax.curseforgegradle').class.classLoader)
+
+// Modrinth project ids and CurseForge slugs of the mods our metadata may
+// reference. A mod that exists on only one storefront is left out of the other
+// storefront's dependency list.
+def dependencyIds = [
+        irons_spellbooks  : [modrinth: 's4OWxYQQ', curseforge: 'irons-spells-n-spellbooks'],
+        curios            : [modrinth: 'vvuO3ImH', curseforge: 'curios'],
+        puffish_skills    : [modrinth: 'hqQqvaa4', curseforge: 'puffish-skills'],
+        geckolib          : [modrinth: '8BmcQJ2H', curseforge: 'geckolib'],
+        irons_artifice    : [modrinth: 'yOy4oSzi', curseforge: 'irons-artifice'],
+        apothic_attributes: [modrinth: 'DGaH8Rh0', curseforge: 'apothic-attributes'],
+        summon_guard      : [curseforge: 'summon-guard-irons-spells-addon']
+]
+
+// The loader and the game itself are tag context, not relations.
+def impliedDependencies = ['neoforge', 'minecraft']
+
+def modulePath = projectDir.name
+def modrinthSlug = (findProperty('modrinth_slug') ?: '').toString()
+def curseforgeProjectId = (findProperty('curseforge_project_id') ?: '').toString()
+def publishEnvironment = (findProperty('publish_environment') ?: 'both').toString()
+def modrinthToken = providers.environmentVariable('MODRINTH_TOKEN')
+def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+
+def git = { List<String> args ->
+    def result = providers.exec {
+        workingDir = rootProject.projectDir
+        commandLine(['git'] + args)
+        ignoreExitValue = true
+    }
+    result.result.get().exitValue == 0 ? result.standardOutput.asText.get().trim() : ''
+}
+
+// Commits that touched this module since the previous release tag, which is the
+// point players care about; the GitHub release keeps the full list.
+def releaseChangelog = { ->
+    def head = git(['rev-parse', 'HEAD'])
+    def tags = git(['tag', '--list', 'v*', '--sort=-v:refname']).readLines().findAll { it }
+    def previous = tags.find { git(['rev-parse', '--verify', "${it}^{commit}"]) != head }
+    def range = previous ? "${previous}..HEAD" : 'HEAD'
+    def commits = git(['log', '--no-merges', '--pretty=format:- %s', range, '--', modulePath])
+            .readLines().findAll { it }
+    if (commits.isEmpty()) {
+        return "No ${project.name} changes in this release."
+    }
+    def notes = commits.join('\n')
+    def releaseVersion = rootProject.findProperty('release_version')?.toString()
+    if (releaseVersion) {
+        notes += "\n\nFull release notes: https://github.com/sighmonk/sighmonk-mods/releases/tag/v${releaseVersion}"
+    }
+    notes
+}
+
+// Relation type and target of every mod this module declares in its metadata.
+def declaredRelations = { ->
+    def toml = file('src/main/templates/META-INF/neoforge.mods.toml')
+    if (!toml.isFile()) {
+        return []
+    }
+    toml.text.split(/\[\[dependencies\./).drop(1).collect { String block ->
+        def modId = (block =~ /modId\s*=\s*"([^"]+)"/)
+        def type = (block =~ /(?:^|\s)type\s*=\s*"([^"]+)"/)
+        [modId: modId.find() ? modId.group(1) : null,
+         type : type.find() ? type.group(1) : 'required']
+    }.findAll { it.modId && !impliedDependencies.contains(it.modId) }
+}
+
+// The store page drops the developer build section the README keeps for the repo
+// and resolves the README's relative links against the repository.
+def storeBody = { ->
+    def readme = file('README.md')
+    if (!readme.isFile()) {
+        return null
+    }
+    def repoBase = 'https://github.com/sighmonk/sighmonk-mods/blob/main'
+    readme.text
+            .replaceAll(/(?ms)^## Build\s*$.*?(?=^## |\z)/, '')
+            .replaceAll(/\]\(\.\.\/([^)#]+)\)/) { all, path -> "](${repoBase}/${path})" }
+            .replaceAll(/\]\(\.\/([^)#]+)\)/) { all, path -> "](${repoBase}/${modulePath}/${path})" }
+            .trim()
+}
+
+def httpGet = { String url, String apiKey ->
+    def builder = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).GET()
+    if (apiKey) {
+        builder.header('x-api-key', apiKey)
+    }
+    java.net.http.HttpClient.newBuilder()
+            .connectTimeout(java.time.Duration.ofSeconds(20))
+            .build()
+            .send(builder.build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+}
+
+def alreadyOnModrinth = { String slug, String versionNumber ->
+    try {
+        def response = httpGet("https://api.modrinth.com/v2/project/${slug}/version", null)
+        response.statusCode() == 200 && new groovy.json.JsonSlurper().parseText(response.body())
+                .any { it.version_number == versionNumber }
+    } catch (Exception ignored) {
+        false
+    }
+}
+
+def alreadyOnCurseforge = { String projectId, String fileName ->
+    def apiKey = curseforgeToken.getOrNull()
+    if (!apiKey) {
+        return false
+    }
+    try {
+        def response = httpGet("https://api.curseforge.com/v1/projects/${projectId}/files?pageSize=50", apiKey)
+        response.statusCode() == 200 && new groovy.json.JsonSlurper().parseText(response.body())
+                .data.any { it.fileName == fileName }
+    } catch (Exception ignored) {
+        false
+    }
+}
+
+afterEvaluate {
+    def jarFile = tasks.named('jar').flatMap { it.archiveFile }
+    def relations = declaredRelations()
+    def changelogProvider = providers.provider { releaseChangelog() }
+
+    modrinth {
+        token = modrinthToken.orElse('')
+        projectId = modrinthSlug
+        versionNumber = mod_version.toString()
+        versionName = "${mod_name} ${mod_version}"
+        changelog = changelogProvider
+        versionType = 'release'
+        gameVersions = [minecraft_version.toString()]
+        loaders = ['neoforge']
+        // ModDevGradle is not one of the loaders Minotaur can detect versions from.
+        detectLoaders = false
+        failSilently = false
+        uploadFile = jarFile
+        syncBodyFrom = storeBody()
+
+        dependencies {
+            relations.each { relation ->
+                def target = dependencyIds[relation.modId]?.modrinth
+                if (!target) {
+                    logger.info("${project.name}: ${relation.modId} has no Modrinth page, relation skipped.")
+                    return
+                }
+                switch (relation.type) {
+                    case 'optional':
+                        optional.project(target)
+                        break
+                    case 'discouraged':
+                        incompatible.project(target)
+                        break
+                    case 'embedded':
+                        embedded.project(target)
+                        break
+                    default:
+                        required.project(target)
+                }
+            }
+        }
+    }
+
+    def requireModrinth = tasks.register('checkModrinthCredentials') {
+        group = 'publishing'
+        description = 'Fails when the Modrinth slug or token is missing.'
+        doLast {
+            if (!modrinthSlug) {
+                throw new GradleException("modrinth_slug is not set in ${modulePath}/gradle.properties.")
+            }
+            if (!modrinthToken.isPresent()) {
+                throw new GradleException('MODRINTH_TOKEN is not set; export a personal access token before publishing.')
+            }
+        }
+    }
+
+    tasks.named('modrinthSyncBody') {
+        onlyIf {
+            // The project body is nice to have; checkModrinthCredentials reports a missing token.
+            modrinthToken.isPresent()
+        }
+    }
+
+    tasks.named('modrinth') {
+        dependsOn requireModrinth
+        dependsOn 'modrinthSyncBody'
+        onlyIf {
+            def exists = alreadyOnModrinth(modrinthSlug, mod_version.toString())
+            if (exists) {
+                logger.lifecycle("${project.name} ${mod_version} is already on Modrinth, skipping the upload.")
+            }
+            !exists
+        }
+    }
+
+    def requireCurseforge = tasks.register('checkCurseforgeCredentials') {
+        group = 'publishing'
+        description = 'Fails when the CurseForge project id or token is missing.'
+        doLast {
+            if (!curseforgeProjectId) {
+                throw new GradleException("curseforge_project_id is not set in ${modulePath}/gradle.properties; " +
+                        'create the project on CurseForge and paste its numeric id.')
+            }
+            if (!curseforgeToken.isPresent()) {
+                throw new GradleException('CURSEFORGE_TOKEN is not set; export an API key before publishing.')
+            }
+        }
+    }
+
+    tasks.register('curseforge', curseforgeTaskType) {
+        group = 'publishing'
+        description = 'Uploads this module to CurseForge.'
+        dependsOn requireCurseforge
+        apiToken = curseforgeToken.getOrElse('')
+        disableVersionDetection()
+
+        def artifact = upload(curseforgeProjectId ?: '0', jarFile)
+        artifact.displayName = "${mod_name} ${mod_version}"
+        artifact.changelog = changelogProvider.get()
+        artifact.changelogType = 'markdown'
+        artifact.releaseType = 'release'
+        artifact.addGameVersion(minecraft_version.toString())
+        artifact.addModLoader('NeoForge')
+        artifact.addJavaVersion('Java 21')
+        switch (publishEnvironment) {
+            case 'client':
+                artifact.addEnvironment('Client')
+                break
+            case 'server':
+                artifact.addEnvironment('Server')
+                break
+            default:
+                artifact.addEnvironment('Client', 'Server')
+        }
+        relations.each { relation ->
+            def target = dependencyIds[relation.modId]?.curseforge
+            if (!target) {
+                logger.info("${project.name}: ${relation.modId} has no CurseForge page, relation skipped.")
+                return
+            }
+            switch (relation.type) {
+                case 'optional':
+                    artifact.addOptional(target)
+                    break
+                case 'discouraged':
+                    artifact.addIncompatibility(target)
+                    break
+                case 'embedded':
+                    artifact.addEmbedded(target)
+                    break
+                default:
+                    artifact.addRequirement(target)
+            }
+        }
+
+        onlyIf {
+            def exists = alreadyOnCurseforge(curseforgeProjectId, jarFile.get().asFile.name)
+            if (exists) {
+                logger.lifecycle("${project.name} ${mod_version} is already on CurseForge, skipping the upload.")
+            }
+            !exists
+        }
+    }
+}

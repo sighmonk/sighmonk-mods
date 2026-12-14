@@ -6,7 +6,9 @@ Sighmonk RPG modpack. One module per mod; the modpack itself lives in
 
 ## Pins
 
-- Minecraft 1.21.1, NeoForge 21.1.268, Java 21
+- Minecraft 1.21.1, NeoForge 21.1.268, Java 21 bytecode
+- Gradle runs on a Java 25 JVM: CurseForgeGradle 1.3.33 is compiled for 25. The
+  `java.toolchain` in the root build stays on 21, so the mods still target 21
 - ModDevGradle 2.0.149, Gradle wrapper 9.2.1
 - Shared versions in `gradle.properties`, per-mod metadata in `<module>/gradle.properties`
 
@@ -39,10 +41,14 @@ sighmonk-core/
 .\gradlew.bat :sighmonk-core:build
 .\gradlew.bat :sighmonk-core:runClient
 .\gradlew.bat :sighmonk-core:runData
+.\gradlew.bat :sighmonk-core:modrinth
+.\gradlew.bat :sighmonk-core:curseforge
 .\gradlew.bat build
 ```
 
-The built jar lands in `<module>/build/libs/<mod_id>-<version>.jar`.
+The built jar lands in `<module>/build/libs/<mod_id>-<version>.jar`. The publish
+tasks need `MODRINTH_TOKEN` / `CURSEFORGE_TOKEN` in the environment; see
+[docs/publishing.md](./docs/publishing.md).
 
 ## Adding a module
 
@@ -55,6 +61,11 @@ The built jar lands in `<module>/build/libs/<mod_id>-<version>.jar`.
 
 Do not add a module for something a datapack or Pufferfish Skills tree can express.
 
+Give every module a `modrinth_slug` in its `gradle.properties` and add it to the
+`publish` matrix in `.github/workflows/release.yml`; `curseforge_project_id`
+follows once the CurseForge page exists. Details in
+[docs/publishing.md](./docs/publishing.md).
+
 ## Rules
 
 - The mod must not assume the other repos exist at build time. Every dependency is
@@ -64,7 +75,11 @@ Do not add a module for something a datapack or Pufferfish Skills tree can expre
 - Client-only code goes behind `@Mod(dist = Dist.CLIENT)` or a client source set,
   never in the common class.
 - Bump `mod_version` in `<module>/gradle.properties` for every build you hand to a
-  player; the pack pins exact versions.
+  player; the pack pins exact versions. A published version number cannot be
+  reused, so the bump is also what makes a storefront upload possible.
+- A dependency added to `neoforge.mods.toml` needs its Modrinth project id and
+  CurseForge slug in `gradle/publish.gradle`, or the storefront relation is
+  skipped.
 - Item rarity comes from [docs/item-tiers.md](./docs/item-tiers.md) and lives as a
   constant next to the registration call. Never set a name colour with a `§` code,
   and add a new item to that page in the same pull request.

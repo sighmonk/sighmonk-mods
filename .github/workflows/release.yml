@@ -15,13 +15,15 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.check.outputs.exists == 'false' }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -79,3 +81,60 @@ jobs:
       - name: Already released
         if: steps.check.outputs.exists == 'true'
         run: echo "v${{ steps.version.outputs.version }} already exists, nothing to do."
+
+  publish:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - sighmonk-core
+          - sighmonk-summons
+          - sighmonk-spells-gear
+          - sighmonk-bosses
+          - sighmonk-tokens
+          - sighmonk-advancements
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The per-module changelog is built from the commits since the previous tag.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            sighmonk-core/libs
+            sighmonk-summons/libs
+            sighmonk-spells-gear/libs
+            sighmonk-bosses/libs
+            sighmonk-tokens/libs
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells-gear/build.gradle', 'sighmonk-bosses/build.gradle', 'sighmonk-tokens/build.gradle') }}
+
+      - name: Check publishing secrets
+        if: env.MODRINTH_TOKEN == '' && env.CURSEFORGE_TOKEN == ''
+        run: echo "::warning::Neither MODRINTH_TOKEN nor CURSEFORGE_TOKEN is set; this release only went to GitHub Releases."
+
+      - name: Build
+        run: ./gradlew :${{ matrix.module }}:build --console=plain
+
+      - name: Publish to Modrinth
+        if: env.MODRINTH_TOKEN != ''
+        run: ./gradlew :${{ matrix.module }}:modrinth --console=plain
+
+      - name: Publish to CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        run: ./gradlew :${{ matrix.module }}:curseforge --console=plain

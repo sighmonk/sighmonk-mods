@@ -93,11 +93,13 @@ carries a `§` code and no new item invents a colour.
 
 - the version is `release_version` from the root `gradle.properties`,
 - the tag is `v<release_version>` and every module jar is attached,
+- every module is then uploaded to Modrinth and CurseForge from the same tag,
 - an existing tag is skipped, so ordinary pushes to `main` stay green.
 
 To cut a release, bump `mod_version` in the changed module and `release_version`
 in the root `gradle.properties`, then merge to `main`. Every pull request is built
-by `.github/workflows/ci.yml`.
+by `.github/workflows/ci.yml`. Storefront tokens, project ids and the local
+publish commands are in [docs/publishing.md](./docs/publishing.md).
 
 ## Layout
 
