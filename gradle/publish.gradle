@@ -142,6 +142,12 @@ afterEvaluate {
         versionType = 'release'
         gameVersions = [minecraft_version.toString()]
         loaders = ['neoforge']
+        // Modrinth keeps the environment on the version; the project shows it only once a version carries one.
+        environment = switch (publishEnvironment) {
+            case 'client' -> 'client_only'
+            case 'server' -> 'server_only'
+            default -> 'client_and_server'
+        }
         // ModDevGradle is not one of the loaders Minotaur can detect versions from.
         detectLoaders = false
         failSilently = false
