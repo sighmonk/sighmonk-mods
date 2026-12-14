@@ -1,5 +1,14 @@
 # Sighmonk mods
 
+<p align="center">
+  <a href="./sighmonk-core/README.md"><img src="./assets/branding/sighmonk-core/icon-128.png" width="72" alt="sighmonk's Core"></a>
+  <a href="./sighmonk-summons/README.md"><img src="./assets/branding/sighmonk-summons/icon-128.png" width="72" alt="sighmonk's Summons"></a>
+  <a href="./sighmonk-spells-gear/README.md"><img src="./assets/branding/sighmonk-spells-gear/icon-128.png" width="72" alt="sighmonk's Spells &amp; Gear"></a>
+  <a href="./sighmonk-bosses/README.md"><img src="./assets/branding/sighmonk-bosses/icon-128.png" width="72" alt="sighmonk's Bosses"></a>
+  <a href="./sighmonk-tokens/README.md"><img src="./assets/branding/sighmonk-tokens/icon-128.png" width="72" alt="sighmonk's Tokens"></a>
+  <a href="./sighmonk-advancements/README.md"><img src="./assets/branding/sighmonk-advancements/icon-128.png" width="72" alt="sighmonk's Advancements"></a>
+</p>
+
 NeoForge mods for the Sighmonk RPG modpack on Minecraft 1.21.1. One module per
 mod, one README per mod.
 
