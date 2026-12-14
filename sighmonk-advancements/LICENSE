@@ -1,7 +1,26 @@
-MIT License
+sighmonk's Advancements - licence
 
 Copyright (c) 2026 Sighmonk
-Portions derived from Interactive Achievment Messages, Copyright (c) 2026 Alchemyyy
+
+All rights reserved for everything original in this module: the build
+scripts, the mod metadata, the README, the focus-on-earned-advancement
+feature and any file not listed in THIRD-PARTY-NOTICES.md. The terms and the
+modpack permission in the repository-wide [LICENSE](../LICENSE) apply here
+unchanged.
+
+The files listed in THIRD-PARTY-NOTICES.md are derived from a third-party
+project and stay under the MIT licence reproduced below. MIT is more
+permissive than the rest of this module, so it governs those files on its own
+terms and its notice must be kept: in this file, in THIRD-PARTY-NOTICES.md and
+in META-INF/licenses/interactive-achievement-messages-MIT.txt inside the jar.
+
+---------------------------------------------------------------------------
+Interactive Achievment Messages
+
+Copyright (c) 2026 Alchemyyy
+https://github.com/alchemyyy/InteractiveAchievmentMessages (branch 1.21.1)
+
+MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
