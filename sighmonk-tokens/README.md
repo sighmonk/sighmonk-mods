@@ -100,4 +100,5 @@ Pufferfish's Skills. See [Releases](https://github.com/sighmonk/sighmonk-mods/re
 
 ## Licence
 
-All rights reserved.
+All rights reserved; [LICENSE](../LICENSE)
+has the full text and the permission to ship the jar in the Sighmonk modpack.

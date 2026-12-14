@@ -72,8 +72,10 @@ for the jar.
 
 ## Licence
 
-MIT. This module is a derivative of
+All rights reserved for the module's own code; the files derived from
 [Interactive Achievment Messages](https://github.com/alchemyyy/InteractiveAchievmentMessages)
-by Alchemyyy, also MIT; see [LICENSE](./LICENSE) and
-[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md). The upstream notice ships inside the
-jar at `META-INF/licenses/interactive-achievement-messages-MIT.txt`.
+by Alchemyyy stay MIT. [LICENSE](../LICENSE) has the repository-wide terms and the
+permission to ship the jar in the Sighmonk modpack, while [LICENSE](./LICENSE) and
+[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) reproduce the upstream notice and
+list the derived files. That notice also ships inside the jar at
+`META-INF/licenses/interactive-achievement-messages-MIT.txt`.

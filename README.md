@@ -123,7 +123,14 @@ lands through a pull request into `main`; see [AGENTS.md](./AGENTS.md).
 
 ## License
 
-Each module states its own licence in `mod_license` in its `gradle.properties`; the
-modules are all rights reserved except `sighmonk-advancements`, which is MIT and keeps its
-upstream notice. Code derived from third-party mods is listed in
-[docs/third-party.md](./docs/third-party.md).
+All six modules are all rights reserved. [LICENSE](./LICENSE) carries the full text,
+applies to every module, and states the one permission the pack needs: the unmodified
+jars may be included in and redistributed as part of the Sighmonk modpack, Foursworn,
+with attribution. Every module repeats its `mod_license` in `gradle.properties` for the
+mod list, but `LICENSE` is the governing text.
+
+`sighmonk-advancements` is reserved except for the files it derives from
+[Interactive Achievment Messages](https://github.com/alchemyyy/InteractiveAchievmentMessages).
+Those stay MIT and keep their upstream notice, reproduced in
+[sighmonk-advancements/LICENSE](./sighmonk-advancements/LICENSE). Code derived from
+third-party mods is listed in [docs/third-party.md](./docs/third-party.md).
