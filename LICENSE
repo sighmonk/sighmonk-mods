@@ -1,0 +1,51 @@
+Sighmonk's mods - licence
+
+Copyright (c) 2026 Sighmonk
+
+SPDX-License-Identifier: LicenseRef-Proprietary
+
+All rights reserved.
+
+This licence covers every module in this repository - sighmonk-core,
+sighmonk-summons, sighmonk-spells-gear, sighmonk-bosses, sighmonk-tokens and
+sighmonk-advancements - including their source code, assets, data,
+documentation and the jar files built from them. The only exception is the
+third-party code reproduced in sighmonk-advancements: those files stay under
+the MIT licence recorded in sighmonk-advancements/LICENSE and
+docs/third-party.md, and that notice must travel with them.
+
+## Permission for the Sighmonk modpack
+
+You may include the unmodified jars in the Sighmonk modpack, Foursworn
+(<https://github.com/sighmonk/foursworn>), and redistribute them as part of it:
+in the packwiz sources, the .mrpack, a launcher import, or on a server running
+that pack.
+
+This permission is limited to that pack and carries three conditions:
+
+1. The mods stay unmodified. Do not edit the jars, the classes, the assets or
+   the metadata.
+2. Attribution stays visible. Keep the mod names, the author and a link to
+   <https://github.com/sighmonk/sighmonk-mods> in the pack's credits and in any
+   listing of the pack.
+3. This licence text ships with the redistributed files.
+
+## Everything else
+
+No other rights are granted. In particular you may not modify, decompile,
+reupload, rebrand, sublicense, sell or bundle these mods - in whole or in part -
+in another pack, on a mod hosting site, or in any other distribution, and you
+may not present them as your own work. Ask first: open an issue at
+<https://github.com/sighmonk/sighmonk-mods/issues>.
+
+## No warranty
+
+The mods are provided "as is", without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose and noninfringement. In no event shall the
+author be liable for any claim, damages or other liability, whether in an
+action of contract, tort or otherwise, arising from, out of or in connection
+with the mods or their use.
+
+Minecraft is a trademark of Mojang Studios. These mods are not affiliated with,
+endorsed by or sponsored by Mojang Studios or Microsoft.

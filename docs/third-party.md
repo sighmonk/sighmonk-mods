@@ -3,6 +3,11 @@
 Modules that carry code from another project. Each entry names the upstream, its licence
 and where the notice lives, so a licence check never has to read the sources.
 
+A module can be all rights reserved as a whole and still carry MIT files: the module
+`LICENSE` then keeps the upstream notice next to its own terms, and the derived files stay
+under the upstream licence. The permissions in the repository-wide [LICENSE](../LICENSE)
+add a modpack grant on top; they never take rights away from an upstream licence.
+
 | Module | Upstream | Licence | Notice |
 | ------ | -------- | ------- | ------ |
 | `sighmonk-advancements` | [alchemyyy/InteractiveAchievmentMessages](https://github.com/alchemyyy/InteractiveAchievmentMessages), branch `1.21.1` | MIT, `Copyright (c) 2026 Alchemyyy` | [sighmonk-advancements/LICENSE](../sighmonk-advancements/LICENSE), [THIRD-PARTY-NOTICES.md](../sighmonk-advancements/THIRD-PARTY-NOTICES.md), and `META-INF/licenses/interactive-achievement-messages-MIT.txt` inside the jar |
