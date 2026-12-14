@@ -85,4 +85,5 @@ Drop `sighmonk_core-<version>.jar` into the instance's `mods/` folder. See
 
 ## Licence
 
-All rights reserved.
+All rights reserved; [LICENSE](../LICENSE)
+has the full text and the permission to ship the jar in the Sighmonk modpack.
