@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class AdvancementCounter {
     static final String KEY = "sighmonk_advancements";
+    static final String BUFFER_KEY = "sighmonk_adv_buffer";
     static final String INIT_KEY = "sighmonk_adv_init";
     static final String CLAIMED_KEY = "sighmonk_adv_claimed";
     static final int CYCLE_SIZE = 25;
@@ -52,6 +53,7 @@ public final class AdvancementCounter {
         seed(player);
         var data = player.getPersistentData();
         data.putInt(KEY, stored(data.getInt(KEY)) + 1);
+        data.putInt(BUFFER_KEY, stored(data.getInt(BUFFER_KEY)) + 1);
         publish(player);
     }
 
@@ -98,26 +100,30 @@ public final class AdvancementCounter {
     }
 
     /**
-     * Advancements earned since the last cycle claim, capped at {@value #CYCLE_SIZE} so the repeatable
-     * card reads {@code n / 25} and never runs past the target.
+     * Advancements in the current cycle, capped at {@value #CYCLE_SIZE} so the repeatable card reads
+     * {@code n / 25} and never runs past the target. The uncapped remainder lives in
+     * {@link #BUFFER_KEY}, so earning past 25 before claiming keeps the excess for the next cycle.
      */
     static int cycle(ServerPlayer player) {
         seed(player);
-        int claimed = claimedCycles(player);
-        int sinceClaim = stored(player.getPersistentData().getInt(KEY)) - claimed * CYCLE_SIZE;
-        return Math.max(0, Math.min(CYCLE_SIZE, sinceClaim));
+        return Math.min(CYCLE_SIZE, buffer(player));
+    }
+
+    private static int buffer(ServerPlayer player) {
+        return stored(player.getPersistentData().getInt(BUFFER_KEY));
     }
 
     /**
-     * Moves the cycle baseline up by one block. Called by the repeatable quest's claim command, and
-     * refuses unless a full block is actually available, so a double click or a relog cannot double
-     * the reward.
+     * Consumes one full block of {@value #CYCLE_SIZE} from the buffer and keeps the excess. Called
+     * by the repeatable quest's claim command, and refuses unless a full block is available, so a
+     * double click or a relog cannot double the reward.
      */
     public static boolean claimCycle(ServerPlayer player) {
         if (cycle(player) < CYCLE_SIZE) {
             return false;
         }
         var data = player.getPersistentData();
+        data.putInt(BUFFER_KEY, Math.max(0, buffer(player) - CYCLE_SIZE));
         data.putInt(CLAIMED_KEY, claimedCycles(player) + 1);
         publish(player);
         return true;
@@ -149,19 +155,27 @@ public final class AdvancementCounter {
 
     static void seed(ServerPlayer player) {
         var data = player.getPersistentData();
-        if (data.getBoolean(INIT_KEY)) {
+        if (!data.getBoolean(INIT_KEY)) {
+            int counted = countEarned(player);
+            data.putInt(KEY, counted);
+            data.putInt(BUFFER_KEY, Math.max(0, counted - claimedCycles(player) * CYCLE_SIZE));
+            data.putBoolean(INIT_KEY, true);
             return;
         }
-        data.putInt(KEY, countEarned(player));
-        data.putBoolean(INIT_KEY, true);
+        if (!data.contains(BUFFER_KEY)) {
+            int unclaimed = stored(data.getInt(KEY)) - claimedCycles(player) * CYCLE_SIZE;
+            data.putInt(BUFFER_KEY, Math.max(0, unclaimed));
+        }
     }
 
     static void resync(ServerPlayer player) {
         seed(player);
         var data = player.getPersistentData();
+        int storedTotal = stored(data.getInt(KEY));
         int counted = countEarned(player);
-        if (counted > stored(data.getInt(KEY))) {
+        if (counted > storedTotal) {
             data.putInt(KEY, counted);
+            data.putInt(BUFFER_KEY, buffer(player) + counted - storedTotal);
         }
     }
 
