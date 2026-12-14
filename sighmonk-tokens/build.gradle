@@ -1,6 +1,8 @@
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev'
+    id 'com.modrinth.minotaur'
+    id 'net.darkhax.curseforgegradle'
 }
 
 version = mod_version
@@ -148,3 +150,5 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+apply from: rootProject.file('gradle/publish.gradle')
