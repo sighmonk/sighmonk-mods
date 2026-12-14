@@ -77,6 +77,14 @@ Do not add a module for something a datapack or Pufferfish Skills tree can expre
 
 ## Related
 
-- `C:\Github\sighmonk-modpack` - packwiz pack, configs, skill trees.
+- [sighmonk/foursworn](https://github.com/sighmonk/foursworn) - the packwiz
+  modpack these mods are built for; the local checkout is
+  `C:\Github\sighmonk-modpack`, and "the modpack" always means that repository.
+- Module map: `sighmonk-core` (sighmonk's Core), `sighmonk-advancements`
+  (sighmonk's Advancements), `sighmonk-bosses` (sighmonk's Bosses),
+  `sighmonk-spells-gear` (sighmonk's Spells & Gear), `sighmonk-summons`
+  (sighmonk's Summons) and `sighmonk-tokens` (sighmonk's Tokens).
+- Gameplay data, quests, skill trees and KubeJS live in the pack; Java behaviour
+  lives here.
 - [docs/third-party.md](./docs/third-party.md) - modules that carry code from another
   project, with the licence and notice for each.
