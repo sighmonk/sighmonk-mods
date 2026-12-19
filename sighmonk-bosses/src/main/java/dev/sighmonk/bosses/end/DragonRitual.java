@@ -23,6 +23,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
@@ -57,6 +58,8 @@ public final class DragonRitual {
             ResourceLocation.withDefaultNamespace("end/respawn_dragon");
     private static final String RESPAWN_CRITERION = "summoned_dragon";
     private static final AABB ARENA = new AABB(-128.0D, -64.0D, -128.0D, 128.0D, 320.0D, 128.0D);
+    /** The poll safety net only matters while a player is still around the End island. */
+    private static final double POLL_PLAYER_RADIUS = 64.0D;
 
     private static String lastObservation = "";
     @Nullable
@@ -99,6 +102,9 @@ public final class DragonRitual {
     public static void poll(ServerLevel level) {
         DragonRitualData data = DragonRitualData.get(level);
         if (data.isActive() || deathSequence != null) {
+            return;
+        }
+        if (!hasPlayerNearArena(level) || !RitualAnchors.arenaChunksLoaded(level)) {
             return;
         }
 
@@ -186,12 +192,26 @@ public final class DragonRitual {
         Map<BlockPos, DragonCrystalColor> crystals = new LinkedHashMap<>();
         Set<DragonCrystalColor> colours = EnumSet.noneOf(DragonCrystalColor.class);
         for (BlockPos pos : RitualAnchors.arenaBox(portal)) {
-            if (level.getBlockState(pos).getBlock() instanceof DragonCrystalBlock crystal) {
+            BlockState state = RitualAnchors.getBlockStateIfLoaded(level, pos);
+            if (state != null && state.getBlock() instanceof DragonCrystalBlock crystal) {
                 crystals.put(pos.immutable(), crystal.color());
                 colours.add(crystal.color());
             }
         }
         return new Observation(portal, Collections.unmodifiableMap(new LinkedHashMap<>(crystals)), colours);
+    }
+
+    /** The safety-net poll is skipped unless a player is on the island; it must never load chunks. */
+    private static boolean hasPlayerNearArena(ServerLevel level) {
+        double limit = POLL_PLAYER_RADIUS * POLL_PLAYER_RADIUS;
+        for (ServerPlayer player : level.players()) {
+            double dx = player.getX();
+            double dz = player.getZ();
+            if (dx * dx + dz * dz <= limit) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Nullable
