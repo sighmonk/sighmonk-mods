@@ -70,6 +70,14 @@ for the jar.
 .\gradlew.bat :sighmonk-advancements:build
 ```
 
+## Content Disclosures
+
+- **AI-generated or assisted code:** Parts of the code were written with the
+  help of generative AI.
+- **Icons and images:** The icons are SVGs made by hand and pixelated
+  algorithmically. No generative AI was used to generate these icons or any
+  other images.
+
 ## Licence
 
 All rights reserved for the module's own code; the files derived from
