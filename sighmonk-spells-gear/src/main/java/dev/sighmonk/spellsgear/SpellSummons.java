@@ -65,9 +65,24 @@ public final class SpellSummons {
 
     /** Only the summon under the crosshair, no nearest fallback. */
     public static @Nullable Mob crosshair(ServerPlayer player) {
+        return summonUnderCrosshair(player, true);
+    }
+
+    /**
+     * The summon under the crosshair for the cosmetic indicator. Blocks are ignored so drawing the
+     * indicator never forces chunk loads.
+     */
+    public static @Nullable Mob indicatorTarget(ServerPlayer player) {
+        return summonUnderCrosshair(player, false);
+    }
+
+    private static @Nullable Mob summonUnderCrosshair(ServerPlayer player, boolean checkForBlocks) {
+        if (SummonManager.getSummons(player).isEmpty()) {
+            return null;
+        }
         HitResult hit = RaycastBuilder.begin(player.level(), player)
                 .range((float) TARGET_RANGE)
-                .checkForBlocks(true)
+                .checkForBlocks(checkForBlocks)
                 .filter(entity -> entity instanceof Mob mob
                         && mob.isAlive()
                         && SummonManager.getOwner(mob) == player)

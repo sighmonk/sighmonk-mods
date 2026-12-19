@@ -5,8 +5,11 @@ import dev.sighmonk.bosses.SighmonkBosses;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -47,13 +50,37 @@ public final class RitualAnchors {
                 PORTAL_SCAN_RADIUS);
     }
 
+    /** True when every chunk the portal and arena scans may read from is fully loaded. */
+    public static boolean arenaChunksLoaded(ServerLevel level) {
+        int extent = RADIUS + PORTAL_SCAN_RADIUS + PORTAL_SEARCH_MARGIN;
+        int minChunk = SectionPos.blockToSectionCoord(-extent);
+        int maxChunk = SectionPos.blockToSectionCoord(extent);
+        for (int x = minChunk; x <= maxChunk; x++) {
+            for (int z = minChunk; z <= maxChunk; z++) {
+                if (!level.hasChunk(x, z)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Block state without forcing a chunk load; null when the position's chunk is not loaded. */
+    @Nullable
+    public static BlockState getBlockStateIfLoaded(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(
+                SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        return chunk == null ? null : chunk.getBlockState(pos);
+    }
+
     @Nullable
     private static Portal scanForPortal(ServerLevel level, int minY, int maxY, int radius) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = minY; y <= maxY; y++) {
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
-                    if (level.getBlockState(pos.set(x, y, z)).is(Blocks.END_PORTAL)) {
+                    BlockState state = getBlockStateIfLoaded(level, pos.set(x, y, z));
+                    if (state != null && state.is(Blocks.END_PORTAL)) {
                         Portal portal = centerPortal(level, x, z, y);
                         if (portal.x() != 0 || portal.z() != 0) {
                             SighmonkBosses.LOGGER.debug("Dragon ritual: exit portal centred on {} {} {}",
@@ -76,7 +103,8 @@ public final class RitualAnchors {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = centerX - PORTAL_SEARCH_MARGIN; x <= centerX + PORTAL_SEARCH_MARGIN; x++) {
             for (int z = centerZ - PORTAL_SEARCH_MARGIN; z <= centerZ + PORTAL_SEARCH_MARGIN; z++) {
-                if (!level.getBlockState(pos.set(x, y, z)).is(Blocks.END_PORTAL)) {
+                BlockState state = getBlockStateIfLoaded(level, pos.set(x, y, z));
+                if (state == null || !state.is(Blocks.END_PORTAL)) {
                     continue;
                 }
                 minX = Math.min(minX, x);
