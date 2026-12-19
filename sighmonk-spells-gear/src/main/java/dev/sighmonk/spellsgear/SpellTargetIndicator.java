@@ -19,7 +19,7 @@ public final class SpellTargetIndicator {
             return;
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            Mob target = SpellSummons.crosshair(player);
+            Mob target = SpellSummons.indicatorTarget(player);
             if (target == null) {
                 continue;
             }
