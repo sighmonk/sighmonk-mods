@@ -1,0 +1,24 @@
+package dev.sighmonk.testkit;
+
+import com.mojang.logging.LogUtils;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+@Mod(value = SighmonkTestkit.MOD_ID, dist = Dist.CLIENT)
+public final class SighmonkTestkit {
+    public static final String MOD_ID = "sighmonk_testkit";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public SighmonkTestkit(IEventBus modEventBus, ModContainer modContainer) {
+        if (!Boolean.parseBoolean(System.getProperty("sighmonk.testkit", "false"))) {
+            LOGGER.info("Sighmonk Testkit loaded; HTTP control is disabled (start with -Dsighmonk.testkit=true to enable)");
+            return;
+        }
+        NeoForge.EVENT_BUS.addListener(TestkitChatLog::onChatReceived);
+        TestkitHttpServer.start();
+    }
+}

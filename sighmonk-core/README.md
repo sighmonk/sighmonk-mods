@@ -5,13 +5,21 @@ Shared gameplay glue for the Sighmonk RPG modpack. This module owns the
 
 ## Commands
 
-Both subcommands require permission level 2, the same level as `puffish_skills`
+All subcommands require permission level 2, the same level as `puffish_skills`
 and `curios`. `player` defaults to the source player.
 
 | Command | Effect |
 | ------- | ------ |
+| `/sighmonk selfcheck` | Prints one line with the mod version, loaded Pufferfish skill ids and the Fiw Bosses/Heracles data state for RCON assertions. |
 | `/sighmonk resetTree [player]` | Resets every Pufferfish category and removes the Curios slot modifiers the skill tree granted. |
 | `/sighmonk curios slot <slot> [player] [amount]` | Grants (or with a negative amount shrinks) a Curios slot for a player. Defaults to `1`. |
+
+`/sighmonk selfcheck` is the headless smoke check. It reports `version=`,
+`skills=`/`skill_ids=`, `bosses=`/`fiw_bosses=`, `quests=`/`heracles=` and
+`result=ok|invalid`; missing pack data is reported as `missing` or `empty(0)`,
+while unreadable or malformed JSON is `invalid(x/y)` and makes `result=invalid`.
+Detecting the boss/quest data only reads `config/fiw_bosses/bosses` and
+`config/heracles/quests`, so it works without either optional mod installed.
 
 `/sighmonk resetTree` calls `Category.resetSkills` for each category reported by
 `SkillsAPI.streamCategories()`, so a category added to the pack is reset without a
