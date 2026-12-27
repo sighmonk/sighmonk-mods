@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldOpenFlows;
+import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Difficulty;
@@ -29,6 +30,7 @@ import net.neoforged.fml.ModList;
 final class TestkitActions {
     private static final String PUFFISH_MOD_ID = "puffish_skills";
     private static final String SKILLS_SCREEN_CLASS = "net.puffish.skillsmod.client.gui.SkillsScreen";
+    private static final String RELOADED_SCREEN_CLASS = "codes.atomys.advr.screens.AdvancementReloadedScreen";
 
     static void sendCommand(String command) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -73,14 +75,46 @@ final class TestkitActions {
             throw new TestkitError(409, "no local player");
         }
         switch (id) {
-            case "advancements" -> minecraft.setScreen(
-                    new AdvancementsScreen(minecraft.getConnection().getAdvancements()));
+            case "advancements" -> minecraft.setScreen(advancementsScreen(minecraft.getConnection()));
             case "skills" -> openSkillsScreen(category);
             default -> throw new TestkitError(404, "unknown screen '" + id + "'; available: "
                     + String.join(", ", availableScreens()));
         }
         Screen screen = minecraft.screen;
         return new ScreenOpenResult(id, screen == null ? null : screen.getClass().getName());
+    }
+
+    private static Screen advancementsScreen(ClientPacketListener connection) {
+        ClientAdvancements advancements = connection.getAdvancements();
+        Screen reloaded = reloadedScreen(advancements);
+        return reloaded == null ? new AdvancementsScreen(advancements) : reloaded;
+    }
+
+    /**
+     * Advancements Reloaded swaps the vanilla screen only at the keybind call site (a redirect of
+     * Minecraft#setScreen inside Minecraft#handleKeybinds), so a direct setScreen with the vanilla
+     * screen bypasses it. Build its screen the way the mod does, and fall back to vanilla when the
+     * class or constructor changed.
+     */
+    private static Screen reloadedScreen(ClientAdvancements advancements) {
+        Class<?> screenClass;
+        try {
+            screenClass = Class.forName(RELOADED_SCREEN_CLASS);
+        } catch (ClassNotFoundException exception) {
+            return null;
+        }
+        try {
+            try {
+                return (Screen) screenClass.getConstructor(ClientAdvancements.class).newInstance(advancements);
+            } catch (NoSuchMethodException ignored) {
+                return (Screen) screenClass.getConstructor(ClientAdvancements.class, Screen.class)
+                        .newInstance(advancements, null);
+            }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            SighmonkTestkit.LOGGER.warn(
+                    "Could not open the Advancements Reloaded screen, using the vanilla screen", exception);
+            return null;
+        }
     }
 
     private static void openSkillsScreen(String category) {
@@ -165,7 +199,7 @@ final class TestkitActions {
         if (SKILLS_SCREEN_CLASS.equals(screen.getClass().getName())) {
             return "skills";
         }
-        if (screen instanceof AdvancementsScreen) {
+        if (screen instanceof AdvancementsScreen || RELOADED_SCREEN_CLASS.equals(screen.getClass().getName())) {
             return "advancements";
         }
         return null;
