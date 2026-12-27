@@ -1,7 +1,8 @@
 name: Release
 
-# The dev-only testkit module is deliberately absent from this workflow and the
-# publish matrix; the CI build job fails if release.yml references it.
+# The dev-only testkit jar rides along on the GitHub release only; it is
+# deliberately absent from the publish matrix. The CI build job fails if the
+# publish job references it or if the release stops attaching it.
 
 on:
   push:
@@ -79,7 +80,8 @@ jobs:
             sighmonk-summons/build/libs/*.jar \
             sighmonk-spells-gear/build/libs/*.jar \
             sighmonk-tokens/build/libs/*.jar \
-            sighmonk-advancements/build/libs/*.jar
+            sighmonk-advancements/build/libs/*.jar \
+            sighmonk-testkit/build/libs/*.jar
 
       - name: Already released
         if: steps.check.outputs.exists == 'true'

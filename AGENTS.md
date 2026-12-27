@@ -24,7 +24,7 @@ sighmonk-core/
   src/main/java/          sources
   src/main/resources/     assets, data
   src/main/templates/     neoforge.mods.toml template
-sighmonk-testkit/         dev-only client HTTP bridge, never published
+sighmonk-testkit/         dev-only client HTTP bridge, attached to GitHub releases only
 scripts/
   launch-pack.ps1         builds a module and launches the agent Prism instance
   server-smoke.ps1        runServer smoke with RCON + /sighmonk selfcheck
@@ -74,10 +74,11 @@ tasks need `MODRINTH_TOKEN` / `CURSEFORGE_TOKEN` in the environment; see
 
 Do not add a module for something a datapack or Pufferfish Skills tree can express.
 
-Give every module a `modrinth_slug` in its `gradle.properties` and add it to the
-`publish` matrix in `.github/workflows/release.yml`; `curseforge_project_id`
-follows once the CurseForge page exists. Details in
-[docs/publishing.md](./docs/publishing.md).
+Give every published module a `modrinth_slug` in its `gradle.properties` and add
+it to the `publish` matrix in `.github/workflows/release.yml`;
+`curseforge_project_id` follows once the CurseForge page exists. Dev-only modules
+such as `sighmonk-testkit` skip the storefronts and only attach their jar in the
+`release` job. Details in [docs/publishing.md](./docs/publishing.md).
 
 ## Rules
 
@@ -111,9 +112,10 @@ follows once the CurseForge page exists. Details in
 ### Testkit (`sighmonk-testkit`)
 
 `sighmonk-testkit` is a client-only, dev-only module that lets an agent drive a
-running client from scripts. It is never published: it has no `modrinth_slug`,
-does not apply `gradle/publish.gradle`, and is not in `.github/workflows/release.yml`
-or the publish matrix.
+running client from scripts. It is never published to Modrinth or CurseForge: it
+has no `modrinth_slug`, does not apply `gradle/publish.gradle`, and is not in the
+publish matrix. Its jar is attached to the GitHub release by
+`.github/workflows/release.yml` and uploaded as the `testkit-jar` CI artifact.
 
 - **Off by default.** Enable the listener either with `-Dsighmonk.testkit=true`
   on the game JVM or with `enabled = true` in
@@ -161,8 +163,14 @@ $run = gh run list --workflow ci.yml --branch main --limit 1 --json databaseId -
 gh run download $run -n testkit-jar
 ```
 
-The testkit is never in `.github/workflows/release.yml` or the publish matrix;
-the CI `build` job fails if `release.yml` references it.
+The testkit is attached to the GitHub release but never in the `publish` job or
+publish matrix; the CI `build` job fails if `publish` references it or if the
+release stops attaching `sighmonk-testkit/build/libs/*.jar`. Download a released
+testkit jar with:
+
+```powershell
+gh release download --repo sighmonk/sighmonk-mods -p 'sighmonk_testkit-*.jar'
+```
 
 ### GameTests
 
@@ -222,7 +230,8 @@ GameTest server; verify them on the pack's headless server (see the pack's
   (sighmonk's Advancements), `sighmonk-bosses` (sighmonk's Bosses),
   `sighmonk-spells-gear` (sighmonk's Spells & Gear), `sighmonk-summons`
   (sighmonk's Summons) and `sighmonk-tokens` (sighmonk's Tokens);
-  `sighmonk-testkit` is the dev-only agent bridge and is never released.
+  `sighmonk-testkit` is the dev-only agent bridge; its jar is attached to GitHub
+  releases but never published to storefronts.
 - Gameplay data, quests, skill trees and KubeJS live in the pack; Java behaviour
   lives here.
 - [docs/third-party.md](./docs/third-party.md) - modules that carry code from another

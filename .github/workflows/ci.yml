@@ -19,10 +19,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Keep the dev-only testkit out of release.yml
+      - name: Check the dev-only testkit placement in release.yml
         run: |
-          if grep -Eq 'sighmonk[-_]testkit' .github/workflows/release.yml; then
-            echo "release.yml must not reference the dev-only sighmonk-testkit module" >&2
+          release_job=$(sed -n '/^  release:/,/^  publish:/p' .github/workflows/release.yml)
+          publish_job=$(sed -n '/^  publish:/,$p' .github/workflows/release.yml)
+          if ! grep -Fq 'sighmonk-testkit/build/libs/*.jar' <<<"$release_job"; then
+            echo "release.yml must attach sighmonk-testkit/build/libs/*.jar to the GitHub release" >&2
+            exit 1
+          fi
+          if grep -Eq 'sighmonk[-_]testkit' <<<"$publish_job"; then
+            echo "the publish job must not reference the dev-only sighmonk-testkit module" >&2
             exit 1
           fi
 
