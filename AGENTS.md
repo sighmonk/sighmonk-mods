@@ -115,16 +115,26 @@ running client from scripts. It is never published: it has no `modrinth_slug`,
 does not apply `gradle/publish.gradle`, and is not in `.github/workflows/release.yml`
 or the publish matrix.
 
-- **Off by default.** Without `-Dsighmonk.testkit=true` on the game JVM the mod
-  logs `HTTP control is disabled` and opens no listener. For a dev run:
+- **Off by default.** Enable the listener either with `-Dsighmonk.testkit=true`
+  on the game JVM or with `enabled = true` in
+  `<gameDir>/config/sighmonk-testkit.toml`. Precedence is system property, then
+  the file, then off: `-Dsighmonk.testkit=false` disables it even when the file
+  says `true`. Without either the mod logs `HTTP control is disabled` and opens
+  no listener. For a dev run:
   `.\gradlew.bat :sighmonk-testkit:runClient -PsighmonkTestkit=true`
   (`-Psighmonk.testkit=true`, `-Psighmonk.testkit.port=...` and
-  `-Psighmonk.testkit.token=...` also work). In the pack agent instance pass
-  `-Dsighmonk.testkit=true` as a JVM argument.
-- **Loopback and token.** The listener binds `127.0.0.1:25560` by default
-  (`-Dsighmonk.testkit.port=...` changes the port), never a LAN address. Every
-  request needs `Authorization: Bearer <token>` or `X-Testkit-Token: <token>`.
-  The token comes from `-Dsighmonk.testkit.token=...`; when omitted a random one
+  `-Psighmonk.testkit.token=...` also work). In the pack agent instance create
+  `config/sighmonk-testkit.toml` with `enabled = true` instead of editing the
+  Prism `instance.cfg` JVM arguments.
+- **Config file.** `<gameDir>/config/sighmonk-testkit.toml` holds
+  `enabled = true` and optionally `port = 25560` and `token = "..."`. In dev runs
+  `<gameDir>` is `sighmonk-testkit/run`. System properties override the file:
+  `-Dsighmonk.testkit`, `-Dsighmonk.testkit.port` and
+  `-Dsighmonk.testkit.token`.
+- **Loopback and token.** The listener binds `127.0.0.1:25560` by default, never
+  a LAN address. Every request needs `Authorization: Bearer <token>` or
+  `X-Testkit-Token: <token>`. The token comes from `-Dsighmonk.testkit.token=...`,
+  then the file's `token`, otherwise a random one per start; the resolved token
   is written to `<gameDir>/testkit.token` and never logged. A missing or wrong
   token answers `401`.
 - **Endpoints:**

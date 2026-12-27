@@ -7,7 +7,7 @@ version = mod_version
 group = mod_group_id
 base.archivesName = mod_id
 
-def testkitEnabled = (findProperty('sighmonkTestkit') ?: findProperty('sighmonk.testkit') ?: 'false').toString() == 'true'
+def testkitSwitch = findProperty('sighmonkTestkit') ?: findProperty('sighmonk.testkit')
 def testkitPort = findProperty('sighmonk.testkit.port')
 def testkitToken = findProperty('sighmonk.testkit.token')
 
@@ -22,14 +22,14 @@ neoForge {
     runs {
         client {
             client()
-            if (testkitEnabled) {
-                systemProperty 'sighmonk.testkit', 'true'
-                if (testkitPort != null) {
-                    systemProperty 'sighmonk.testkit.port', testkitPort.toString()
-                }
-                if (testkitToken != null) {
-                    systemProperty 'sighmonk.testkit.token', testkitToken.toString()
-                }
+            if (testkitSwitch != null) {
+                systemProperty 'sighmonk.testkit', testkitSwitch.toString()
+            }
+            if (testkitPort != null) {
+                systemProperty 'sighmonk.testkit.port', testkitPort.toString()
+            }
+            if (testkitToken != null) {
+                systemProperty 'sighmonk.testkit.token', testkitToken.toString()
             }
         }
         configureEach {
