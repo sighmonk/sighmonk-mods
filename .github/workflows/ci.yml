@@ -53,3 +53,39 @@ jobs:
             sighmonk-tokens/build/libs/*.jar
             sighmonk-advancements/build/libs/*.jar
           if-no-files-found: error
+
+  gametests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            sighmonk-core/libs
+            sighmonk-summons/libs
+            sighmonk-spells-gear/libs
+            sighmonk-bosses/libs
+            sighmonk-tokens/libs
+          key: dev-libs-${{ hashFiles('sighmonk-core/build.gradle', 'sighmonk-summons/build.gradle', 'sighmonk-spells-gear/build.gradle', 'sighmonk-bosses/build.gradle', 'sighmonk-tokens/build.gradle') }}
+
+      # The root gradle.properties enables parallel builds; run the six game
+      # servers one after another so a runner does not host six JVMs at once.
+      - name: GameTests
+        run: |
+          ./gradlew \
+            :sighmonk-core:runGameTestServer \
+            :sighmonk-advancements:runGameTestServer \
+            :sighmonk-tokens:runGameTestServer \
+            :sighmonk-bosses:runGameTestServer \
+            :sighmonk-spells-gear:runGameTestServer \
+            :sighmonk-summons:runGameTestServer \
+            --no-parallel \
+            --console=plain
