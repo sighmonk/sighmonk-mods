@@ -86,6 +86,10 @@ Run the GameTests without a client:
 .\gradlew.bat :sighmonk-summons:runGameTestServer
 ```
 
+Agent-driven checks use the dev-only `sighmonk-testkit` module, the Prism agent
+instance and the headless server smoke; the endpoints and commands are in
+[AGENTS.md](./AGENTS.md#agent-tooling). `sighmonk-testkit` is never released.
+
 ## Item rarity
 
 Every item these modules register takes its name colour from one tier list,
@@ -122,9 +126,11 @@ sighmonk-spells-gear/     Iron's Spells spells, upgrades, unlocks and class grim
 sighmonk-bosses/          apocalypse bosses, Dragon Crystals and the reborn ritual
 sighmonk-tokens/          skill token item and its allocation menu
 sighmonk-advancements/    clickable advancement announcements and screen focus
+sighmonk-testkit/         dev-only client HTTP bridge for agent checks, never released
 docs/item-tiers.md        the rarity tier list every item is audited against
 docs/third-party.md       code derived from third-party mods, with licences
-scripts/launch-pack.ps1   launches the modpack with locally built jars
+scripts/launch-pack.ps1   launches the modpack agent instance with a locally built jar
+scripts/server-smoke.ps1  headless server smoke with `/sighmonk selfcheck` over RCON
 ```
 
 ## Contributing
@@ -134,7 +140,7 @@ lands through a pull request into `main`; see [AGENTS.md](./AGENTS.md).
 
 ## License
 
-All six modules are all rights reserved. [LICENSE](./LICENSE) carries the full text,
+All modules are all rights reserved. [LICENSE](./LICENSE) carries the full text,
 applies to every module, and states the one permission the pack needs: the unmodified
 jars may be included in and redistributed as part of the Sighmonk modpack, Foursworn,
 with attribution. Every module repeats its `mod_license` in `gradle.properties` for the
