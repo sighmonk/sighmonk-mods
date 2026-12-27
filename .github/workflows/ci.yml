@@ -19,6 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Keep the dev-only testkit out of release.yml
+        run: |
+          if grep -Eq 'sighmonk[-_]testkit' .github/workflows/release.yml; then
+            echo "release.yml must not reference the dev-only sighmonk-testkit module" >&2
+            exit 1
+          fi
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -52,6 +59,13 @@ jobs:
             sighmonk-spells-gear/build/libs/*.jar
             sighmonk-tokens/build/libs/*.jar
             sighmonk-advancements/build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Upload testkit jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: testkit-jar
+          path: sighmonk-testkit/build/libs/sighmonk_testkit-*.jar
           if-no-files-found: error
 
   gametests:
