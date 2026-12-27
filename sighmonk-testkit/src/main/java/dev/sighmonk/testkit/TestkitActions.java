@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldOpenFlows;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -166,6 +167,7 @@ final class TestkitActions {
             throw new TestkitError(409, "client is not ready yet");
         }
         if (minecraft.level != null) {
+            haltIntegratedServer(minecraft);
             minecraft.level.disconnect();
             minecraft.disconnect(new TitleScreen());
         }
@@ -189,6 +191,25 @@ final class TestkitActions {
                         "Sighmonk Testkit could not open world '{}'", name));
             }
             default -> throw new TestkitError(400, "unknown world action: " + action);
+        }
+    }
+
+    static void quit() {
+        Minecraft minecraft = Minecraft.getInstance();
+        haltIntegratedServer(minecraft);
+        minecraft.stop();
+    }
+
+    /**
+     * The integrated server only halts on logout when the leaving player is the singleplayer
+     * owner by name. An offline Prism launch (-o name) passes the account's real UUID with that
+     * name, so the server recognises the account profile instead and stays up; without this halt
+     * the disconnect in {@link #world} loops until the client is killed.
+     */
+    private static void haltIntegratedServer(Minecraft minecraft) {
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        if (server != null) {
+            server.halt(false);
         }
     }
 
