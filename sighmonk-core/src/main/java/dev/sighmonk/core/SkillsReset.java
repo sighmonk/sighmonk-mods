@@ -14,6 +14,13 @@ final class SkillsReset {
         return categories.size();
     }
 
+    static List<String> loadedIds() {
+        return SkillsAPI.streamCategories()
+                .map(category -> category.getId().toString())
+                .sorted()
+                .toList();
+    }
+
     private SkillsReset() {
     }
 }

@@ -49,6 +49,23 @@ public final class SummonGameTests {
         event.register(SummonGameTests.class);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void registriesAndRecipeAreLoaded(GameTestHelper helper) {
+        helper.assertTrue(BuiltInRegistries.ITEM.getKey(ModItems.CONTROL_BRACELET.get()).toString()
+                        .equals("sighmonk_summons:control_bracelet"),
+                "the control bracelet is registered as "
+                        + BuiltInRegistries.ITEM.getKey(ModItems.CONTROL_BRACELET.get()));
+        helper.assertTrue(BuiltInRegistries.ATTRIBUTE.getKey(ModAttributes.MAX_SUMMONS.get()).toString()
+                        .equals("sighmonk_summons:max_summons"),
+                "the max_summons attribute is registered as "
+                        + BuiltInRegistries.ATTRIBUTE.getKey(ModAttributes.MAX_SUMMONS.get()));
+        helper.assertTrue(helper.getLevel().getRecipeManager()
+                        .byKey(ResourceLocation.fromNamespaceAndPath(SighmonkSummons.MOD_ID, "control_bracelet"))
+                        .isPresent(),
+                "the control bracelet recipe did not load");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 140)
     public static void stayKeepsPosition(GameTestHelper helper) {
         SummonedZombie summon = spawnSummon(helper, new BlockPos(1, 1, 1));
