@@ -142,6 +142,17 @@ or the publish matrix.
   All answers are JSON unless noted; errors are `{"ok":false,"error":"..."}` with
   `400`, `401`, `404`, `405`, `409`, `413`, `500` or `504` as appropriate.
 
+CI uploads the built `sighmonk_testkit-*.jar` as the `testkit-jar` artifact on
+every run. Download the latest `main` build with:
+
+```powershell
+$run = gh run list --workflow ci.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId'
+gh run download $run -n testkit-jar
+```
+
+The testkit is never in `.github/workflows/release.yml` or the publish matrix;
+the CI `build` job fails if `release.yml` references it.
+
 ### GameTests
 
 Each module's GameTest classes sit under

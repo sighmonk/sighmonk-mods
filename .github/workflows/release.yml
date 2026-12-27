@@ -1,5 +1,8 @@
 name: Release
 
+# The dev-only testkit module is deliberately absent from this workflow and the
+# publish matrix; the CI build job fails if release.yml references it.
+
 on:
   push:
     branches: [main]
