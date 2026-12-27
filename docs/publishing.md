@@ -1,17 +1,20 @@
 # Publishing
 
-Every release goes to three places: the GitHub release with all six jars,
-Modrinth and CurseForge. The storefront uploads run from the same tag, so a
-release is one merge to `main` — nothing is uploaded by hand after the projects
-exist.
+Every release goes to three places: the GitHub release with the six published
+jars plus the dev-only testkit jar, Modrinth and CurseForge. The storefront
+uploads run from the same tag, so a release is one merge to `main` — nothing is
+uploaded by hand after the projects exist.
 
-- `.github/workflows/release.yml` keeps the GitHub release exactly as before.
-- Its `publish` job then runs once per module against Modrinth and CurseForge.
+- `.github/workflows/release.yml` keeps the GitHub release exactly as before and
+  attaches `sighmonk-testkit/build/libs/*.jar` alongside the published module
+  jars.
+- Its `publish` job then runs once per published module against Modrinth and
+  CurseForge; the testkit is not in that matrix.
 - `gradle/publish.gradle`, applied at the end of every published module build,
   holds the configuration. `gradle/publish.gradle` is the only place publishing
   behaviour lives. Dev-only modules such as `sighmonk-testkit` do not apply it,
-  carry no `modrinth_slug`, and are not in the release workflow or publish
-  matrix.
+  carry no `modrinth_slug`, and are not in the publish matrix; their jars can
+  still be attached to the GitHub release.
 
 ## One-time setup
 
@@ -81,11 +84,13 @@ carries one.
 
 ## Adding a module
 
-After the module builds:
+After the module builds, for a module that goes to the storefronts:
 
 1. Add `modrinth_slug` and, once the page exists, `curseforge_project_id` to
    `<module>/gradle.properties`.
 2. Add the module to the `publish` matrix in `.github/workflows/release.yml`.
+   Dev-only modules such as `sighmonk-testkit` skip both steps and the publish
+   matrix; only their jar is attached to the GitHub release.
 3. Create the two project pages, fill in the icon from
    `assets/branding/<module>/icon-512.png` and the banner from
    `assets/branding/<module>/banner-1400x400.png`.
