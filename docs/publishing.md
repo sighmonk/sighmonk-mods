@@ -7,9 +7,11 @@ exist.
 
 - `.github/workflows/release.yml` keeps the GitHub release exactly as before.
 - Its `publish` job then runs once per module against Modrinth and CurseForge.
-- `gradle/publish.gradle`, applied at the end of every module build, holds the
-  configuration. `gradle/publish.gradle` is the only place publishing behaviour
-  lives.
+- `gradle/publish.gradle`, applied at the end of every published module build,
+  holds the configuration. `gradle/publish.gradle` is the only place publishing
+  behaviour lives. Dev-only modules such as `sighmonk-testkit` do not apply it,
+  carry no `modrinth_slug`, and are not in the release workflow or publish
+  matrix.
 
 ## One-time setup
 

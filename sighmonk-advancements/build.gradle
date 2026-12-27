@@ -25,6 +25,13 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        gameTestServer {
+            server()
+            gameDirectory.set(layout.projectDirectory.dir('run/gametest'))
+            systemProperty 'neoforge.gameTestServer', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument '--nogui'
+        }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
@@ -36,6 +43,20 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+}
+
+tasks.register('cleanGameTestWorld') {
+    description = 'Resets the GameTest world so repeated test runs start clean.'
+    doLast {
+        delete layout.projectDirectory.dir('run/gametest/world').asFile
+        def gameDir = layout.projectDirectory.dir('run/gametest').asFile
+        gameDir.mkdirs()
+        new File(gameDir, 'eula.txt').text = 'eula=true\n'
+    }
+}
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    dependsOn 'cleanGameTestWorld'
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

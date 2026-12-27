@@ -4,6 +4,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.sighmonk.bosses.end.DragonCrystalBlock;
+import dev.sighmonk.bosses.end.DragonCrystalColor;
+import dev.sighmonk.bosses.end.ModBlockEntities;
+import dev.sighmonk.bosses.end.ModBlocks;
+import dev.sighmonk.bosses.end.ModItems;
 import dev.sighmonk.bosses.end.RitualAnchors;
 import dev.sighmonk.bosses.end.phases.DragonAttackSpec;
 import dev.sighmonk.bosses.end.phases.DragonAttackType;
@@ -22,6 +26,7 @@ import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.io.IOException;
@@ -44,6 +49,33 @@ public final class BossGameTests {
         assertBoss(helper, ModEntities.BLUE_BOSS.get(), 5, 1, 1, 160.0D);
         assertBoss(helper, ModEntities.RED_BOSS.get(), 1, 1, 5, 150.0D);
         assertBoss(helper, ModEntities.PURPLE_BOSS.get(), 5, 1, 5, 180.0D);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void registriesAreLoaded(GameTestHelper helper) {
+        List<DeferredHolder<?, ?>> entities = List.of(
+                ModEntities.GREEN_BOSS, ModEntities.BLUE_BOSS, ModEntities.RED_BOSS, ModEntities.PURPLE_BOSS);
+        for (DeferredHolder<?, ?> holder : entities) {
+            helper.assertTrue(holder.getId() != null && BuiltInRegistries.ENTITY_TYPE.containsKey(holder.getId()),
+                    "boss entity is not registered: " + holder.getId());
+        }
+        List<DeferredHolder<?, ?>> eggs = List.of(
+                ModEntities.GREEN_BOSS_SPAWN_EGG, ModEntities.BLUE_BOSS_SPAWN_EGG,
+                ModEntities.RED_BOSS_SPAWN_EGG, ModEntities.PURPLE_BOSS_SPAWN_EGG);
+        for (DeferredHolder<?, ?> holder : eggs) {
+            helper.assertTrue(holder.getId() != null && BuiltInRegistries.ITEM.containsKey(holder.getId()),
+                    "boss spawn egg is not registered: " + holder.getId());
+        }
+        for (DragonCrystalColor color : DragonCrystalColor.values()) {
+            helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(ModBlocks.get(color).getId()),
+                    "dragon crystal block is not registered: " + color.id());
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ModItems.get(color).getId()),
+                    "dragon crystal item is not registered: " + color.id());
+        }
+        helper.assertTrue(ModBlockEntities.DRAGON_CRYSTAL.getId() != null
+                        && BuiltInRegistries.BLOCK_ENTITY_TYPE.containsKey(ModBlockEntities.DRAGON_CRYSTAL.getId()),
+                "the dragon crystal block entity is not registered");
         helper.succeed();
     }
 
@@ -130,18 +162,18 @@ public final class BossGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void dragonCrystalsOnlyHoldOnBedrockAndObsidian(GameTestHelper helper) {
-        BlockPos support = new BlockPos(1, 1, 1);
-        BlockPos slot = support.above();
+        BlockPos relative = new BlockPos(1, 1, 1);
+        BlockPos slot = helper.absolutePos(relative).above();
 
-        helper.setBlock(support, Blocks.OBSIDIAN);
+        helper.setBlock(relative, Blocks.OBSIDIAN);
         helper.assertTrue(DragonCrystalBlock.hasValidSupport(helper.getLevel(), slot),
                 "an obsidian block does not hold a dragon crystal");
 
-        helper.setBlock(support, Blocks.BEDROCK);
+        helper.setBlock(relative, Blocks.BEDROCK);
         helper.assertTrue(DragonCrystalBlock.hasValidSupport(helper.getLevel(), slot),
                 "a bedrock block does not hold a dragon crystal");
 
-        helper.setBlock(support, Blocks.STONE);
+        helper.setBlock(relative, Blocks.STONE);
         helper.assertTrue(!DragonCrystalBlock.hasValidSupport(helper.getLevel(), slot),
                 "a stone block holds a dragon crystal");
         helper.succeed();
