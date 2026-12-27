@@ -19,8 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.util.HexFormat;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -31,9 +29,8 @@ import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.neoforged.fml.loading.FMLPaths;
 
-/** Loopback HTTP control surface; only started with {@code -Dsighmonk.testkit=true}. */
+/** Loopback HTTP control surface; only started when {@link TestkitConfig} enables it. */
 final class TestkitHttpServer {
-    private static final int DEFAULT_PORT = 25560;
     private static final int MAX_BODY_BYTES = 64 * 1024;
     private static final Pattern WORLD_NAME = Pattern.compile("[A-Za-z0-9 _.-]{1,64}");
     private static final Gson GSON = new GsonBuilder().serializeNulls().setPrettyPrinting().create();
@@ -53,9 +50,9 @@ final class TestkitHttpServer {
         this.server.setExecutor(executor);
     }
 
-    static void start() {
-        int port = resolvePort();
-        String token = resolveToken();
+    static void start(TestkitConfig config) {
+        int port = config.port();
+        String token = config.token();
         Path tokenFile = FMLPaths.GAMEDIR.get().resolve("testkit.token");
         try {
             Files.writeString(tokenFile, token + System.lineSeparator(), StandardCharsets.UTF_8);
@@ -70,30 +67,6 @@ final class TestkitHttpServer {
         } catch (IOException exception) {
             SighmonkTestkit.LOGGER.error("Sighmonk Testkit could not bind 127.0.0.1:{}", port, exception);
         }
-    }
-
-    private static int resolvePort() {
-        int port;
-        try {
-            port = Integer.parseInt(System.getProperty("sighmonk.testkit.port", Integer.toString(DEFAULT_PORT)));
-        } catch (NumberFormatException exception) {
-            port = DEFAULT_PORT;
-        }
-        if (port < 1 || port > 65535) {
-            SighmonkTestkit.LOGGER.warn("Ignoring invalid sighmonk.testkit.port; using {}", DEFAULT_PORT);
-            port = DEFAULT_PORT;
-        }
-        return port;
-    }
-
-    private static String resolveToken() {
-        String property = System.getProperty("sighmonk.testkit.token", "").trim();
-        if (!property.isEmpty()) {
-            return property;
-        }
-        byte[] bytes = new byte[24];
-        new SecureRandom().nextBytes(bytes);
-        return HexFormat.of().formatHex(bytes);
     }
 
     private void handle(HttpExchange exchange) throws IOException {
