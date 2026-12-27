@@ -102,8 +102,9 @@ follows once the CurseForge page exists. Details in
 - `.\gradlew.bat :<module>:build` must pass with no new warnings.
 - `.\gradlew.bat :<module>:runClient` for anything touching gameplay code; a mod
   that loads but crashes on world join is not done.
-- `.\gradlew.bat :<module>:runGameTestServer` for headless behavior checks; see
-  [Agent tooling](#agent-tooling).
+- `.\gradlew.bat :<module>:runGameTestServer` for headless behavior checks; CI
+  runs every module's suite in the `gametests` job on pull requests and `main`,
+  so a failing GameTest blocks the PR. See [Agent tooling](#agent-tooling).
 
 ## Agent tooling
 
@@ -163,6 +164,12 @@ Each module's GameTest classes sit under
 registries and data loading, `/sighmonk selfcheck`, the advancement cycle and
 custom stats, token rules, boss assets/phases, spells/upgrades/unlocks and
 summon rules.
+
+CI runs all six suites in the `gametests` job on every pull request and push to
+`main`, and `gametests` is a required check. Run one module locally with
+`.\gradlew.bat :<module>:runGameTestServer`; CI passes `--no-parallel` because
+the root `gradle.properties` enables parallel builds and six GameTest servers
+would otherwise start together.
 
 Pack-side KubeJS and third-party commands such as `/sighmonk playtest`,
 `/sighmonk locate` and `/boss validate` are not present in an isolated module
