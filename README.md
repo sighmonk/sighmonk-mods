@@ -16,16 +16,19 @@ mod, one README per mod.
 
 | Module | Mod id | Version | Purpose |
 | ------ | ------ | ------- | ------- |
-| [sighmonk-core](./sighmonk-core/README.md) | `sighmonk_core` | 0.2.1 | Shared gameplay glue and the `/sighmonk` admin commands. |
+| [sighmonk-core](./sighmonk-core/README.md) | `sighmonk_core` | 0.2.6 | Shared gameplay glue and the `/sighmonk` admin commands. |
 | [sighmonk-summons](./sighmonk-summons/README.md) | `sighmonk_summons` | 0.15.1 | `/summons` orders for Iron's Spells summons, a radial wheel on V, a roster on Alt+V, per-player settings and a summon cap. |
-| [sighmonk-spells-gear](./sighmonk-spells-gear/README.md) | `sighmonk_spells_gear` | 1.1.0 | Nine summon and ranged-weapon spells, per-spell skill upgrades and skill-node unlocks, plus eight craftable signature class grimoires. |
-| [sighmonk-bosses](./sighmonk-bosses/README.md) | `sighmonk_bosses` | 1.0.0 | Four apocalypse bosses, four Dragon Crystal blocks and the ritual that summons the Ender Dragon Reborn. |
+| [sighmonk-spells-gear](./sighmonk-spells-gear/README.md) | `sighmonk_spells_gear` | 1.2.2 | Nine summon and ranged-weapon spells, per-spell skill upgrades and skill-node unlocks, plus eight craftable signature class grimoires. |
+| [sighmonk-bosses](./sighmonk-bosses/README.md) | `sighmonk_bosses` | 1.5.1 | Four apocalypse bosses, four Dragon Crystal blocks and the ritual that summons the Ender Dragon Reborn. |
 | [sighmonk-tokens](./sighmonk-tokens/README.md) | `sighmonk_tokens` | 0.3.2 | `skill_token` and `dragon_token` items that spend Pufferfish Skills points into one tree. |
-| [sighmonk-advancements](./sighmonk-advancements/README.md) | `sighmonk_advancements` | 0.1.2 | Clickable advancement announcements and a screen that focuses the last earned advancement. |
+| [sighmonk-advancements](./sighmonk-advancements/README.md) | `sighmonk_advancements` | 0.1.7 | Clickable advancement announcements and a screen that focuses the last earned advancement. |
+| [sighmonk-testkit](./sighmonk-testkit/README.md) | `sighmonk_testkit` | 0.1.0 | Dev-only client HTTP bridge for scripted agent checks. Attached to GitHub releases only, never published to Modrinth or CurseForge. |
 
-Each module README carries that mod's features, dependencies with versions,
-keybinds, commands and config keys, and is the source the store description is
-trimmed from.
+Each published module README carries that mod's features, dependencies with
+versions, keybinds, commands and config keys, and is the source the store
+description is trimmed from. The testkit README documents the dev-only agent
+bridge; its jar rides along on GitHub releases and is never uploaded to the
+storefronts.
 
 ## Requirements
 
@@ -39,12 +42,16 @@ trimmed from.
 - `sighmonk-tokens` needs Pufferfish's Skills 0.19.2 or newer.
 - `sighmonk-advancements` has no hard dependencies; it must be installed on the server
   and the client of a pack that wants clickable advancements.
+- `sighmonk-testkit` is a client-only dev tool with no mod dependencies; it is
+  not part of the player pack and is not required to play.
 
 ## Install
 
 Download the jars from the [latest release](https://github.com/sighmonk/sighmonk-mods/releases/latest)
 and put them in the instance's `mods/` folder with each mod's own dependencies
-from the table above. Every module jar is attached to the release.
+from the table above. Every published module jar and the dev-only
+`sighmonk_testkit` jar are attached to the release; only the six published mods
+are uploaded to Modrinth and CurseForge.
 
 ## Build
 
@@ -87,8 +94,11 @@ Run the GameTests without a client:
 ```
 
 Agent-driven checks use the dev-only `sighmonk-testkit` module, the Prism agent
-instance and the headless server smoke; the endpoints and commands are in
-[AGENTS.md](./AGENTS.md#agent-tooling). `sighmonk-testkit` is never released.
+instance and the headless server smoke; the endpoints, config file and commands
+are in [sighmonk-testkit/README.md](./sighmonk-testkit/README.md) and
+[AGENTS.md](./AGENTS.md#agent-tooling). The testkit jar is attached to every
+GitHub release and uploaded as the `testkit-jar` CI artifact; it is never
+published to Modrinth or CurseForge.
 
 ## Item rarity
 
@@ -105,8 +115,10 @@ carries a `§` code and no new item invents a colour.
 `.github/workflows/release.yml` publishes a release on every push to `main`:
 
 - the version is `release_version` from the root `gradle.properties`,
-- the tag is `v<release_version>` and every module jar is attached,
-- every module is then uploaded to Modrinth and CurseForge from the same tag,
+- the tag is `v<release_version>` and every published module jar plus the
+  dev-only `sighmonk_testkit` jar are attached,
+- every published module is then uploaded to Modrinth and CurseForge from the
+  same tag; the testkit is not in that publish matrix,
 - an existing tag is skipped, so ordinary pushes to `main` stay green.
 
 To cut a release, bump `mod_version` in the changed module and `release_version`
@@ -126,7 +138,7 @@ sighmonk-spells-gear/     Iron's Spells spells, upgrades, unlocks and class grim
 sighmonk-bosses/          apocalypse bosses, Dragon Crystals and the reborn ritual
 sighmonk-tokens/          skill token item and its allocation menu
 sighmonk-advancements/    clickable advancement announcements and screen focus
-sighmonk-testkit/         dev-only client HTTP bridge for agent checks, never released
+sighmonk-testkit/         dev-only client HTTP bridge for agent checks, GitHub release asset only
 docs/item-tiers.md        the rarity tier list every item is audited against
 docs/third-party.md       code derived from third-party mods, with licences
 scripts/launch-pack.ps1   launches the modpack agent instance with a locally built jar
