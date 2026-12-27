@@ -341,8 +341,7 @@ final class TestkitHttpServer {
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
             }
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.execute(minecraft::stop);
+            Minecraft.getInstance().execute(TestkitActions::quit);
         }, "sighmonk-testkit-quit");
         thread.setDaemon(true);
         thread.start();
